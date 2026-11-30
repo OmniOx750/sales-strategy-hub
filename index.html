@@ -426,6 +426,7 @@ svg text{font-family:Inter,"Noto Sans KR","Noto Color Emoji",sans-serif}
 .sub-body{margin-left:20px;padding-left:8px;border-left:1.5px solid rgba(25,34,56,.08)}
 .sub-body .nav-item{padding:7px 10px;font-size:13px}
 @media (max-width:860px){.nav-head,.sub-head{display:none}.side-nav,.nav-body,.sub-body,.prod-nav{flex-direction:row;flex-wrap:wrap}.nav-sec.folded .nav-body,.nav-sub.folded .sub-body{display:flex}.sub-body{margin:0;padding:0;border:0}}
+.p-teal{background:#e0f5f2;color:#0f8a7a}
 </style>
 </head>
 <body>
@@ -446,7 +447,7 @@ svg text{font-family:Inter,"Noto Sans KR","Noto Color Emoji",sans-serif}
         <button class="nav-item" data-view="projects"><span class="ico">🎯</span><span class="nm">프로젝트</span><span class="tag" id="navPjt"></span></button>
         <button class="nav-item" data-view="pipeline"><span class="ico">📈</span><span class="nm">영업 기회</span><span class="tag" id="navOpp"></span></button>
         <button class="nav-item" data-view="accounts"><span class="ico">🏥</span><span class="nm">거래처</span><span class="tag" id="navAcc"></span></button>
-        <button class="nav-item" data-view="activity"><span class="ico">🗂</span><span class="nm">활동 기록</span><span class="tag">출장·학회</span></button>
+        <button class="nav-item" data-view="activity"><span class="ico">🗂</span><span class="nm">활동 기록</span><span class="tag">전시·학회</span></button>
       </div>
     </div>
     <div class="nav-sec" data-sec="products">
@@ -599,7 +600,7 @@ const P=id=>DATA.products.find(p=>p.id===id);
 const inScope=s=>cur.scope==='전체'||(cur.scope==='국내')===!!s.dom;
 const SC=()=>DATA.strategy.filter(inScope);
 const fileCol={PDF:'#e0475b',XLS:'#16a34a',PPT:'#d97706',MP4:'#8069e8',DOC:'#3973f6',IMG:'#0ea5e9',ZIP:'#64748b',AI:'#f97316'};
-const typeIcon={출장:'✈️',학회:'🎪',보고:'📊',자료:'📁',미팅:'🤝',데모:'🧪',메일:'✉️'},typePill={출장:'p-blue',학회:'p-purple',보고:'p-amber',자료:'p-green',미팅:'p-blue',데모:'p-purple',메일:'p-gray'};
+const typeIcon={출장:'✈️',전시회:'🏛️',학회:'🎪',보고:'📊',자료:'📁',미팅:'🤝',데모:'🧪',메일:'✉️'},typePill={출장:'p-blue',전시회:'p-teal',학회:'p-purple',보고:'p-amber',자료:'p-green',미팅:'p-blue',데모:'p-purple',메일:'p-gray'};
 const STAGES=[['론칭 준비','사양 → 시장평가'],['개량','특장점 재발굴 · 업그레이드'],['확산','성공사례 · 교육 · 포지셔닝']];
 const CAT={'ST':['전략 · 마케팅 포인트','🎯'],'04':['카다로그','📘'],'01':['스펙시트','📐'],'06':['PPT','📊'],'05':['리플렛 · 배너','🪧'],'07':['임상 데이터','🧪'],'19':['임상 논문','📚'],'18':['데모 Reference','🎬'],'09':['경쟁사 자료','⚔️'],'10':['제품 영상','🎞'],'08':['제품 사진','🖼'],'02':['사용자 매뉴얼','📗'],'03':['서비스 매뉴얼','🛠'],'00':['허가증','📜']};
 const CAT_ORDER=['ST','04','01','06','05','07','19','18','09','10','08','02','03','00'];
@@ -618,7 +619,7 @@ domOnly(); /* 샘플 데이터에도 국내만 */
 function go(view,p){const prev=cur.view+'|'+cur.p;cur.view=view;if(p)cur.p=p;const moved=prev!==cur.view+'|'+cur.p||!go._done;go._done=true;if(moved)cur.cat='전체';const keepY=window.scrollY;
   $$('.view').forEach(v=>v.classList.toggle('active',v.id==='view-'+view));
   $$('.nav-item').forEach(b=>b.classList.toggle('active',(b.dataset.view===view&&view!=='product')||(view==='product'&&b.dataset.p===cur.p)));if(typeof markNav==='function')markNav();
-  const T={projects:['프로젝트','2027 국내 6대 프로젝트 — 목표 · 진행 · 다음 할 일'],pipeline:['영업 기회','전시·학회 리드 → 발굴 → 제안 → Demo → 견적 → 입찰·협상 → 수주'],accounts:['거래처','병원 · 대리점 · 파트너 — 담당자 · 영업 기회 · 활동 이력'],home:['Over View','최종 매출 · 대리점 활동 현황 · 영업 PJT 성공/실패 요인'],basic:['Basic Information','국내 · 품목별 → 과별 시장환경 · 내부현황 → 목표 → 금액'],library:['전체 영업자료','Google Drive · 제품별 · 카테고리별'],activity:['활동 기록','출장 · 학회 · 보고 · 자료']};
+  const T={projects:['프로젝트','2027 국내 6대 프로젝트 — 목표 · 진행 · 다음 할 일'],pipeline:['영업 기회','전시·학회 리드 → 발굴 → 제안 → Demo → 견적 → 입찰·협상 → 수주'],accounts:['거래처','병원 · 대리점 · 파트너 — 담당자 · 영업 기회 · 활동 이력'],home:['Over View','최종 매출 · 대리점 활동 현황 · 영업 PJT 성공/실패 요인'],basic:['Basic Information','국내 · 품목별 → 과별 시장환경 · 내부현황 → 목표 → 금액'],library:['전체 영업자료','Google Drive · 제품별 · 카테고리별'],activity:['활동 기록','출장 · 전시회 · 학회 · 보고 · 자료']};
   if(view==='product'){const pr=P(cur.p);$('#pageTitle').textContent=pr.name+' 전략';$('#pageSub').textContent=pr.model;renderProduct()}
   else{$('#pageTitle').textContent=T[view][0];$('#pageSub').textContent=T[view][1]}
   if(view==='projects')renderProjects();if(view==='pipeline')renderPipeline();if(view==='accounts')renderAccounts();if(view==='home')renderHome();if(view==='basic')renderBasic();if(view==='library')renderLibrary();if(view==='activity')renderActivity();
@@ -910,7 +911,7 @@ function renderLibrary(){
 }
 /* ===== activity ===== */
 function renderActivity(){
-  $('#actChips').innerHTML=['전체','출장','학회','보고','자료'].map(t=>`<button class="chip ${t===cur.act?'active':''}" onclick="cur.act='${t}';renderActivity()">${t==='전체'?t:typeIcon[t]+' '+t}</button>`).join('');
+  $('#actChips').innerHTML=['전체','출장','전시회','학회','보고','자료'].map(t=>`<button class="chip ${t===cur.act?'active':''}" onclick="cur.act='${t}';renderActivity()">${t==='전체'?t:typeIcon[t]+' '+t}</button>`).join('');
   $('#timeline').innerHTML=DATA.activities.filter(a=>cur.act==='전체'||a.type===cur.act).sort((a,b)=>b.date.localeCompare(a.date)).map(a=>`<div class="tl"><span class="dot">${typeIcon[a.type]}</span><div class="card"><div class="row"><span class="pill ${typePill[a.type]}">${a.type}</span>${a.up?'<span class="pill p-amber">예정</span>':''}<b>${a.title}</b><span class="muted" style="font-size:12px">${P(a.p).name} · ${a.c||'공통'}</span><span class="date">${a.date}</span></div><p>${a.desc}</p>${a.res?`<div class="res">결과 · ${a.res}</div>`:''}</div></div>`).join('');
 }
 
@@ -932,7 +933,7 @@ renderScope();
 
 /* ===================== 영업 관리 (프로젝트 · 영업 기회 · 거래처) ===================== */
 const OPP_STAGES=['발굴','제안','Demo','견적','입찰·협상','수주','실패'];
-const ACT_TYPES=['미팅','데모','메일','출장','학회','보고','자료'];
+const ACT_TYPES=['미팅','데모','메일','출장','전시회','학회','보고','자료'];
 const PJ_STAGES=['계획','실행','점검','완료'],PJ_STATUS=['정상','주의','지연'];
 const stPill={정상:'p-green',주의:'p-amber',지연:'p-red'};
 const accName=id=>{const a=(DATA.accounts||[]).find(x=>String(x.id)===String(id));return a?a.name:(id||'')};
