@@ -338,6 +338,38 @@ svg text{font-family:Inter,"Noto Sans KR","Noto Color Emoji",sans-serif}
 .card-head{justify-content:flex-start;align-items:center}
 .card-head>div:first-child{flex:1;min-width:0}
 .card-head>.btn,.card-head>.ch-legend,.card-head>.legend{margin-left:8px;flex-shrink:0}
+
+/* ===== CRM ===== */
+.pj-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(380px,1fr));gap:14px}
+.pj{cursor:pointer;transition:.18s;padding:18px 20px}
+.pj:hover{transform:translateY(-2px);box-shadow:0 22px 50px rgba(54,49,85,.10)}
+.pj .top{display:flex;align-items:center;gap:8px;min-width:0}
+.pj .code{font-family:Inter;font-weight:800;font-size:12px;color:#fff;background:linear-gradient(145deg,#3973f6,#8069e8);padding:3px 8px;border-radius:8px;flex-shrink:0}
+.pj .code.ovs{background:linear-gradient(145deg,#0ea5e9,#16a37f)}
+.pj h4{font-size:15.5px;letter-spacing:-.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
+.pj .meta{font-size:12px;color:var(--muted);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pj .goal{font-size:12.5px;margin-top:10px;padding:9px 11px;border-radius:11px;background:rgba(255,255,255,.65);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pj .prog{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:12px}
+.pj .prog .bar{flex:1}
+.pj .foot{display:flex;gap:8px;align-items:center;margin-top:12px;font-size:12px;color:#4a5469;min-width:0}
+.pj .foot .na{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kanban{display:grid;grid-template-columns:repeat(7,minmax(138px,1fr));gap:12px;overflow-x:auto;padding-bottom:6px}
+.kcol{background:rgba(255,255,255,.4);border:1px solid rgba(255,255,255,.75);border-radius:18px;padding:12px;min-height:240px}
+.kcol h5{font-size:13px;display:flex;align-items:center;gap:6px;margin-bottom:4px;white-space:nowrap}
+.kcol h5 .n{font-family:Inter;font-size:11px;background:#fff;border-radius:20px;padding:1px 8px;color:#5a6479}
+.kcol .sum{font-size:11px;color:var(--muted);margin-bottom:10px;white-space:nowrap}
+.kcard{background:#fff;border-radius:13px;padding:11px 12px;margin-bottom:8px;border:1px solid var(--line);box-shadow:0 4px 12px rgba(54,49,85,.04);cursor:pointer}
+.kcard b{font-size:12.5px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kcard small{display:block;font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.kcard select{margin-top:8px;width:100%;font-size:11.5px;padding:5px 7px;border-radius:8px;border:1px solid rgba(69,79,112,.14);background:#f8f9fc}
+.k-won{border-color:rgba(22,163,74,.35)}.k-lost{opacity:.6}
+.dsec{margin-top:18px}
+.dsec h4{font-size:13.5px;display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.dsec h4 .btn{margin-left:auto}
+.lrow{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;background:rgba(245,247,251,.9);margin-bottom:6px;font-size:12.5px;cursor:pointer;min-width:0}
+.lrow .t{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lrow .d{font-family:Inter;font-size:11.5px;color:var(--muted);white-space:nowrap}
+.empty{padding:22px;text-align:center;color:var(--muted);font-size:13px;border:1px dashed rgba(69,79,112,.18);border-radius:14px}
 </style>
 </head>
 <body>
@@ -345,8 +377,15 @@ svg text{font-family:Inter,"Noto Sans KR","Noto Color Emoji",sans-serif}
   <aside class="sidebar">
     <div class="brand"><div class="brand-mark">M</div><div><b>Sales Strategy Hub</b><small>MEKICS 마케팅 · 영업</small></div></div>
     <button class="nav-item" data-view="home"><span class="ico">◎</span>전체 오버뷰</button>
+    <div class="nav-label">영업 관리</div>
+    <button class="nav-item" data-view="projects"><span class="ico">🎯</span><span class="nm">프로젝트</span><span class="tag" id="navPjt"></span></button>
+    <button class="nav-item" data-view="pipeline"><span class="ico">📈</span><span class="nm">영업 기회</span><span class="tag" id="navOpp"></span></button>
+    <button class="nav-item" data-view="accounts"><span class="ico">🏥</span><span class="nm">거래처</span><span class="tag" id="navAcc"></span></button>
     <div class="nav-label">제품 카테고리</div>
     <div class="prod-nav" id="prodNav"></div>
+    <div class="nav-label">바로가기</div>
+    <a class="nav-item" style="text-decoration:none" href="https://omniox750.github.io/exhibition-conference-calendar/fu-leads.html" target="_blank" rel="noopener"><span class="ico">🤝</span><span class="nm">전시·학회 리드 F/U</span><span class="tag">↗</span></a>
+    <a class="nav-item" style="text-decoration:none" href="https://omniox750.github.io/exhibition-conference-calendar/" target="_blank" rel="noopener"><span class="ico">📅</span><span class="nm">전시·학회 캘린더</span><span class="tag">↗</span></a>
     <div class="nav-label">공통</div>
     <button class="nav-item" data-view="library"><span class="ico">📂</span>전체 영업자료</button>
     <button class="nav-item" data-view="activity"><span class="ico">🗂</span>활동 기록<span class="tag">출장·학회</span></button>
@@ -365,6 +404,9 @@ svg text{font-family:Inter,"Noto Sans KR","Noto Color Emoji",sans-serif}
     <section class="view active" id="view-home"></section>
     <section class="view" id="view-product"></section>
     <section class="view" id="view-library"></section>
+    <section class="view" id="view-projects"></section>
+    <section class="view" id="view-pipeline"></section>
+    <section class="view" id="view-accounts"></section>
     <section class="view" id="view-activity"><div class="toolbar" id="actChips"></div><div class="timeline" id="timeline"></div></section>
   </main>
 </div>
@@ -472,6 +514,7 @@ activities:[
 ]};
 
 /* ===== Google 연결 설정 ===== */
+DATA.projects=[];DATA.opps=[];DATA.accounts=[];DATA.contacts=[];
 const CONFIG={API_URL:'https://script.google.com/a/macros/mekics.com/s/AKfycbxRDN_CAD0KHfEWiQeBpgGCV0HKFtTtD9xtgjAbP1CbqkLJcGLwmu4IMvhwo7p9w1Lo/exec', /* Apps Script 웹 앱 URL */ KEY_STORAGE:'mekics_hub_key'};
 let LIVE=false, META={};
 /* ===== helpers ===== */
@@ -483,7 +526,7 @@ const P=id=>DATA.products.find(p=>p.id===id);
 const inScope=s=>cur.scope==='전체'||(cur.scope==='국내')===!!s.dom;
 const SC=()=>DATA.strategy.filter(inScope);
 const fileCol={PDF:'#e0475b',XLS:'#16a34a',PPT:'#d97706',MP4:'#8069e8',DOC:'#3973f6',IMG:'#0ea5e9',ZIP:'#64748b',AI:'#f97316'};
-const typeIcon={출장:'✈️',학회:'🎪',보고:'📊',자료:'📁'},typePill={출장:'p-blue',학회:'p-purple',보고:'p-amber',자료:'p-green'};
+const typeIcon={출장:'✈️',학회:'🎪',보고:'📊',자료:'📁',미팅:'🤝',데모:'🧪',메일:'✉️'},typePill={출장:'p-blue',학회:'p-purple',보고:'p-amber',자료:'p-green',미팅:'p-blue',데모:'p-purple',메일:'p-gray'};
 const STAGES=[['론칭 준비','사양 → 시장평가'],['개량','특장점 재발굴 · 업그레이드'],['확산','성공사례 · 교육 · 포지셔닝']];
 const CAT={'ST':['전략 · 마케팅 포인트','🎯'],'04':['카다로그','📘'],'01':['스펙시트','📐'],'06':['PPT','📊'],'05':['리플렛 · 배너','🪧'],'07':['임상 데이터','🧪'],'19':['임상 논문','📚'],'18':['데모 Reference','🎬'],'09':['경쟁사 자료','⚔️'],'10':['제품 영상','🎞'],'08':['제품 사진','🖼'],'02':['사용자 매뉴얼','📗'],'03':['서비스 매뉴얼','🛠'],'00':['허가증','📜']};
 const CAT_ORDER=['ST','04','01','06','05','07','19','18','09','10','08','02','03','00'];
@@ -500,10 +543,10 @@ let cur={view:'home',p:'omniox',cat:'전체',act:'전체',scope:'전체'};
 function go(view,p){const prev=cur.view+'|'+cur.p;cur.view=view;if(p)cur.p=p;const moved=prev!==cur.view+'|'+cur.p||!go._done;go._done=true;if(moved)cur.cat='전체';const keepY=window.scrollY;
   $$('.view').forEach(v=>v.classList.toggle('active',v.id==='view-'+view));
   $$('.nav-item').forEach(b=>b.classList.toggle('active',(b.dataset.view===view&&view!=='product')||(view==='product'&&b.dataset.p===cur.p)));
-  const T={home:['전체 오버뷰','제품별 전략과 영업자료를 한곳에서'],library:['전체 영업자료','Google Drive · 제품별 · 카테고리별'],activity:['활동 기록','출장 · 학회 · 보고 · 자료']};
+  const T={projects:['프로젝트','2027 국내 6대 · 해외 5대 프로젝트 — 목표 · 진행 · 다음 할 일'],pipeline:['영업 기회','발굴 → 제안 → Demo → 견적 → 입찰·협상 → 수주'],accounts:['거래처','병원 · 대리점 · 파트너 — 담당자 · 영업 기회 · 활동 이력'],home:['전체 오버뷰','제품별 전략과 영업자료를 한곳에서'],library:['전체 영업자료','Google Drive · 제품별 · 카테고리별'],activity:['활동 기록','출장 · 학회 · 보고 · 자료']};
   if(view==='product'){const pr=P(cur.p);$('#pageTitle').textContent=pr.name+' 전략';$('#pageSub').textContent=pr.model;renderProduct()}
   else{$('#pageTitle').textContent=T[view][0];$('#pageSub').textContent=T[view][1]}
-  if(view==='home')renderHome();if(view==='library')renderLibrary();if(view==='activity')renderActivity();
+  if(view==='projects')renderProjects();if(view==='pipeline')renderPipeline();if(view==='accounts')renderAccounts();if(view==='home')renderHome();if(view==='library')renderLibrary();if(view==='activity')renderActivity();
   try{history.replaceState(null,'','#'+(view==='product'?cur.p:view))}catch(e){}
   if(moved)window.scrollTo({top:0,behavior:'smooth'});else window.scrollTo(0,keepY)}
 document.addEventListener('click',e=>{const n=e.target.closest('[data-view]');if(n)go(n.dataset.view,n.dataset.p)});
@@ -549,14 +592,16 @@ function chartsHtml(S){
   const prodRows=DATA.products.map(p=>{const ss=S.filter(s=>s.p===p.id);return{id:p.id,n:p.name,t:ss.reduce((a,s)=>a+s.target,0),a:ss.reduce((a,s)=>a+s.actual,0)}}).filter(r=>r.t>0).sort((a,b)=>b.t-a.t);
   const rateRows=S.filter(s=>s.target>0).map(s=>({p:s.p,pn:P(s.p)?P(s.p).name:'',c:s.c,flag:s.flag,dom:s.dom,stage:s.stage,owner:s.owner,t:s.target,a:s.actual,r:rate(s)})).sort((a,b)=>b.r-a.r).slice(0,10);
   const dm=sampleDemos().filter(d=>inScope(d)&&String(d.date).slice(0,4)==String(new Date().getFullYear())),mv=Array(12).fill(0);dm.forEach(d=>{const m=+String(d.date).slice(5,7);if(m)mv[m-1]++});
+  const OP=(DATA.opps||[]).filter(o=>inScope({dom:String(o.scope).includes('국내')}));
   const st={lead:S.reduce((a,s)=>a+s.lead,0),demo:S.reduce((a,s)=>a+s.demo,0),quote:S.reduce((a,s)=>a+(s.quote!=null?s.quote:Math.round(s.lead*0.3)),0),won:0};
   st.won=S.reduce((a,s)=>a+(s.won!=null?s.won:Math.round((s.quote!=null?s.quote:s.lead*0.3)*s.win/100)),0);
+  if(OP.length){st.lead=OP.length;st.quote=OP.filter(o=>['견적','입찰·협상','수주'].includes(o.stage)).length;st.won=OP.filter(o=>o.stage==='수주').length;st.fromOpp=true}
   return`<div class="chart-grid">
    <div class="card chart-card"><div class="card-head"><div><h3>제품별 매출 목표 대비 실적</h3><div class="card-sub">막대 전체 = 목표 100% · 금액 단위 백만원 · 누르면 제품 페이지</div></div><div class="ch-legend"><span><i style="background:#e7ecf6"></i>목표 100%</span><span><i style="background:#3973f6"></i>달성률</span></div></div>${prodRows.length?hbarTarget(prodRows):'<div class="muted">데이터 없음</div>'}
     ${cur.scope==='전체'?`<div class="kpi-label" style="margin:14px 0 8px">국내 · 해외</div>${hbarTarget([['국내',1],['해외',0]].map(([n,d])=>{const ss=S.filter(s=>!!s.dom===!!d);return{id:'',n:(d?'🇰🇷 ':'🌐 ')+n,t:ss.reduce((a,s)=>a+s.target,0),a:ss.reduce((a,s)=>a+s.actual,0)}}).filter(r=>r.t))}`:''}</div>
    <div class="card chart-card"><div class="card-head"><div><h3>국가·권역별 달성률 TOP 10</h3><div class="card-sub">점선 = 목표 100%</div></div><div class="ch-legend"><span>▲ 90%+</span><span>● 60~90%</span><span>▼ 60% 미만</span></div></div>${rateRows.length?hbarRate(rateRows):'<div class="muted">데이터 없음</div>'}</div>
    <div class="card chart-card"><div class="card-head"><div><h3>월별 Demo 건수</h3><div class="card-sub">${new Date().getFullYear()}년 · Demos 탭 기록 기준 · 보라색 = 이번 달</div></div></div>${colMonthly(mv)}</div>
-   <div class="card chart-card"><div class="card-head"><div><h3>전사 영업 Funnel</h3><div class="card-sub">Lead → 견적 → 수주 · 오른쪽 % = 이전 단계 대비 전환율</div></div></div>${funnelSvg(st)}
+   <div class="card chart-card"><div class="card-head"><div><h3>전사 영업 Funnel</h3><div class="card-sub">${st.fromOpp?'영업 기회 탭 기준 · ':''}Lead → 견적 → 수주 · 오른쪽 % = 이전 단계 대비 전환율</div></div></div>${funnelSvg(st)}
     <div class="mini-kpis" style="grid-template-columns:repeat(3,1fr);margin-top:10px"><div><span>파트너 Demo</span><b>${st.demo}</b></div><div><span>Lead → 수주</span><b>${st.lead?Math.round(st.won/st.lead*1000)/10:0}%</b></div><div><span>견적 → 수주</span><b>${st.quote?Math.round(st.won/st.quote*100):0}%</b></div></div></div>
   </div>`;
 }
@@ -580,7 +625,7 @@ function renderHome(){
    <div class="grid g4">${GRPS.map(g=>`<div><div class="kpi-label" style="margin-bottom:8px">${g}</div><div style="display:flex;flex-wrap:wrap;gap:6px">${DATA.products.filter(p=>p.grp===g).map(p=>`<button class="chip" data-view="product" data-p="${p.id}">${p.icon} ${p.name}</button>`).join('')}</div></div>`).join('')}</div></div>
   <div class="grid g2 mt">
    <div class="card"><div class="card-head"><div><h3>최신 카다로그 · 전략자료</h3><div class="card-sub">Google Drive에서 바로 열기</div></div><button class="btn sm" data-view="library">전체 →</button></div><div class="mat-grid" style="grid-template-columns:1fr">${[...DATA.materials].sort((a,b)=>b.ver.localeCompare(a.ver)).slice(0,4).map(matCard).join('')}</div></div>
-   <div class="card"><div class="card-head"><div><h3>다가오는 일정</h3></div><button class="btn sm" data-view="activity">전체 →</button></div><div class="upcoming">${DATA.activities.filter(a=>a.up).map(a=>{const d=new Date(a.date);return`<div class="u"><div class="d"><small>${d.getMonth()+1}월</small><b>${d.getDate()}</b></div><div class="info"><b>${a.title}</b><small>${P(a.p).name} · ${a.c||'공통'} · ${a.desc}</small></div><span class="pill ${typePill[a.type]}">${a.type}</span></div>`}).join('')}</div></div>
+   <div class="card"><div class="card-head"><div><h3>다가오는 일정</h3></div><button class="btn sm" data-view="activity">전체 →</button></div><div class="upcoming">${DATA.activities.filter(a=>a.up).map(a=>{const d=new Date(a.date);return`<div class="u"><div class="d"><small>${d.getMonth()+1}월</small><b>${d.getDate()}</b></div><div class="info"><b>${a.title}</b><small>${P(a.p)?P(a.p).name+' · ':''}${a.c||'공통'} · ${a.desc}</small></div><span class="pill ${typePill[a.type]}">${a.type}</span></div>`}).join('')}</div></div>
   </div>`;
 }
 
@@ -674,6 +719,109 @@ $('.sidebar').style.overflowY='auto';
 $('#gSearch').addEventListener('input',()=>{if(cur.view!=='library')go('library');else renderLibrary()});
 function renderScope(){$('#scopeSeg').innerHTML=['전체','국내','해외'].map(x=>`<button onclick="cur.scope='${x}';renderScope();go(cur.view)" style="border:0;padding:6px 13px;border-radius:9px;font-weight:700;font-size:12.5px;background:${cur.scope===x?'#192238':'transparent'};color:${cur.scope===x?'#fff':'#5a6479'}">${x==='국내'?'🇰🇷 ':x==='해외'?'🌐 ':''}${x}</button>`).join('')}
 renderScope();
+
+/* ===================== 영업 관리 (프로젝트 · 영업 기회 · 거래처) ===================== */
+const OPP_STAGES=['발굴','제안','Demo','견적','입찰·협상','수주','실패'];
+const ACT_TYPES=['미팅','데모','메일','출장','학회','보고','자료'];
+const PJ_STAGES=['계획','실행','점검','완료'],PJ_STATUS=['정상','주의','지연'];
+const stPill={정상:'p-green',주의:'p-amber',지연:'p-red'};
+const accName=id=>{const a=(DATA.accounts||[]).find(x=>String(x.id)===String(id));return a?a.name:(id||'')};
+const pjName=id=>{const p=(DATA.projects||[]).find(x=>String(x.id)===String(id));return p?p.code+' '+p.name:(id||'')};
+const isDom=x=>String(x.scope||'').includes('국내');
+const scoped=arr=>(arr||[]).filter(x=>cur.scope==='전체'||(cur.scope==='국내')===isDom(x));
+const num=v=>{const n=parseFloat(String(v).replace(/[^\d.-]/g,''));return isNaN(n)?null:n};
+const fmtAmt=(v,c)=>{const n=num(v);if(n==null)return'';return (c==='USD'?'$':'')+n.toLocaleString('ko-KR')+(c==='KRW'||!c?'원':'')};
+function needLive(){if(!LIVE){toast('Google 시트 연결 후 사용할 수 있어요');return false}return true}
+function noLiveBox(){return LIVE?'':'<div class="empty" style="margin-bottom:14px">Google 시트에 연결되면 실제 데이터가 표시돼요. (현재 오프라인)</div>'}
+function setNavCounts(){const s=(id,n)=>{const e=$(id);if(e)e.textContent=n?n:''};s('#navPjt',(DATA.projects||[]).length);s('#navOpp',(DATA.opps||[]).filter(o=>!['수주','실패'].includes(o.stage)).length);s('#navAcc',(DATA.accounts||[]).length)}
+async function saveRow(tab,obj){if(!needLive())return null;
+  const url=CONFIG.API_URL+'?action=save&tab='+tab+'&key='+encodeURIComponent(getKey())+'&data='+encodeURIComponent(JSON.stringify(obj));
+  if(url.length>7500){toast('내용이 너무 길어요. 메모를 줄여 주세요');return null}
+  toast('저장 중…');try{const d=await jsonp(url);if(!d.ok){toast('저장 실패: '+d.error);return null}toast('저장했어요');await loadLive(true);return d.row}catch(e){toast('저장 실패: '+e.message);return null}}
+async function deleteRow(tab,id){if(!needLive())return;try{const d=await jsonp(CONFIG.API_URL+'?action=delete&tab='+tab+'&id='+encodeURIComponent(id)+'&key='+encodeURIComponent(getKey()));if(!d.ok)return toast('삭제 실패: '+d.error);toast('삭제했어요');closeDrawer();await loadLive(true)}catch(e){toast('삭제 실패: '+e.message)}}
+/* 공통 입력 폼 */
+function field(f,v){const [k,label,type,opts,wide]=f;v=v==null?'':String(v);
+  let inp;if(type==='select')inp=`<select name="${k}">${(opts||[]).map(o=>{const [ov,ol]=Array.isArray(o)?o:[o,o];return`<option value="${String(ov).replace(/"/g,'&quot;')}" ${String(ov)===v?'selected':''}>${ol}</option>`}).join('')}</select>`;
+  else if(type==='textarea')inp=`<textarea name="${k}">${v.replace(/</g,'&lt;')}</textarea>`;
+  else inp=`<input name="${k}" type="${type||'text'}" value="${v.replace(/"/g,'&quot;')}">`;
+  return`<label style="${wide?'grid-column:1/-1':''}">${label}${inp}</label>`}
+function formDrawer(title,tab,fields,obj,after){if(!needLive())return;obj=obj||{};
+  openDrawer(`<h2>${title}</h2><div class="muted" style="font-size:12px">저장하면 Google 시트 <b>${tab}</b> 탭에 바로 반영돼요.</div>
+   <form class="form" id="crmForm"><div class="two">${fields.map(f=>field(f,obj[f[0]])).join('')}</div>
+   <div style="display:flex;gap:8px"><button class="btn primary" type="submit">저장</button>${obj.id?`<button class="btn" type="button" id="delBtn" style="margin-left:auto;color:var(--red)">삭제</button>`:''}</div></form>`);
+  $('#crmForm').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target),o={...(obj.id?{id:obj.id}:{})};fields.forEach(([k])=>o[k]=f.get(k));const r=await saveRow(tab,o);if(r){closeDrawer();after&&after(r)}};
+  const del=$('#delBtn');if(del){let armed=false;del.onclick=()=>{if(!armed){armed=true;del.textContent='한 번 더 누르면 삭제';return}deleteRow(tab,obj.id)}}}
+const prodOpts=()=>[['','(선택)'],...DATA.products.map(p=>[p.id,p.name])];
+const accOpts=()=>[['','(선택)'],...(DATA.accounts||[]).map(a=>[a.id,a.name])];
+const pjOpts=()=>[['','(없음)'],...(DATA.projects||[]).map(p=>[p.id,p.code+' '+p.name])];
+const oppOpts=()=>[['','(없음)'],...(DATA.opps||[]).map(o=>[o.id,o.title])];
+const F_PROJECT=()=>[['code','코드 (예: D7)'],['name','프로젝트명'],['scope','국내/해외','select',['국내','해외']],['product','제품','select',prodOpts()],['region','권역/대상'],['owner','담당'],['goal2027','2027 목표','textarea',null,1],['kpi','측정 지표(KPI)',null,null,1],['target','목표값','number'],['unit','단위 (개·대·USD 등)'],['actual','실적','number'],['stage','단계','select',PJ_STAGES],['status','상태','select',PJ_STATUS],['nextDate','다음 일정','date'],['nextAction','다음 할 일',null,null,1],['driveLink','드라이브 링크',null,null,1],['memo','메모','textarea',null,1]];
+const F_OPP=()=>[['title','영업 기회명',null,null,1],['account','거래처','select',accOpts()],['project','프로젝트','select',pjOpts()],['product','제품','select',prodOpts()],['scope','국내/해외','select',['국내','해외']],['region','국가·권역'],['stage','단계','select',OPP_STAGES],['amount','금액','number'],['currency','통화','select',['KRW','USD']],['probability','확률(%)','number'],['owner','담당'],['nextDate','다음 일정','date'],['closeDate','종료 예정일','date'],['nextAction','다음 할 일',null,null,1],['memo','메모','textarea',null,1]];
+const F_ACC=()=>[['name','거래처명'],['type','유형','select',['병원','대리점','파트너','조달기관']],['scope','국내/해외','select',['국내','해외']],['region','국가·권역'],['grade','등급','select',['','A','B','C']],['owner','담당'],['products','관련 제품',null,null,1],['address','주소',null,null,1],['memo','메모','textarea',null,1]];
+const F_CON=()=>[['name','이름'],['account','거래처','select',accOpts()],['dept','부서'],['role','직책'],['email','이메일'],['phone','전화'],['memo','메모','textarea',null,1]];
+const F_ACT=()=>[['type','유형','select',ACT_TYPES],['date','날짜','date'],['title','제목',null,null,1],['account','거래처','select',accOpts()],['project','프로젝트','select',pjOpts()],['opportunity','영업 기회','select',oppOpts()],['product','제품','select',prodOpts()],['owner','담당'],['status','상태','select',['완료','예정']],['region','국가·권역'],['desc','내용','textarea',null,1],['result','결과 · 피드백',null,null,1]];
+const today=()=>new Date().toISOString().slice(0,10);
+function addActivity(pre){formDrawer('활동 기록','Activities',F_ACT(),{date:today(),status:'완료',type:'미팅',...pre})}
+
+/* --- 프로젝트 --- */
+function pjProgress(p){const t=num(p.target),a=num(p.actual);if(t==null)return`<span class="muted">목표값 미입력</span>`;const r=a==null?0:Math.round(a/t*100);
+  return`<div class="bar ${r>=90?'green':r<60?'red':''}"><i style="width:${Math.min(r,100)}%"></i></div><b class="num">${a==null?'-':r+'%'}</b><span class="muted num">${a==null?'':fmt(a)+' / '}${fmt(t)} ${p.unit||''}</span>`}
+function renderProjects(){const L=scoped(DATA.projects);const opps=DATA.opps||[];
+  const card=p=>{const os=opps.filter(o=>o.project===p.id),act=os.filter(o=>!['수주','실패'].includes(o.stage)).length,won=os.filter(o=>o.stage==='수주').length;
+    return`<div class="card pj" onclick="openProject('${p.id}')"><div class="top"><span class="code ${isDom(p)?'':'ovs'}">${p.code||'-'}</span><h4 title="${p.name}">${p.name}</h4><span class="pill ${stPill[p.status]||'p-gray'}">${p.status||'-'}</span><span class="pill p-gray">${p.stage||'-'}</span></div>
+     <div class="meta">${P(p.product)?P(p.product).icon+' '+P(p.product).name+' · ':''}${p.region||''} · 담당 ${p.owner||'-'}</div>
+     <div class="goal" title="${String(p.goal2027||'').replace(/"/g,'&quot;')}">🎯 ${p.goal2027||'목표 미입력'}</div>
+     <div class="prog">${pjProgress(p)}</div>
+     <div class="foot"><span class="pill p-blue">진행 ${act}</span><span class="pill p-green">수주 ${won}</span><span class="na" title="${p.nextAction||''}">→ ${p.nextAction||'다음 할 일 미입력'}</span>${p.nextDate?`<span class="num muted">${String(p.nextDate).slice(5)}</span>`:''}</div></div>`};
+  const grp=(t,arr)=>arr.length?`<div class="sec-title"><h3>${t}</h3><span class="sub">${arr.length}개</span></div><div class="pj-grid">${arr.map(card).join('')}</div>`:'';
+  const cnt=k=>L.filter(p=>p.status===k).length;
+  $('#view-projects').innerHTML=noLiveBox()+`<div class="grid g4">${[['전체 프로젝트',L.length+'<small>개</small>',`국내 ${L.filter(isDom).length} · 해외 ${L.filter(p=>!isDom(p)).length}`],['정상',cnt('정상')+'<small>개</small>','계획대로 진행'],['주의',cnt('주의')+'<small>개</small>','점검 필요'],['지연',cnt('지연')+'<small>개</small>','조치 필요']].map(k=>`<div class="card kpi"><div class="kpi-label">${k[0]}</div><div class="kpi-value">${k[1]}</div><div class="kpi-foot">${k[2]}</div></div>`).join('')}</div>
+   <div style="display:flex;justify-content:flex-end;margin-top:14px"><button class="btn primary" onclick="formDrawer('프로젝트 추가','Projects',F_PROJECT(),{scope:cur.scope==='해외'?'해외':'국내',stage:'계획',status:'정상'})">＋ 프로젝트</button></div>
+   ${grp('🇰🇷 국내 프로젝트 (2027)',L.filter(isDom))}${grp('🌐 해외 프로젝트 (2027)',L.filter(p=>!isDom(p)))}${L.length?'':'<div class="empty mt">등록된 프로젝트가 없어요</div>'}`;}
+function openProject(id){const p=DATA.projects.find(x=>x.id===id);if(!p)return;const os=(DATA.opps||[]).filter(o=>o.project===id),as=(DATA.activities||[]).filter(a=>a.project===id).sort((a,b)=>b.date.localeCompare(a.date));
+  openDrawer(`<div class="top" style="display:flex;gap:6px;align-items:center"><span class="pill p-purple">${p.code}</span><span class="pill ${stPill[p.status]||'p-gray'}">${p.status}</span><span class="pill p-gray">${p.stage}</span></div><h2>${p.name}</h2><div class="muted">${p.scope} · ${P(p.product)?P(p.product).name:''} · ${p.region||''} · 담당 ${p.owner||'-'}</div>
+   <dl class="dl"><dt>2027 목표</dt><dd>${p.goal2027||'-'}</dd><dt>KPI</dt><dd>${p.kpi||'-'}</dd><dt>진행</dt><dd style="display:flex;gap:8px;align-items:center">${pjProgress(p)}</dd><dt>다음 할 일</dt><dd>${p.nextAction||'-'} ${p.nextDate?'('+p.nextDate+')':''}</dd><dt>메모</dt><dd>${p.memo||'-'}</dd>${p.driveLink?`<dt>자료</dt><dd><a href="${p.driveLink}" target="_blank" rel="noopener">드라이브 열기 ↗</a></dd>`:''}<dt>업데이트</dt><dd class="muted">${p.updatedAt||'-'} ${p.updatedBy||''}</dd></dl>
+   <div style="display:flex;gap:8px"><button class="btn primary" onclick="formDrawer('프로젝트 수정','Projects',F_PROJECT(),DATA.projects.find(x=>x.id==='${id}'))">수정</button><button class="btn" onclick="addActivity({project:'${id}',product:'${p.product}'})">＋ 활동 기록</button></div>
+   <div class="dsec"><h4>영업 기회 ${os.length}<button class="btn sm" onclick="formDrawer('영업 기회 추가','Opportunities',F_OPP(),{project:'${id}',product:'${p.product}',scope:'${p.scope}',stage:'발굴',currency:'${p.unit==='USD'?'USD':'KRW'}'})">＋</button></h4>${os.map(o=>`<div class="lrow" onclick="openOpp('${o.id}')"><span class="pill ${o.stage==='수주'?'p-green':o.stage==='실패'?'p-red':'p-blue'}">${o.stage}</span><span class="t">${o.title}</span><span class="d">${accName(o.account)}</span></div>`).join('')||'<div class="empty">없음</div>'}</div>
+   <div class="dsec"><h4>활동 이력 ${as.length}</h4>${as.slice(0,12).map(a=>`<div class="lrow"><span class="pill ${typePill[a.type]||'p-gray'}">${a.type}</span><span class="t">${a.title}${a.res?' · '+a.res:''}</span><span class="d">${a.date}</span></div>`).join('')||'<div class="empty">없음</div>'}</div>`)}
+
+/* --- 영업 기회 (칸반) --- */
+let oppFilter={project:'',product:''};
+function renderPipeline(){const L=scoped(DATA.opps).filter(o=>(!oppFilter.project||o.project===oppFilter.project)&&(!oppFilter.product||o.product===oppFilter.product));
+  const col=st=>{const os=L.filter(o=>(o.stage||'발굴')===st),sum={};os.forEach(o=>{const n=num(o.amount);if(n!=null)sum[o.currency||'KRW']=(sum[o.currency||'KRW']||0)+n});
+    return`<div class="kcol"><h5>${st}<span class="n">${os.length}</span></h5><div class="sum">${Object.entries(sum).map(([c,v])=>fmtAmt(v,c)).join(' · ')||'&nbsp;'}</div>
+     ${os.map(o=>`<div class="kcard ${o.stage==='수주'?'k-won':o.stage==='실패'?'k-lost':''}" onclick="if(event.target.tagName!=='SELECT')openOpp('${o.id}')"><b title="${String(o.title).replace(/"/g,'&quot;')}">${o.title}</b><small>${accName(o.account)||'거래처 미지정'}</small><small>${[fmtAmt(o.amount,o.currency),o.owner,o.nextDate?String(o.nextDate).slice(5):''].filter(Boolean).join(' · ')||'&nbsp;'}</small>
+      <select onchange="moveOpp('${o.id}',this.value)">${OPP_STAGES.map(s=>`<option ${s===o.stage?'selected':''}>${s}</option>`).join('')}</select></div>`).join('')}</div>`};
+  $('#view-pipeline').innerHTML=noLiveBox()+`<div class="toolbar"><select id="ofP"><option value="">전체 프로젝트</option>${(DATA.projects||[]).map(p=>`<option value="${p.id}" ${p.id===oppFilter.project?'selected':''}>${p.code} ${p.name}</option>`).join('')}</select>
+   <select id="ofR"><option value="">전체 제품</option>${DATA.products.map(p=>`<option value="${p.id}" ${p.id===oppFilter.product?'selected':''}>${p.name}</option>`).join('')}</select>
+   <span class="muted" style="font-size:12px">${L.length}건 · 수주 ${L.filter(o=>o.stage==='수주').length}건</span><button class="btn primary" style="margin-left:auto" onclick="formDrawer('영업 기회 추가','Opportunities',F_OPP(),{stage:'발굴',scope:cur.scope==='해외'?'해외':'국내',currency:'KRW',project:oppFilter.project,product:oppFilter.product})">＋ 영업 기회</button></div>
+   <div class="kanban">${OPP_STAGES.map(col).join('')}</div>`;
+  $('#ofP').onchange=e=>{oppFilter.project=e.target.value;renderPipeline()};$('#ofR').onchange=e=>{oppFilter.product=e.target.value;renderPipeline()}}
+async function moveOpp(id,stage){const o=DATA.opps.find(x=>x.id===id);if(!o||o.stage===stage)return;const prob={발굴:10,제안:20,Demo:40,견적:60,'입찰·협상':75,수주:100,실패:0}[stage];await saveRow('Opportunities',{id,stage,probability:prob})}
+function openOpp(id){const o=DATA.opps.find(x=>x.id===id);if(!o)return;const as=(DATA.activities||[]).filter(a=>a.opportunity===id).sort((a,b)=>b.date.localeCompare(a.date));
+  openDrawer(`<span class="pill ${o.stage==='수주'?'p-green':o.stage==='실패'?'p-red':'p-blue'}">${o.stage}</span><h2>${o.title}</h2><div class="muted">${accName(o.account)} · ${pjName(o.project)}</div>
+   <dl class="dl"><dt>제품</dt><dd>${P(o.product)?P(o.product).name:'-'}</dd><dt>금액</dt><dd>${fmtAmt(o.amount,o.currency)||'-'}</dd><dt>확률</dt><dd>${o.probability!==''?o.probability+'%':'-'}</dd><dt>담당</dt><dd>${o.owner||'-'}</dd><dt>다음 할 일</dt><dd>${o.nextAction||'-'} ${o.nextDate?'('+o.nextDate+')':''}</dd><dt>종료 예정</dt><dd>${o.closeDate||'-'}</dd><dt>메모</dt><dd>${o.memo||'-'}</dd><dt>업데이트</dt><dd class="muted">${o.updatedAt||'-'} ${o.updatedBy||''}</dd></dl>
+   <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" onclick="formDrawer('영업 기회 수정','Opportunities',F_OPP(),DATA.opps.find(x=>x.id==='${id}'))">수정</button><button class="btn" onclick="addActivity({opportunity:'${id}',account:'${o.account}',project:'${o.project}',product:'${o.product}'})">＋ 활동 기록</button>${o.account?`<button class="btn" onclick="openAccount('${o.account}')">거래처 보기</button>`:''}</div>
+   <div class="dsec"><h4>활동 이력 ${as.length}</h4>${as.map(a=>`<div class="lrow"><span class="pill ${typePill[a.type]||'p-gray'}">${a.type}</span><span class="t">${a.title}${a.res?' · '+a.res:''}</span><span class="d">${a.date}</span></div>`).join('')||'<div class="empty">없음</div>'}</div>`)}
+
+/* --- 거래처 --- */
+let accFilter={q:'',type:''};
+function renderAccounts(){const L=scoped(DATA.accounts).filter(a=>(!accFilter.type||a.type===accFilter.type)&&(!accFilter.q||String(a.name).toLowerCase().includes(accFilter.q.toLowerCase())));
+  const opps=DATA.opps||[],acts=DATA.activities||[];
+  $('#view-accounts').innerHTML=noLiveBox()+`<div class="card"><div class="toolbar"><input id="afQ" placeholder="거래처 검색" value="${accFilter.q}"><select id="afT"><option value="">전체 유형</option>${['병원','대리점','파트너','조달기관'].map(t=>`<option ${t===accFilter.type?'selected':''}>${t}</option>`).join('')}</select>
+   <span class="muted" style="font-size:12px">${L.length}곳</span><div style="margin-left:auto;display:flex;gap:8px"><button class="btn" onclick="formDrawer('담당자 추가','Contacts',F_CON(),{})">＋ 담당자</button><button class="btn primary" onclick="formDrawer('거래처 추가','Accounts',F_ACC(),{type:'병원',scope:cur.scope==='해외'?'해외':'국내'})">＋ 거래처</button></div></div>
+   <table><thead><tr><th>거래처</th><th>유형</th><th>국내/해외 · 지역</th><th>등급</th><th>관련 제품</th><th>담당</th><th>진행 기회</th><th>수주</th><th>최근 활동</th></tr></thead><tbody>
+   ${L.map(a=>{const os=opps.filter(o=>o.account===a.id),la=acts.filter(x=>x.account===a.id).sort((x,y)=>y.date.localeCompare(x.date))[0];
+     return`<tr class="click" onclick="openAccount('${a.id}')"><td><b>${a.name}</b></td><td><span class="pill ${a.type==='대리점'?'p-blue':a.type==='병원'?'p-purple':'p-gray'}">${a.type||'-'}</span></td><td class="muted">${a.scope||''} · ${a.region||''}</td><td class="num"><b>${a.grade||'-'}</b></td><td class="muted">${a.products||''}</td><td>${a.owner||''}</td><td class="num">${os.filter(o=>!['수주','실패'].includes(o.stage)).length}</td><td class="num">${os.filter(o=>o.stage==='수주').length}</td><td class="muted num">${la?la.date:'-'}</td></tr>`}).join('')||'<tr><td colspan="9"><div class="empty">거래처가 없어요</div></td></tr>'}</tbody></table></div>`;
+  $('#afQ').oninput=e=>{accFilter.q=e.target.value;const pos=e.target.selectionStart;renderAccounts();const i=$('#afQ');i.focus();i.setSelectionRange(pos,pos)};$('#afT').onchange=e=>{accFilter.type=e.target.value;renderAccounts()}}
+function openAccount(id){const a=(DATA.accounts||[]).find(x=>x.id===id);if(!a)return;const cs=(DATA.contacts||[]).filter(c=>c.account===id),os=(DATA.opps||[]).filter(o=>o.account===id),as=(DATA.activities||[]).filter(x=>x.account===id).sort((x,y)=>y.date.localeCompare(x.date));
+  openDrawer(`<span class="pill ${a.type==='대리점'?'p-blue':'p-purple'}">${a.type}</span> ${a.grade?`<span class="pill p-amber">${a.grade}등급</span>`:''}<h2>${a.name}</h2><div class="muted">${a.scope||''} · ${a.region||''} · 담당 ${a.owner||'-'}</div>
+   <dl class="dl"><dt>관련 제품</dt><dd>${a.products||'-'}</dd><dt>주소</dt><dd>${a.address||'-'}</dd><dt>메모</dt><dd>${a.memo||'-'}</dd></dl>
+   <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" onclick="formDrawer('거래처 수정','Accounts',F_ACC(),DATA.accounts.find(x=>x.id==='${id}'))">수정</button><button class="btn" onclick="addActivity({account:'${id}',region:'${a.region||''}'})">＋ 활동 기록</button></div>
+   <div class="dsec"><h4>담당자 ${cs.length}<button class="btn sm" onclick="formDrawer('담당자 추가','Contacts',F_CON(),{account:'${id}'})">＋</button></h4>${cs.map(c=>`<div class="lrow" onclick="formDrawer('담당자 수정','Contacts',F_CON(),DATA.contacts.find(x=>x.id==='${c.id}'))"><b>${c.name}</b><span class="t muted">${[c.dept,c.role].filter(Boolean).join(' · ')}</span><span class="d">${c.phone||c.email||''}</span></div>`).join('')||'<div class="empty">없음</div>'}</div>
+   <div class="dsec"><h4>영업 기회 ${os.length}<button class="btn sm" onclick="formDrawer('영업 기회 추가','Opportunities',F_OPP(),{account:'${id}',scope:'${a.scope||'국내'}',region:'${a.region||''}',stage:'발굴',currency:'KRW'})">＋</button></h4>${os.map(o=>`<div class="lrow" onclick="openOpp('${o.id}')"><span class="pill ${o.stage==='수주'?'p-green':o.stage==='실패'?'p-red':'p-blue'}">${o.stage}</span><span class="t">${o.title}</span><span class="d">${pjName(o.project).split(' ')[0]}</span></div>`).join('')||'<div class="empty">없음</div>'}</div>
+   <div class="dsec"><h4>활동 이력 ${as.length}</h4>${as.map(x=>`<div class="lrow"><span class="pill ${typePill[x.type]||'p-gray'}">${x.type}</span><span class="t">${x.title}${x.res?' · '+x.res:''}</span><span class="d">${x.date}</span></div>`).join('')||'<div class="empty">없음</div>'}</div>`)}
+
 /* ===== 시트 · 드라이브 데이터 적용 ===== */
 const CAT_ICON={'00':'📜','01':'📐','02':'📗','03':'🛠','04':'📘','05':'🪧','06':'📊','07':'🧪','08':'🖼','09':'⚔️','10':'🎞','15':'🗃','16':'🏠','17':'🔧','18':'🎬','19':'📚','__':'📁'};
 function ftype(name,mime){const n=String(name).toLowerCase(),m=String(mime);
@@ -697,7 +845,8 @@ function applyLive(d){
     const c=comp[p].cols[r.competitor]=comp[p].cols[r.competitor]||{n:r.competitor,us:String(r.isUs).toUpperCase()==='TRUE',o:+r.colOrder||99,v:{}};c.v[r.item]=r.value});
   DATA.competitors={};for(const p in comp){const rows=Object.keys(comp[p].items).sort((a,b)=>comp[p].items[a]-comp[p].items[b]);DATA.competitors[p]={rows,cols:Object.values(comp[p].cols).sort((a,b)=>a.o-b.o).map(c=>({n:c.n,us:c.us,v:rows.map(r=>c.v[r]??'-')}))}}
   DATA.demos=(d.Demos||[]).map(x=>({p:String(x.product),dom:String(x.scope).includes('국내'),c:x.region,date:String(x.date)}));
-  DATA.activities=(d.Activities||[]).filter(a=>a.title).map(a=>({type:a.type||'자료',p:String(a.product||''),c:a.region||'',date:String(a.date),title:a.title,desc:a.desc||'',res:a.result||'',up:String(a.status).includes('예정')}));
+  DATA.activities=(d.Activities||[]).filter(a=>a.title).map(a=>({type:a.type||'자료',p:String(a.product||''),c:a.region||'',date:String(a.date),title:a.title,desc:a.desc||'',res:a.result||'',up:String(a.status).includes('예정'),account:String(a.account||''),project:String(a.project||''),opportunity:String(a.opportunity||''),owner:a.owner||'',id:String(a.id||''),raw:a}));
+  DATA.projects=(d.Projects||[]).filter(x=>x.id);DATA.opps=(d.Opportunities||[]).filter(x=>x.id);DATA.accounts=(d.Accounts||[]).filter(x=>x.id);DATA.contacts=(d.Contacts||[]).filter(x=>x.id);
   META={sheetUrl:d.sheetUrl,indexUpdated:d.indexUpdated,hasSample:DATA.strategy.some(s=>s.sample)};LIVE=true;
 }
 function jsonp(url){return new Promise((res,rej)=>{const cb='__hub'+Date.now();const sc=document.createElement('script');const t=setTimeout(()=>{cleanup();rej(new Error('응답 시간 초과'))},30000);
@@ -708,13 +857,13 @@ function showGate(msg){openDrawer(`<h2>🔐 접속 코드</h2><div class="muted"
   <form class="form" id="gateForm"><label>접속 코드<input name="k" inputmode="numeric" autocomplete="off" required></label>${msg?`<div class="pill p-red" style="justify-self:start">${msg}</div>`:''}<button class="btn primary">입장</button></form>`);
   $('#drawerX').style.display='none';$('#overlay').onclick=null;
   $('#gateForm').onsubmit=e=>{e.preventDefault();const k=new FormData(e.target).get('k').trim();setKey(k);closeDrawer();$('#drawerX').style.display='';$('#overlay').onclick=closeDrawer;loadLive()}}
-async function loadLive(){
+async function loadLive(silent){
   if(!CONFIG.API_URL)return;
   const k=getKey();if(!k){showGate();return}
-  $('.sample').textContent='불러오는 중…';
+  if(!silent)$('.sample').textContent='불러오는 중…';
   try{const d=await jsonp(CONFIG.API_URL+'?action=data&key='+encodeURIComponent(k));
     if(!d.ok){if(/접속 코드/.test(d.error)){setKey('');showGate('접속 코드가 맞지 않아요')}else toast(d.error);$('.sample').textContent='연결 오류';return}
-    applyLive(d);renderNav();
+    applyLive(d);renderNav();setNavCounts();
     const sp=$('.sample');sp.textContent=META.hasSample?'Google 연결 · 샘플 포함':'Google 연결됨';sp.style.background=META.hasSample?'':'var(--green-soft)';sp.style.color=META.hasSample?'':'var(--green)';
     sp.title='드라이브 목록 갱신: '+(META.indexUpdated||'-');go(cur.view==='product'&&!P(cur.p)?'home':cur.view);
   }catch(e){toast(e.message+' · 샘플 데이터로 표시');$('.sample').textContent='오프라인 · 샘플'}
@@ -746,7 +895,7 @@ function makeFoldable(){
   });
 }
 let _foldT;new MutationObserver(()=>{clearTimeout(_foldT);_foldT=setTimeout(makeFoldable,30)}).observe(document.querySelector('.main'),{childList:true,subtree:true});
-function fromHash(){const h=(location.hash||'').slice(1);if(P(h))go('product',h);else if(['home','library','activity'].includes(h))go(h);else go('home')}
+function fromHash(){const h=(location.hash||'').slice(1);if(P(h))go('product',h);else if(['home','library','activity','projects','pipeline','accounts'].includes(h))go(h);else go('home')}
 window.addEventListener('hashchange',fromHash);fromHash();loadLive();
 </script>
 </body>

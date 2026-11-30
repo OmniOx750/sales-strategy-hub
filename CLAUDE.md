@@ -16,11 +16,18 @@
 - `Strategy` 제품 × 국가/권역 한 줄 (국내/해외, 시장환경 4칸, 시장구분, Player, 포지셔닝, 목표 1~3단계, 접근방법, 매출 목표/실적, Lead·견적·수주·성공률)
 - `Demos` 데모 1건 = 1줄 → 화면의 Demo 수는 이 탭을 제품+국가/권역으로 세어서 표시
 - `Competitors` 타사 비교 (긴 형식: 제품 · 비교대상 · 자사여부 · 항목 · 값)
-- `Activities` 출장 · 학회 · 보고 · 자료
+- `Activities` 출장 · 학회 · 보고 · 자료 · 미팅 · 데모 · 메일 (거래처/프로젝트/영업기회 ID로 연결)
+- `Projects` 2027 국내 6대(D1~D6) · 해외 5대(O1~O5) 프로젝트 — 목표·KPI·목표값/실적·상태·다음 할 일
+- `Opportunities` 영업 기회(딜) — 프로젝트·거래처 연결, 단계(발굴/제안/Demo/견적/입찰·협상/수주/실패) → 칸반·Funnel
+- `Accounts` 거래처(병원·대리점·파트너·조달기관) / `Contacts` 거래처 담당자
 - `Settings` 접속 코드(accessCode) 등
 - `_DriveIndex` 자동 생성 (손대지 않음). 매일 06시 `refreshDriveIndex()`가 제품 폴더를 스캔
 
 1행 = 한글 제목, 2행 = API 키(영문, 수정 금지), 3행부터 데이터. `memo`에 "샘플"이 있는 행은 예시 데이터입니다.
+
+## 사이트에서 입력
+- 프로젝트·영업 기회·거래처·담당자·활동 기록은 사이트 화면에서 추가/수정/삭제 가능 (API `action=save|delete`, 쓰기 가능 탭: Projects·Opportunities·Accounts·Contacts·Activities·Demos)
+- 수정자(updatedBy)는 회사 계정 이메일로 자동 기록
 
 ## 수정 규칙
 1. 화면 수정 → `index.html` 수정 후 `main`에 push하면 GitHub Pages에 자동 반영 (1~2분).
