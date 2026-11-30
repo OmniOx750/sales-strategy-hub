@@ -7,7 +7,7 @@
  * 드라이브에 자료를 올리면 refreshDriveIndex()가 (매일 자동, 또는 수동 실행) 목록을 갱신합니다.
  */
 const HUB = Object.freeze({
-  VERSION: '1.0.0',
+  VERSION: '1.1.0',
   TITLE: 'MEKICS Sales Strategy Hub DB',
   TZ: 'Asia/Seoul',
   TABS: {
@@ -15,7 +15,11 @@ const HUB = Object.freeze({
     Strategy: ['id','product','scope','region','flag','stage','owner','bid','insurance','purchase','payment','segment','players','positioning','goal1','goal2','goal3','approach','target','actual','lead','quote','won','winRate','memo','updatedAt'],
     Demos: ['date','product','scope','region','customer','owner','result','memo'],
     Competitors: ['product','competitor','isUs','item','value','itemOrder','colOrder'],
-    Activities: ['date','type','product','region','title','desc','result','status'],
+    Activities: ['date','type','product','region','title','desc','result','status','account','project','opportunity','owner','id'],
+    Projects: ['id','scope','code','name','product','region','goal2027','kpi','target','unit','actual','stage','status','owner','nextAction','nextDate','driveLink','memo','updatedAt','updatedBy'],
+    Opportunities: ['id','project','account','product','scope','region','title','amount','currency','stage','probability','owner','nextAction','nextDate','closeDate','result','memo','updatedAt','updatedBy'],
+    Accounts: ['id','name','type','scope','region','grade','products','owner','address','memo','updatedAt','updatedBy'],
+    Contacts: ['id','account','name','dept','role','email','phone','memo','updatedAt','updatedBy'],
     Settings: ['key','value','note'],
     _DriveIndex: ['product','folderCode','folderName','folderId','fileName','fileId','mimeType','updated','size']
   },
@@ -24,7 +28,11 @@ const HUB = Object.freeze({
     Strategy: ['ID','제품ID','국내/해외','국가·권역','국기','진행단계(1~3)','담당','입찰','보험체계','구매형태','지불방식','시장 구분','주요 Player','포지셔닝','목표 1단계','목표 2단계','목표 3단계','접근 방법','매출 목표(백만원)','매출 실적(백만원)','Lead','견적','수주','성공률(%)','메모','업데이트'],
     Demos: ['날짜','제품ID','국내/해외','국가·권역','병원/고객','담당','결과','메모'],
     Competitors: ['제품ID','비교 대상','자사 여부','항목','값','항목 순서','열 순서'],
-    Activities: ['날짜','유형(출장/학회/보고/자료)','제품ID','국가·권역','제목','내용','결과','상태(예정/완료)'],
+    Activities: ['날짜','유형(출장/학회/보고/자료/미팅/데모/메일)','제품ID','국가·권역','제목','내용','결과','상태(예정/완료)','거래처ID','프로젝트ID','영업기회ID','담당','ID'],
+    Projects: ['ID','국내/해외','코드','프로젝트명','제품','권역/대상','2027 목표','측정 지표(KPI)','목표값','단위','실적','단계(계획/실행/점검/완료)','상태(정상/주의/지연)','담당','다음 할 일','다음 일정','드라이브 링크','메모','업데이트','수정자'],
+    Opportunities: ['ID','프로젝트ID','거래처ID','제품','국내/해외','국가·권역','영업 기회명','금액','통화','단계(발굴/제안/Demo/견적/입찰·협상/수주/실패)','확률(%)','담당','다음 할 일','다음 일정','종료 예정일','결과','메모','업데이트','수정자'],
+    Accounts: ['ID','거래처명','유형(병원/대리점/파트너/조달기관)','국내/해외','국가·권역','등급(A/B/C)','관련 제품','담당','주소','메모','업데이트','수정자'],
+    Contacts: ['ID','거래처ID','이름','부서','직책','이메일','전화','메모','업데이트','수정자'],
     Settings: ['키','값','설명'],
     _DriveIndex: ['제품ID','폴더코드','폴더명','폴더ID','파일명','파일ID','형식','수정일','크기']
   },
@@ -80,6 +88,8 @@ function doGet(e) {
     const action = p.action || 'data';
     if (action === 'data') out = { ok: true, version: HUB.VERSION, serverTime: new Date().toISOString(), sheetUrl: getSpreadsheet_().getUrl(), ...readAll_() };
     else if (action === 'refresh') { refreshDriveIndex(); out = { ok: true }; }
+    else if (action === 'save') out = { ok: true, row: saveRow_(String(p.tab || ''), JSON.parse(p.data || '{}')) };
+    else if (action === 'delete') out = { ok: true, deleted: deleteRow_(String(p.tab || ''), String(p.id || '')) };
     else throw new Error('알 수 없는 요청');
   } catch (err) { out = { ok: false, error: err.message }; }
   const body = cb ? cb + '(' + JSON.stringify(out) + ')' : JSON.stringify(out);
@@ -88,7 +98,7 @@ function doGet(e) {
 
 function readAll_() {
   const ss = getSpreadsheet_(), res = {};
-  ['Products','Strategy','Demos','Competitors','Activities','_DriveIndex'].forEach(name => {
+  ['Products','Strategy','Demos','Competitors','Activities','Projects','Opportunities','Accounts','Contacts','_DriveIndex'].forEach(name => {
     const sh = ss.getSheetByName(name), keys = HUB.TABS[name];
     if (!sh || sh.getLastRow() < 3) { res[name] = []; return; }
     const vals = sh.getRange(3, 1, sh.getLastRow() - 2, keys.length).getValues();
@@ -100,6 +110,42 @@ function readAll_() {
   res.indexUpdated = PropertiesService.getScriptProperties().getProperty('INDEX_UPDATED') || '';
   return res;
 }
+
+/* ===================== 저장 / 삭제 (사이트에서 입력) ===================== */
+const WRITABLE_ = ['Projects','Opportunities','Accounts','Contacts','Activities','Demos'];
+function saveRow_(tab, obj) {
+  if (WRITABLE_.indexOf(tab) < 0) throw new Error('저장할 수 없는 탭입니다: ' + tab);
+  const keys = HUB.TABS[tab], sh = ensureSheet_(getSpreadsheet_(), tab), lock = LockService.getScriptLock();
+  lock.waitLock(15000);
+  try {
+    const now = Utilities.formatDate(new Date(), HUB.TZ, 'yyyy-MM-dd HH:mm');
+    let user = ''; try { user = Session.getActiveUser().getEmail() || ''; } catch (e) {}
+    if (keys.indexOf('id') >= 0 && !obj.id) obj.id = tab.slice(0, 3).toUpperCase() + '-' + Utilities.formatDate(new Date(), HUB.TZ, 'yyMMddHHmmss') + Math.floor(Math.random() * 90 + 10);
+    if (keys.indexOf('updatedAt') >= 0) obj.updatedAt = now;
+    if (keys.indexOf('updatedBy') >= 0) obj.updatedBy = user;
+    const idCol = keys.indexOf('id'), last = sh.getLastRow();
+    let rowNo = -1, cur = null;
+    if (idCol >= 0 && last >= 3) {
+      const ids = sh.getRange(3, idCol + 1, last - 2, 1).getValues();
+      const k = ids.findIndex(r => String(r[0]) === String(obj.id));
+      if (k >= 0) { rowNo = k + 3; cur = sh.getRange(rowNo, 1, 1, keys.length).getValues()[0]; }
+    }
+    const row = keys.map((k, i) => (obj[k] !== undefined ? obj[k] : (cur ? cur[i] : '')));
+    if (rowNo > 0) sh.getRange(rowNo, 1, 1, keys.length).setValues([row]);
+    else sh.appendRow(row);
+    const o = {}; keys.forEach((k, i) => o[k] = row[i]); return o;
+  } finally { lock.releaseLock(); }
+}
+function deleteRow_(tab, id) {
+  if (WRITABLE_.indexOf(tab) < 0 || !id) throw new Error('삭제할 수 없습니다.');
+  const keys = HUB.TABS[tab], sh = getSpreadsheet_().getSheetByName(tab), idCol = keys.indexOf('id');
+  if (!sh || idCol < 0 || sh.getLastRow() < 3) return false;
+  const ids = sh.getRange(3, idCol + 1, sh.getLastRow() - 2, 1).getValues();
+  const k = ids.findIndex(r => String(r[0]) === id); if (k < 0) return false;
+  sh.deleteRow(k + 3); return true;
+}
+/** 새 탭 추가·제목 갱신 (기존 데이터 유지) — 버전 업데이트 후 1회 실행 */
+function ensureAllTabs() { const ss = getSpreadsheet_(); Object.keys(HUB.TABS).forEach(n => ensureSheet_(ss, n)); Logger.log('탭 확인 완료'); }
 
 /* ===================== 드라이브 인덱스 ===================== */
 function refreshDriveIndex() {
