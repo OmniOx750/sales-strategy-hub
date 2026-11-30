@@ -865,12 +865,12 @@ function renderProduct(){
     <td><div class="t1 num">${fmt(s.actual)} / ${fmt(s.target)}</div><div class="bar ${r>=90?'green':r<60?'red':''}" style="margin-top:6px"><i style="width:${Math.min(r,100)}%"></i></div><div class="t2 num" style="color:${rc(r)};font-weight:800">${r}%</div></td>
     <td class="num"><div class="t1">${s.demo} · ${s.lead}</div></td><td class="num"><div class="t1" style="color:${rc(s.win*2)}">${s.win}%</div></td><td class="muted num">${s.updated}</td></tr>`}).join('')}</tbody></table></div>
 
-  <div class="sec-title"><span class="no">B</span><h3>${p.name} 영업자료</h3><span class="sub">클릭하면 Google Drive에서 바로 열림 · 다운로드</span>
-   <div class="right"><span class="gsrc"><i></i>Google Drive · ${p.name} 폴더</span><a class="btn sm" style="text-decoration:none" href="${fUrl(p.folder)}" target="_blank" rel="noopener">폴더 열기 ↗</a></div></div>
-  <div class="mat-cats" id="matCats"></div><div class="mat-grid" id="matGrid"></div>
+  ${cmp?`<div class="sec-title"><span class="no">B</span><h3>타사 비교 · 시장 경쟁 현황</h3><span class="sub">${cmpT.rows.includes('가격(지수)')?`가격은 ${p.name}=100 기준 지수 · 샘플`:'각 사 공개 사양 기준 · 최신 사양과 다를 수 있음'}</span>${p.sub&&p.sub['09']?`<div class="right"><a class="btn sm" style="text-decoration:none" href="${fUrl(p.sub['09'])}" target="_blank" rel="noopener">경쟁사 자료 폴더 ↗</a></div>`:''}</div>
+  ${cmpL.length>1?`<div class="cmp-tabs">${cmpL.map((t,i)=>`<button class="${i===cmpI?'on':''}" onclick="cmpTab['${p.id}']=${i};go('product')">${t.g||'비교 '+(i+1)}</button>`).join('')}</div>`:''}<div class="card cmp-wrap" style="padding:8px 14px"><table class="cmp"><thead><tr><th>항목</th>${cmpT.cols.map(c=>`<th class="${c.us?'us':''}">${c.n}</th>`).join('')}</tr></thead><tbody>${cmpT.rows.map((r,i)=>`<tr><td>${r}</td>${cmpT.cols.map(c=>`<td class="${c.us?'us':''}">${c.v[i]}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`:''}
 
-  ${cmp?`<div class="sec-title"><span class="no">C</span><h3>타사 비교 · 시장 경쟁 현황</h3><span class="sub">${cmpT.rows.includes('가격(지수)')?`가격은 ${p.name}=100 기준 지수 · 샘플`:'각 사 공개 사양 기준 · 최신 사양과 다를 수 있음'}</span>${p.sub&&p.sub['09']?`<div class="right"><a class="btn sm" style="text-decoration:none" href="${fUrl(p.sub['09'])}" target="_blank" rel="noopener">경쟁사 자료 폴더 ↗</a></div>`:''}</div>
-  ${cmpL.length>1?`<div class="cmp-tabs">${cmpL.map((t,i)=>`<button class="${i===cmpI?'on':''}" onclick="cmpTab['${p.id}']=${i};go('product')">${t.g||'비교 '+(i+1)}</button>`).join('')}</div>`:''}<div class="card cmp-wrap" style="padding:8px 14px"><table class="cmp"><thead><tr><th>항목</th>${cmpT.cols.map(c=>`<th class="${c.us?'us':''}">${c.n}</th>`).join('')}</tr></thead><tbody>${cmpT.rows.map((r,i)=>`<tr><td>${r}</td>${cmpT.cols.map(c=>`<td class="${c.us?'us':''}">${c.v[i]}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`:''}`;
+  <div class="sec-title"><span class="no">${cmp?'C':'B'}</span><h3>${p.name} 영업자료</h3><span class="sub">클릭하면 Google Drive에서 바로 열림 · 다운로드</span>
+   <div class="right"><span class="gsrc"><i></i>Google Drive · ${p.name} 폴더</span><a class="btn sm" style="text-decoration:none" href="${fUrl(p.folder)}" target="_blank" rel="noopener">폴더 열기 ↗</a></div></div>
+  <div class="mat-cats" id="matCats"></div><div class="mat-grid" id="matGrid"></div>`;
   renderMats();addTips();
 }
 function addTips(){$$('.clamp,.lc-step small,.p-title .model,.mat .info small,.u .info small').forEach(e=>{if(!e.title)e.title=e.textContent.trim()})}
