@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MEKICS Marketing Strategy CRM</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&family=Inter:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&family=Noto+Color+Emoji&family=Inter:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{
   --text:#192238;--muted:#778197;--line:rgba(69,79,112,.10);
@@ -17,7 +17,7 @@
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html{background:#f8f6fb}
-body{font-family:"Noto Sans KR",-apple-system,"Segoe UI",sans-serif;color:var(--text);font-size:14px;line-height:1.55;min-height:100vh;
+body{font-family:"Noto Sans KR",-apple-system,"Segoe UI","Noto Color Emoji",sans-serif;color:var(--text);font-size:14px;line-height:1.55;min-height:100vh;
   background:
     radial-gradient(ellipse 60% 52% at -4% -7%,rgba(255,185,214,.62),transparent 66%),
     radial-gradient(ellipse 58% 48% at 103% 3%,rgba(211,198,255,.62),transparent 65%),
@@ -213,7 +213,7 @@ tr.click{cursor:pointer;transition:.12s}tr.click:hover td{background:rgba(255,25
 .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--text);color:#fff;padding:11px 18px;border-radius:12px;font-size:13px;font-weight:600;opacity:0;transition:.25s;z-index:80}
 .toast.show{opacity:1;transform:translateX(-50%)}
 .note{font-size:12px;color:var(--muted);margin-top:10px}
-svg text{font-family:Inter,"Noto Sans KR",sans-serif}
+svg text{font-family:Inter,"Noto Sans KR","Noto Color Emoji",sans-serif}
 
 @media (max-width:1180px){.g4{grid-template-columns:repeat(2,1fr)}.g-73,.g3{grid-template-columns:1fr}.hero{flex-wrap:wrap}.hero .hero-kpis{margin-left:0}}
 @media (max-width:860px){.app{grid-template-columns:1fr}.sidebar{position:relative;height:auto;flex-direction:row;flex-wrap:wrap;padding:12px}
@@ -322,7 +322,9 @@ svg text{font-family:Inter,"Noto Sans KR",sans-serif}
 @media (max-width:1180px){.chart-grid{grid-template-columns:1fr}}
 
 /* collapsible */
-.chart-grid,.grid.g2,.grid.g-73{align-items:start}
+.grid.g2,.grid.g-73{align-items:start}
+.chart-grid{align-items:stretch}
+.chart-grid>.card.folded{align-self:start}
 .fold-btn{flex-shrink:0;width:28px;height:28px;border-radius:9px;border:1px solid rgba(69,79,112,.12);background:rgba(255,255,255,.75);color:#5a6479;font-size:12px;display:inline-grid;place-items:center;transition:transform .2s,background .15s;margin-left:8px}
 .fold-btn:hover{background:#fff}
 .folded .fold-btn,.fold-btn.folded{transform:rotate(-90deg)}
