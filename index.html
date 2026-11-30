@@ -402,25 +402,65 @@ svg text{font-family:Inter,"Noto Sans KR","Noto Color Emoji",sans-serif}
 .bi-regions .rg b{display:block;font-size:22px;margin:2px 0}.bi-regions .rg b small{font-size:12px;font-weight:600;color:var(--muted)}.bi-regions .rg>small{display:block;font-size:11px;color:var(--muted)}
 .bi-regions .rg.gap{background:rgba(224,71,91,.06);border-color:rgba(224,71,91,.35)}.bi-regions .rg.gap b{color:#e0475b}
 @media(max-width:1100px){.bi-prod{grid-template-columns:1fr}.bi-env{grid-template-columns:repeat(2,1fr)}.bi-regions{grid-template-columns:repeat(4,1fr)}.bi-secs{flex-direction:column;align-items:stretch}}
+
+.sidebar{overflow-y:auto;scrollbar-width:thin}
+.side-nav{display:flex;flex-direction:column;gap:6px}
+.nav-sec{border-radius:14px}
+.nav-head{display:flex;align-items:center;gap:8px;width:100%;background:none;border:0;padding:12px 12px 6px;cursor:pointer;font:inherit;text-align:left}
+.nav-head .nh-t{font-size:12.5px;font-weight:800;color:#192238;letter-spacing:-.1px}
+.nav-head .nh-s{font-size:9.5px;font-weight:700;color:#aab2c5;letter-spacing:.9px;font-family:Inter,sans-serif}
+.nav-head .chev,.sub-head .chev{margin-left:auto;font-size:10px;color:#9aa2b5;transition:transform .18s}
+.nav-head:hover .nh-t{color:var(--primary)}
+.nav-sec+.nav-sec{border-top:1px solid rgba(25,34,56,.07);padding-top:4px}
+.nav-body,.sub-body{display:flex;flex-direction:column;gap:3px}
+.nav-sec.folded .nav-body,.nav-sub.folded .sub-body{display:none}
+.nav-sec.folded>.nav-head .chev,.nav-sub.folded>.sub-head .chev{transform:rotate(-90deg)}
+.nav-sec.folded.has-active>.nav-head .nh-t,.nav-sub.folded.has-active>.sub-head .nm{color:var(--primary)}
+.nav-sec.folded.has-active>.nav-head .chev::after{content:'';display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--primary);margin-left:4px;vertical-align:middle}
+.prod-nav{gap:2px}
+.nav-sub{margin:2px 0}
+.sub-head{display:flex;align-items:center;gap:6px;width:100%;background:none;border:0;padding:6px 12px 4px 14px;cursor:pointer;font:inherit;text-align:left}
+.sub-head .chev{margin-left:0;order:-1;font-size:9px}
+.sub-head .nm{font-size:11.5px;font-weight:700;color:#5f6880;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sub-head .cnt{margin-left:auto;font-size:10px;color:#9aa2b5;font-weight:700}
+.sub-body{margin-left:20px;padding-left:8px;border-left:1.5px solid rgba(25,34,56,.08)}
+.sub-body .nav-item{padding:7px 10px;font-size:13px}
+@media (max-width:860px){.nav-head,.sub-head{display:none}.side-nav,.nav-body,.sub-body,.prod-nav{flex-direction:row;flex-wrap:wrap}.nav-sec.folded .nav-body,.nav-sub.folded .sub-body{display:flex}.sub-body{margin:0;padding:0;border:0}}
 </style>
 </head>
 <body>
 <div class="app">
   <aside class="sidebar">
     <div class="brand"><div class="brand-mark">M</div><div><b>Sales Strategy Hub</b><small>MEKICS 마케팅 · 영업</small></div></div>
-    <button class="nav-item" data-view="home"><span class="ico">◎</span><span class="nm">Feedback 오버뷰</span></button>
-    <button class="nav-item" data-view="basic"><span class="ico">📋</span><span class="nm">Basic Information</span></button>
-    <div class="nav-label">영업 관리</div>
-    <button class="nav-item" data-view="projects"><span class="ico">🎯</span><span class="nm">프로젝트</span><span class="tag" id="navPjt"></span></button>
-    <button class="nav-item" data-view="pipeline"><span class="ico">📈</span><span class="nm">영업 기회</span><span class="tag" id="navOpp"></span></button>
-    <button class="nav-item" data-view="accounts"><span class="ico">🏥</span><span class="nm">거래처</span><span class="tag" id="navAcc"></span></button>
-    <div class="nav-label">제품 카테고리</div>
-    <div class="prod-nav" id="prodNav"></div>
-    <div class="nav-label">바로가기</div>
-    <a class="nav-item" style="text-decoration:none" href="https://omniox750.github.io/exhibition-conference-calendar/" target="_blank" rel="noopener"><span class="ico">📅</span><span class="nm">전시·학회 캘린더</span><span class="tag">↗</span></a>
-    <div class="nav-label">공통</div>
-    <button class="nav-item" data-view="library"><span class="ico">📂</span>전체 영업자료</button>
-    <button class="nav-item" data-view="activity"><span class="ico">🗂</span>활동 기록<span class="tag">출장·학회</span></button>
+    <nav class="side-nav">
+    <div class="nav-sec" data-sec="strategy">
+      <button class="nav-head" onclick="toggleNav('strategy')"><span class="nh-t">전략</span><span class="nh-s">STRATEGY</span><span class="chev">▾</span></button>
+      <div class="nav-body">
+        <button class="nav-item" data-view="home"><span class="ico">◎</span><span class="nm">Feedback 오버뷰</span></button>
+        <button class="nav-item" data-view="basic"><span class="ico">📋</span><span class="nm">Basic Information</span></button>
+      </div>
+    </div>
+    <div class="nav-sec" data-sec="sales">
+      <button class="nav-head" onclick="toggleNav('sales')"><span class="nh-t">영업 관리</span><span class="nh-s">SALES</span><span class="chev">▾</span></button>
+      <div class="nav-body">
+        <button class="nav-item" data-view="projects"><span class="ico">🎯</span><span class="nm">프로젝트</span><span class="tag" id="navPjt"></span></button>
+        <button class="nav-item" data-view="pipeline"><span class="ico">📈</span><span class="nm">영업 기회</span><span class="tag" id="navOpp"></span></button>
+        <button class="nav-item" data-view="accounts"><span class="ico">🏥</span><span class="nm">거래처</span><span class="tag" id="navAcc"></span></button>
+        <button class="nav-item" data-view="activity"><span class="ico">🗂</span><span class="nm">활동 기록</span><span class="tag">출장·학회</span></button>
+      </div>
+    </div>
+    <div class="nav-sec" data-sec="products">
+      <button class="nav-head" onclick="toggleNav('products')"><span class="nh-t">제품</span><span class="nh-s">PRODUCTS</span><span class="chev">▾</span></button>
+      <div class="nav-body"><div class="prod-nav" id="prodNav"></div></div>
+    </div>
+    <div class="nav-sec" data-sec="res">
+      <button class="nav-head" onclick="toggleNav('res')"><span class="nh-t">자료 · 바로가기</span><span class="nh-s">RESOURCES</span><span class="chev">▾</span></button>
+      <div class="nav-body">
+        <button class="nav-item" data-view="library"><span class="ico">📂</span><span class="nm">전체 영업자료</span></button>
+        <a class="nav-item" style="text-decoration:none" href="https://omniox750.github.io/exhibition-conference-calendar/" target="_blank" rel="noopener"><span class="ico">📅</span><span class="nm">전시·학회 캘린더</span><span class="tag">↗</span></a>
+      </div>
+    </div>
+    </nav>
     <div class="side-foot"><b><span class="gsrc"><i></i></span> Google 연동</b>전략 = Google Sheets<br>영업자료 = Google Drive<br>시트를 고치면 페이지에 바로 반영돼요.</div>
   </aside>
 
@@ -577,7 +617,7 @@ let cur={view:'home',p:'omniox',cat:'전체',act:'전체',scope:'국내'}; /* �
 domOnly(); /* 샘플 데이터에도 국내만 */
 function go(view,p){const prev=cur.view+'|'+cur.p;cur.view=view;if(p)cur.p=p;const moved=prev!==cur.view+'|'+cur.p||!go._done;go._done=true;if(moved)cur.cat='전체';const keepY=window.scrollY;
   $$('.view').forEach(v=>v.classList.toggle('active',v.id==='view-'+view));
-  $$('.nav-item').forEach(b=>b.classList.toggle('active',(b.dataset.view===view&&view!=='product')||(view==='product'&&b.dataset.p===cur.p)));
+  $$('.nav-item').forEach(b=>b.classList.toggle('active',(b.dataset.view===view&&view!=='product')||(view==='product'&&b.dataset.p===cur.p)));if(typeof markNav==='function')markNav();
   const T={projects:['프로젝트','2027 국내 6대 프로젝트 — 목표 · 진행 · 다음 할 일'],pipeline:['영업 기회','전시·학회 리드 → 발굴 → 제안 → Demo → 견적 → 입찰·협상 → 수주'],accounts:['거래처','병원 · 대리점 · 파트너 — 담당자 · 영업 기회 · 활동 이력'],home:['Feedback 오버뷰','최종 매출 · 대리점 활동 현황 · 영업 PJT 성공/실패 요인'],basic:['Basic Information','국내 · 품목별 → 과별 시장환경 · 내부현황 → 목표 → 금액'],library:['전체 영업자료','Google Drive · 제품별 · 카테고리별'],activity:['활동 기록','출장 · 학회 · 보고 · 자료']};
   if(view==='product'){const pr=P(cur.p);$('#pageTitle').textContent=pr.name+' 전략';$('#pageSub').textContent=pr.model;renderProduct()}
   else{$('#pageTitle').textContent=T[view][0];$('#pageSub').textContent=T[view][1]}
@@ -878,7 +918,12 @@ function renderActivity(){
 function openDrawer(h){$('#drawerBody').innerHTML=h;$('#drawer').classList.add('open');$('#overlay').classList.add('open')}
 function closeDrawer(){$('#drawer').classList.remove('open');$('#overlay').classList.remove('open')}
 $('#drawerX').onclick=closeDrawer;$('#overlay').onclick=closeDrawer;document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDrawer()});
-function renderNav(){$('#prodNav').innerHTML=GRPS.map(g=>`<div style="font-size:10.5px;color:var(--muted);font-weight:700;padding:8px 12px 2px">${g}</div>`+DATA.products.filter(p=>p.grp===g).map(p=>{const n=DATA.strategy.filter(s=>s.p===p.id).length;return`<button class="nav-item" data-view="product" data-p="${p.id}" style="padding:7px 12px"><span class="pi">${p.icon}</span><span class="nm" title="${p.name}">${p.name}</span>${n?`<span class="tag">${n}권역</span>`:''}</button>`}).join('')).join('');}
+function renderNav(){$('#prodNav').innerHTML=GRPS.map(g=>{const ps=DATA.products.filter(p=>p.grp===g),k='g:'+g;return`<div class="nav-sub ${navFold.has(k)?'folded':''}" data-sub="${esc(k)}"><button class="sub-head" onclick="toggleNav('${k.replace(/'/g,"\\'")}')"><span class="chev">▾</span><span class="nm">${g}</span><span class="cnt">${ps.length}</span></button><div class="sub-body">${ps.map(p=>{const n=DATA.strategy.filter(s=>s.p===p.id).length;return`<button class="nav-item" data-view="product" data-p="${p.id}"><span class="pi">${p.icon}</span><span class="nm" title="${esc(p.name)}">${p.name}</span>${n?`<span class="tag">${n}과</span>`:''}</button>`}).join('')}</div></div>`}).join('');applyNavFold();markNav();}
+/* 사이드바 접기/펼치기 (구역 · 제품 그룹) — 상태는 브라우저에 저장 */
+const NAV_KEY='mekics_nav_fold';let navFold=new Set();try{navFold=new Set(JSON.parse(localStorage.getItem(NAV_KEY)||'[]'))}catch(e){}
+function applyNavFold(){$$('.nav-sec').forEach(el=>el.classList.toggle('folded',navFold.has(el.dataset.sec)));$$('.nav-sub').forEach(el=>el.classList.toggle('folded',navFold.has(el.dataset.sub)))}
+function toggleNav(k){navFold.has(k)?navFold.delete(k):navFold.add(k);try{localStorage.setItem(NAV_KEY,JSON.stringify([...navFold]))}catch(e){}applyNavFold()}
+function markNav(){const act=document.querySelector('.side-nav .nav-item.active');$$('.nav-sec').forEach(el=>el.classList.toggle('has-active',!!(act&&el.contains(act))));$$('.nav-sub').forEach(el=>el.classList.toggle('has-active',!!(act&&el.contains(act))))}
 renderNav();
 $('.sidebar').style.overflowY='auto';
 $('#gSearch').addEventListener('input',()=>{if(cur.view!=='library')go('library');else renderLibrary()});
