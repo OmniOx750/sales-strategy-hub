@@ -495,7 +495,7 @@ function matCard(m){return`<a class="mat" href="${dUrl(m.id)}" target="_blank" r
 
 /* ===== routing ===== */
 let cur={view:'home',p:'omniox',cat:'전체',act:'전체',scope:'전체'};
-function go(view,p){cur.view=view;if(p)cur.p=p;cur.cat='전체';
+function go(view,p){const prev=cur.view+'|'+cur.p;cur.view=view;if(p)cur.p=p;const moved=prev!==cur.view+'|'+cur.p||!go._done;go._done=true;if(moved)cur.cat='전체';const keepY=window.scrollY;
   $$('.view').forEach(v=>v.classList.toggle('active',v.id==='view-'+view));
   $$('.nav-item').forEach(b=>b.classList.toggle('active',(b.dataset.view===view&&view!=='product')||(view==='product'&&b.dataset.p===cur.p)));
   const T={home:['전체 오버뷰','제품별 전략과 영업자료를 한곳에서'],library:['전체 영업자료','Google Drive · 제품별 · 카테고리별'],activity:['활동 기록','출장 · 학회 · 보고 · 자료']};
@@ -503,7 +503,7 @@ function go(view,p){cur.view=view;if(p)cur.p=p;cur.cat='전체';
   else{$('#pageTitle').textContent=T[view][0];$('#pageSub').textContent=T[view][1]}
   if(view==='home')renderHome();if(view==='library')renderLibrary();if(view==='activity')renderActivity();
   try{history.replaceState(null,'','#'+(view==='product'?cur.p:view))}catch(e){}
-  window.scrollTo({top:0,behavior:'smooth'})}
+  if(moved)window.scrollTo({top:0,behavior:'smooth'});else window.scrollTo(0,keepY)}
 document.addEventListener('click',e=>{const n=e.target.closest('[data-view]');if(n)go(n.dataset.view,n.dataset.p)});
 
 /* ===== home ===== */
