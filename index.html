@@ -307,6 +307,19 @@ svg text{font-family:Inter,"Noto Sans KR",sans-serif}
 .nav-item .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
 .brand b,.brand small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .brand>div{min-width:0}
+
+/* charts */
+.chart-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
+.chart-card svg{display:block;width:100%;height:auto;overflow:visible}
+.chart-card .card-head{margin-bottom:8px}
+.ch-legend{display:flex;gap:14px;font-size:11.5px;color:var(--muted);white-space:nowrap}
+.ch-legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.ch-hit{cursor:pointer}
+.ch-hit:hover .ch-bar{filter:brightness(1.08)}
+.ch-hit:hover .ch-track{fill:#dde4f3}
+#chTip{position:fixed;z-index:90;pointer-events:none;background:#192238;color:#fff;font-size:12px;padding:8px 11px;border-radius:10px;box-shadow:0 10px 26px rgba(25,34,56,.25);opacity:0;transition:opacity .12s;white-space:nowrap;line-height:1.5}
+#chTip b{font-weight:700}
+@media (max-width:1180px){.chart-grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -478,6 +491,57 @@ function go(view,p){cur.view=view;if(p)cur.p=p;cur.cat='전체';
 document.addEventListener('click',e=>{const n=e.target.closest('[data-view]');if(n)go(n.dataset.view,n.dataset.p)});
 
 /* ===== home ===== */
+/* ===== 오버뷰 그래프 ===== */
+function sampleDemos(){if(DATA.demos)return DATA.demos;const out=[];DATA.strategy.forEach(s=>{for(let n=0;n<s.demo;n++){const m=1+((n*7)%11);out.push({p:s.p,dom:!!s.dom,c:s.c,date:'2026-'+String(m).padStart(2,'0')+'-10'})}});return out}
+function tipOn(e,h){let t=$('#chTip');if(!t){t=document.createElement('div');t.id='chTip';document.body.appendChild(t)}t.innerHTML=h;t.style.opacity=1;const x=Math.min(e.clientX+14,innerWidth-t.offsetWidth-10),y=Math.max(e.clientY-t.offsetHeight-12,8);t.style.left=x+'px';t.style.top=y+'px'}
+function tipOff(){const t=$('#chTip');if(t)t.style.opacity=0}
+function hit(tip,inner,extra=''){return`<g class="ch-hit" ${extra} onmousemove="tipOn(event,this.dataset.tip)" onmouseleave="tipOff()" data-tip="${tip.replace(/"/g,'&quot;')}">${inner}</g>`}
+function hbarTarget(rows){ /* 목표(트랙) 대비 실적(막대) */
+  const W=520,lw=118,rw=92,bh=14,gap=16,H=rows.length*(bh+gap)+6,max=Math.max(1,...rows.map(r=>Math.max(r.t,r.a))),x=v=>lw+(W-lw-rw)*v/max;
+  return`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="제품별 매출 목표 대비 실적">${rows.map((r,i)=>{const y=i*(bh+gap)+4,rt=r.t?Math.round(r.a/r.t*100):0;
+    return hit(`<b>${r.n}</b><br>실적 ${fmt(r.a)} / 목표 ${fmt(r.t)} 백만원<br>달성률 ${rt}%`,
+     `<rect x="0" y="${y-5}" width="${W}" height="${bh+10}" fill="transparent"/><text x="${lw-10}" y="${y+bh-3}" text-anchor="end" font-size="12" font-weight="600" fill="#192238">${r.n}</text>
+      <rect class="ch-track" x="${lw}" y="${y}" width="${Math.max(4,x(r.t)-lw)}" height="${bh}" rx="4" fill="#e7ecf6"/>
+      <rect class="ch-bar" x="${lw}" y="${y+3}" width="${Math.max(4,x(r.a)-lw)}" height="${bh-6}" rx="4" fill="#3973f6"/>
+      <text x="${W-rw+10}" y="${y+bh-3}" font-size="12" fill="#192238"><tspan font-weight="800">${rt}%</tspan><tspan fill="#778197" font-size="11"> · ${fmt(r.a)}</tspan></text>`,r.id?`data-view="product" data-p="${r.id}"`:'')}).join('')}</svg>`}
+function hbarRate(rows){ /* 국가·권역별 달성률 */
+  const W=520,lw=150,rw=48,bh=12,gap=12,H=rows.length*(bh+gap)+22,x=v=>lw+(W-lw-rw)*Math.min(v,120)/120;
+  const col=r=>r>=90?'#16a34a':r>=60?'#3973f6':'#e0475b',ico=r=>r>=90?'▲':r>=60?'●':'▼';
+  return`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="국가·권역별 달성률">
+   <line x1="${x(100)}" x2="${x(100)}" y1="0" y2="${H-18}" stroke="#aab2c5" stroke-dasharray="3 3"/><text x="${x(100)}" y="${H-4}" text-anchor="middle" font-size="10.5" fill="#778197">목표 100%</text>
+   ${rows.map((r,i)=>{const y=i*(bh+gap)+2;return hit(`<b>${r.flag} ${r.c}</b> · ${r.pn}<br>${r.dom?'국내':'해외'} · ${r.stage}단계 · 담당 ${r.owner}<br>달성률 ${r.r}% (${fmt(r.a)} / ${fmt(r.t)})`,
+     `<rect x="0" y="${y-4}" width="${W}" height="${bh+8}" fill="transparent"/><text x="${lw-10}" y="${y+bh-2}" text-anchor="end" font-size="11.5" fill="#192238">${r.flag} ${r.c.length>9?r.c.slice(0,9)+'…':r.c} <tspan fill="#9aa2b5" font-size="10.5">${r.pn}</tspan></text>
+      <rect class="ch-bar" x="${lw}" y="${y}" width="${Math.max(4,x(r.r)-lw)}" height="${bh}" rx="4" fill="${col(r.r)}"/>
+      <text x="${Math.max(4,x(r.r))+6}" y="${y+bh-2}" font-size="11" font-weight="700" fill="#192238">${ico(r.r)} ${r.r}%</text>`,`data-view="product" data-p="${r.p}"`)}).join('')}</svg>`}
+function colMonthly(vals){ /* 월별 Demo */
+  const W=520,H=210,P=28,max=Math.max(4,...vals),bw=(W-P*2)/12,y=v=>H-24-(v/max)*(H-48),now=new Date().getMonth();
+  return`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="월별 Demo 건수">
+   ${[0,.5,1].map(t=>{const v=Math.round(max*t);return`<line x1="${P}" x2="${W-P/2}" y1="${y(v)}" y2="${y(v)}" stroke="#eceff5"/><text x="${P-6}" y="${y(v)+4}" font-size="10" fill="#9aa2b5" text-anchor="end">${v}</text>`}).join('')}
+   ${vals.map((v,i)=>{const cx=P+bw*i+bw/2,w=Math.min(26,bw-8);return hit(`<b>${i+1}월</b> · Demo ${v}건`,
+     `<rect x="${cx-bw/2}" y="0" width="${bw}" height="${H-20}" fill="transparent"/>${v?`<path class="ch-bar" d="M${cx-w/2},${y(0)} V${y(v)+4} Q${cx-w/2},${y(v)} ${cx-w/2+4},${y(v)} H${cx+w/2-4} Q${cx+w/2},${y(v)} ${cx+w/2},${y(v)+4} V${y(0)} Z" fill="${i===now?'#8069e8':'#3973f6'}"/>`:''}
+      ${v?`<text x="${cx}" y="${y(v)-6}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#192238">${v}</text>`:''}<text x="${cx}" y="${H-6}" text-anchor="middle" font-size="10.5" fill="#778197">${i+1}월</text>`)}).join('')}</svg>`}
+function funnelSvg(st){
+  const W=520,H=150,steps=[['Lead',st.lead],['견적',st.quote],['수주',st.won]],max=Math.max(1,st.lead),lw=60,rw=96;
+  return`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="전사 영업 Funnel">${steps.map((s,i)=>{const y=i*46+6,w=Math.max(6,(W-lw-rw)*s[1]/max),x0=lw+((W-lw-rw)-w)/2,conv=i?Math.round(s[1]/Math.max(1,steps[i-1][1])*100):100;
+    return hit(`<b>${s[0]}</b> ${s[1]}건${i?`<br>이전 단계 대비 ${conv}%`:''}`,
+     `<rect x="0" y="${y-4}" width="${W}" height="40" fill="transparent"/><text x="${lw-10}" y="${y+20}" text-anchor="end" font-size="12" font-weight="700" fill="#192238">${s[0]}</text>
+      <rect class="ch-bar" x="${x0}" y="${y}" width="${w}" height="30" rx="4" fill="#3973f6" opacity="${1-i*0.16}"/>
+      <text x="${W-rw+12}" y="${y+20}" font-size="12" fill="#192238"><tspan font-weight="800">${s[1]}</tspan>${i?`<tspan fill="#778197" font-size="11"> · ${conv}%</tspan>`:''}</text>`)}).join('')}</svg>`}
+function chartsHtml(S){
+  const prodRows=DATA.products.map(p=>{const ss=S.filter(s=>s.p===p.id);return{id:p.id,n:p.name,t:ss.reduce((a,s)=>a+s.target,0),a:ss.reduce((a,s)=>a+s.actual,0)}}).filter(r=>r.t>0).sort((a,b)=>b.t-a.t);
+  const rateRows=S.filter(s=>s.target>0).map(s=>({p:s.p,pn:P(s.p)?P(s.p).name:'',c:s.c,flag:s.flag,dom:s.dom,stage:s.stage,owner:s.owner,t:s.target,a:s.actual,r:rate(s)})).sort((a,b)=>b.r-a.r).slice(0,10);
+  const dm=sampleDemos().filter(d=>inScope(d)&&String(d.date).slice(0,4)==String(new Date().getFullYear())),mv=Array(12).fill(0);dm.forEach(d=>{const m=+String(d.date).slice(5,7);if(m)mv[m-1]++});
+  const st={lead:S.reduce((a,s)=>a+s.lead,0),demo:S.reduce((a,s)=>a+s.demo,0),quote:S.reduce((a,s)=>a+(s.quote!=null?s.quote:Math.round(s.lead*0.3)),0),won:0};
+  st.won=S.reduce((a,s)=>a+(s.won!=null?s.won:Math.round((s.quote!=null?s.quote:s.lead*0.3)*s.win/100)),0);
+  return`<div class="chart-grid">
+   <div class="card chart-card"><div class="card-head"><div><h3>제품별 매출 목표 대비 실적</h3><div class="card-sub">단위 백만원 · 막대를 누르면 제품 페이지</div></div><div class="ch-legend"><span><i style="background:#e7ecf6"></i>목표</span><span><i style="background:#3973f6"></i>실적</span></div></div>${prodRows.length?hbarTarget(prodRows):'<div class="muted">데이터 없음</div>'}
+    ${cur.scope==='전체'?`<div class="kpi-label" style="margin:14px 0 8px">국내 · 해외</div>${hbarTarget([['국내',1],['해외',0]].map(([n,d])=>{const ss=S.filter(s=>!!s.dom===!!d);return{id:'',n:(d?'🇰🇷 ':'🌐 ')+n,t:ss.reduce((a,s)=>a+s.target,0),a:ss.reduce((a,s)=>a+s.actual,0)}}).filter(r=>r.t))}`:''}</div>
+   <div class="card chart-card"><div class="card-head"><div><h3>국가·권역별 달성률 TOP 10</h3><div class="card-sub">점선 = 목표 100%</div></div><div class="ch-legend"><span>▲ 90%+</span><span>● 60~90%</span><span>▼ 60% 미만</span></div></div>${rateRows.length?hbarRate(rateRows):'<div class="muted">데이터 없음</div>'}</div>
+   <div class="card chart-card"><div class="card-head"><div><h3>월별 Demo 건수</h3><div class="card-sub">${new Date().getFullYear()}년 · Demos 탭 기록 기준 · 보라색 = 이번 달</div></div></div>${colMonthly(mv)}</div>
+   <div class="card chart-card"><div class="card-head"><div><h3>전사 영업 Funnel</h3><div class="card-sub">Lead → 견적 → 수주 · 오른쪽 % = 이전 단계 대비 전환율</div></div></div>${funnelSvg(st)}
+    <div class="mini-kpis" style="grid-template-columns:repeat(3,1fr);margin-top:10px"><div><span>파트너 Demo</span><b>${st.demo}</b></div><div><span>Lead → 수주</span><b>${st.lead?Math.round(st.won/st.lead*1000)/10:0}%</b></div><div><span>견적 → 수주</span><b>${st.quote?Math.round(st.won/st.quote*100):0}%</b></div></div></div>
+  </div>`;
+}
 function renderHome(){
   const S=SC(),T=S.reduce((a,s)=>a+s.target,0),A=S.reduce((a,s)=>a+s.actual,0);
   $('#view-home').innerHTML=`
@@ -487,6 +551,7 @@ function renderHome(){
      ['Demo · Lead',`${S.reduce((a,s)=>a+s.demo,0)}<small>/ ${S.reduce((a,s)=>a+s.lead,0)}</small>`,'파트너 노력 합계'],
      ['제품 라인업',`${DATA.products.length}<small>개</small>`,'Google Drive 영업자료 연결']].map(k=>`<div class="card kpi"><div class="kpi-label">${k[0]}</div><div class="kpi-value">${k[1]}</div><div class="kpi-foot">${k[2]}</div></div>`).join('')}
   </div>
+  ${chartsHtml(S)}
   <div class="sec-title"><h3>제품 카테고리</h3><span class="sub">카드를 누르면 제품별 전략 오버뷰와 영업자료로 이동</span></div>
   <div class="overview-grid">${DATA.products.filter(p=>S.some(s=>s.p===p.id)).map(p=>{const ss=S.filter(s=>s.p===p.id),t=ss.reduce((a,s)=>a+s.target,0),a=ss.reduce((a,s)=>a+s.actual,0),r=t?Math.round(a/t*100):0;
    return`<div class="card ov-card" data-view="product" data-p="${p.id}"><div class="p-title"><div class="pi">${p.icon}</div><div><h2 style="font-size:20px">${p.name}</h2><div class="model">${p.model}</div></div></div>
@@ -609,10 +674,11 @@ function applyLive(d){
   const demoCount=(p,reg)=>(d.Demos||[]).filter(x=>String(x.product)===p&&String(x.region)===reg).length;
   DATA.strategy=d.Strategy.filter(r=>r.product).map(r=>({p:String(r.product),dom:String(r.scope).includes('국내'),c:r.region,flag:r.flag||(String(r.scope).includes('국내')?'🇰🇷':'🌐'),stage:+r.stage||1,owner:r.owner||'',
     env:{bid:r.bid||'',ins:r.insurance||'',buy:r.purchase||'',pay:r.payment||''},seg:r.segment||'',player:r.players||'',pos:r.positioning||'',goals:[r.goal1||'-',r.goal2||'-',r.goal3||'-'],approach:r.approach||'',
-    target:+r.target||0,actual:+r.actual||0,demo:demoCount(String(r.product),r.region),lead:+r.lead||0,win:+r.winRate||(+r.quote?Math.round((+r.won||0)/(+r.quote)*100):0),updated:String(r.updatedAt||'').slice(5).replace('-','/'),sample:String(r.memo).includes('샘플')}));
+    target:+r.target||0,actual:+r.actual||0,demo:demoCount(String(r.product),r.region),lead:+r.lead||0,quote:+r.quote||0,won:+r.won||0,win:+r.winRate||(+r.quote?Math.round((+r.won||0)/(+r.quote)*100):0),updated:String(r.updatedAt||'').slice(5).replace('-','/'),sample:String(r.memo).includes('샘플')}));
   const comp={};(d.Competitors||[]).forEach(r=>{const p=String(r.product);comp[p]=comp[p]||{items:{},cols:{}};comp[p].items[r.item]=+r.itemOrder||99;
     const c=comp[p].cols[r.competitor]=comp[p].cols[r.competitor]||{n:r.competitor,us:String(r.isUs).toUpperCase()==='TRUE',o:+r.colOrder||99,v:{}};c.v[r.item]=r.value});
   DATA.competitors={};for(const p in comp){const rows=Object.keys(comp[p].items).sort((a,b)=>comp[p].items[a]-comp[p].items[b]);DATA.competitors[p]={rows,cols:Object.values(comp[p].cols).sort((a,b)=>a.o-b.o).map(c=>({n:c.n,us:c.us,v:rows.map(r=>c.v[r]??'-')}))}}
+  DATA.demos=(d.Demos||[]).map(x=>({p:String(x.product),dom:String(x.scope).includes('국내'),c:x.region,date:String(x.date)}));
   DATA.activities=(d.Activities||[]).filter(a=>a.title).map(a=>({type:a.type||'자료',p:String(a.product||''),c:a.region||'',date:String(a.date),title:a.title,desc:a.desc||'',res:a.result||'',up:String(a.status).includes('예정')}));
   META={sheetUrl:d.sheetUrl,indexUpdated:d.indexUpdated,hasSample:DATA.strategy.some(s=>s.sample)};LIVE=true;
 }
