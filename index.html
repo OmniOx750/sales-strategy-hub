@@ -408,7 +408,10 @@ svg text{font-family:Inter,"Noto Sans KR","Noto Color Emoji",sans-serif}
 .nav-sec{border-radius:14px}
 .nav-head{display:flex;align-items:center;gap:8px;width:100%;background:none;border:0;padding:12px 12px 6px;cursor:pointer;font:inherit;text-align:left}
 .nav-head .nh-t{font-size:12.5px;font-weight:800;color:#192238;letter-spacing:-.1px}
-.nav-head .nh-s{font-size:9.5px;font-weight:700;color:#aab2c5;letter-spacing:.9px;font-family:Inter,sans-serif}
+.nav-head .nh-s{font:inherit;font-size:12.5px;font-weight:800;color:#192238;letter-spacing:-.1px;margin-left:-4px}
+.nav-head .nh-s::before{content:'· ';color:#aab2c5}
+.nav-head:hover .nh-s{color:var(--primary)}
+.nav-sec.folded.has-active>.nav-head .nh-s{color:var(--primary)}
 .nav-head .chev,.sub-head .chev{margin-left:auto;font-size:10px;color:#9aa2b5;transition:transform .18s}
 .nav-head:hover .nh-t{color:var(--primary)}
 .nav-sec+.nav-sec{border-top:1px solid rgba(25,34,56,.07);padding-top:4px}
@@ -436,7 +439,7 @@ svg text{font-family:Inter,"Noto Sans KR","Noto Color Emoji",sans-serif}
     <div class="nav-sec" data-sec="strategy">
       <button class="nav-head" onclick="toggleNav('strategy')"><span class="nh-t">전략</span><span class="nh-s">STRATEGY</span><span class="chev">▾</span></button>
       <div class="nav-body">
-        <button class="nav-item" data-view="home"><span class="ico">◎</span><span class="nm">Feedback 오버뷰</span></button>
+        <button class="nav-item" data-view="home"><span class="ico">◎</span><span class="nm">Over View</span></button>
         <button class="nav-item" data-view="basic"><span class="ico">📋</span><span class="nm">Basic Information</span></button>
       </div>
     </div>
@@ -618,7 +621,7 @@ domOnly(); /* 샘플 데이터에도 국내만 */
 function go(view,p){const prev=cur.view+'|'+cur.p;cur.view=view;if(p)cur.p=p;const moved=prev!==cur.view+'|'+cur.p||!go._done;go._done=true;if(moved)cur.cat='전체';const keepY=window.scrollY;
   $$('.view').forEach(v=>v.classList.toggle('active',v.id==='view-'+view));
   $$('.nav-item').forEach(b=>b.classList.toggle('active',(b.dataset.view===view&&view!=='product')||(view==='product'&&b.dataset.p===cur.p)));if(typeof markNav==='function')markNav();
-  const T={projects:['프로젝트','2027 국내 6대 프로젝트 — 목표 · 진행 · 다음 할 일'],pipeline:['영업 기회','전시·학회 리드 → 발굴 → 제안 → Demo → 견적 → 입찰·협상 → 수주'],accounts:['거래처','병원 · 대리점 · 파트너 — 담당자 · 영업 기회 · 활동 이력'],home:['Feedback 오버뷰','최종 매출 · 대리점 활동 현황 · 영업 PJT 성공/실패 요인'],basic:['Basic Information','국내 · 품목별 → 과별 시장환경 · 내부현황 → 목표 → 금액'],library:['전체 영업자료','Google Drive · 제품별 · 카테고리별'],activity:['활동 기록','출장 · 학회 · 보고 · 자료']};
+  const T={projects:['프로젝트','2027 국내 6대 프로젝트 — 목표 · 진행 · 다음 할 일'],pipeline:['영업 기회','전시·학회 리드 → 발굴 → 제안 → Demo → 견적 → 입찰·협상 → 수주'],accounts:['거래처','병원 · 대리점 · 파트너 — 담당자 · 영업 기회 · 활동 이력'],home:['Over View','최종 매출 · 대리점 활동 현황 · 영업 PJT 성공/실패 요인'],basic:['Basic Information','국내 · 품목별 → 과별 시장환경 · 내부현황 → 목표 → 금액'],library:['전체 영업자료','Google Drive · 제품별 · 카테고리별'],activity:['활동 기록','출장 · 학회 · 보고 · 자료']};
   if(view==='product'){const pr=P(cur.p);$('#pageTitle').textContent=pr.name+' 전략';$('#pageSub').textContent=pr.model;renderProduct()}
   else{$('#pageTitle').textContent=T[view][0];$('#pageSub').textContent=T[view][1]}
   if(view==='projects')renderProjects();if(view==='pipeline')renderPipeline();if(view==='accounts')renderAccounts();if(view==='home')renderHome();if(view==='basic')renderBasic();if(view==='library')renderLibrary();if(view==='activity')renderActivity();
