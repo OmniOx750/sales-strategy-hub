@@ -493,7 +493,7 @@ strategy:[
   goals:['등록 신청','OmniOx 고객 시연','번들 입찰'],approach:'기존 OmniOx 채널 교차 판매',target:300,actual:40,demo:2,lead:9,win:10,updated:'11/05'},
  {p:'mp110p',dom:1,c:'국내 전체',flag:'🇰🇷',stage:1,owner:'국내영업',env:{bid:'조달청 · 병원 직구매',ins:'해당 없음',buy:'대리점 · 온라인',pay:'월말 정산'},
   seg:'병원 번들 / 재택',player:'국내 대리점 7곳',pos:'OmniOx 번들 액세서리',
-  goals:['등록 완료','번들 판매','해외 확장'],approach:'OmniOx · MV50 납품 시 번들',target:150,actual:20,demo:0,lead:12,win:0,updated:'11/02'}
+  goals:['등록 완료','번들 판매','전국 확산'],approach:'OmniOx · MV50 납품 시 번들',target:150,actual:20,demo:0,lead:12,win:0,updated:'11/02'}
 ],
 materials:[
  {p:'omniox',cat:'04',name:'OmniOx750 HF Catalogue (Global)',type:'PDF',id:'11reCR6xECgDI5NUG7vmBTUwN2foJ3n2D',ver:'2026-04-14'},
@@ -586,7 +586,7 @@ function hbarRate(rows){ /* 국가·권역별 달성률 */
   const col=r=>r>=90?'#16a34a':r>=60?'#3973f6':'#e0475b',ico=r=>r>=90?'▲':r>=60?'●':'▼';
   return`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="국가·권역별 달성률">
    <line x1="${x(100)}" x2="${x(100)}" y1="0" y2="${H-18}" stroke="#aab2c5" stroke-dasharray="3 3"/><text x="${x(100)}" y="${H-4}" text-anchor="middle" font-size="10.5" fill="#778197">목표 100%</text>
-   ${rows.map((r,i)=>{const y=i*(bh+gap)+2;return hit(`<b>${r.flag} ${r.c}</b> · ${r.pn}<br>${r.dom?'국내':'해외'} · ${r.stage}단계 · 담당 ${r.owner}<br>달성률 ${r.r}% (${fmt(r.a)} / ${fmt(r.t)})`,
+   ${rows.map((r,i)=>{const y=i*(bh+gap)+2;return hit(`<b>${r.flag} ${r.c}</b> · ${r.pn}<br>${r.stage}단계 · 담당 ${r.owner}<br>달성률 ${r.r}% (${fmt(r.a)} / ${fmt(r.t)})`,
      `<rect x="0" y="${y-4}" width="${W}" height="${bh+8}" fill="transparent"/><text x="${lw-10}" y="${y+bh-2}" text-anchor="end" font-size="11.5" fill="#192238">${r.flag} ${r.c.length>9?r.c.slice(0,9)+'…':r.c} <tspan fill="#9aa2b5" font-size="10.5">${r.pn}</tspan></text>
       <rect class="ch-bar" x="${lw}" y="${y}" width="${Math.max(4,x(r.r)-lw)}" height="${bh}" rx="4" fill="${col(r.r)}"/>
       <text x="${Math.max(4,x(r.r))+6}" y="${y+bh-2}" font-size="11" font-weight="700" fill="#192238">${ico(r.r)} ${r.r}%</text>`,`data-view="product" data-p="${r.p}"`)}).join('')}</svg>`}
@@ -727,7 +727,7 @@ function renderProduct(){
     <th colspan="3"><span class="grp g-b">PLAN · 목표 수립</span></th><th colspan="4"><span class="grp g-c">DO-SEE · 성과표</span></th><th><span class="grp g-d">UPDATE</span></th></tr>
    <tr>${['입찰','보험체계','구매형태','지불방식','시장 구분','주요 Player','포지셔닝','목표 1→2→3단계','접근 방법','매출 목표 / 실적','Demo · Lead','성공률','최근'].map(h=>`<th><span class="col">${h}</span></th>`).join('')}</tr></thead>
    <tbody>${ss.length?'':`<tr><td colspan="14" style="padding:28px;text-align:center;color:var(--muted)">${cur.scope==='전체'?'':cur.scope+' '}등록된 전략이 없어요 · Google 시트 <b>Strategy</b> 탭에 ${p.name} 행을 추가하면 여기에 바로 표시됩니다</td></tr>`}${ss.map((s,i)=>{const r=rate(s);return`<tr class="click" onclick="openStrategy('${p.id}',${DATA.strategy.indexOf(s)})">
-    <td><div class="t1">${s.flag} ${s.c}</div><div class="t2"><span class="pill ${s.dom?'p-purple':'p-blue'}">${s.dom?'국내':'해외'}</span> ${s.owner} · ${stagePill(s.stage)}</div></td>
+    <td><div class="t1">${s.flag} ${s.c}</div><div class="t2">${s.owner} · ${stagePill(s.stage)}</div></td>
     ${['bid','ins','buy','pay'].map(k=>`<td><div class="clamp">${s.env[k]}</div></td>`).join('')}
     <td><div class="clamp">${s.seg}</div></td><td><div class="clamp">${s.player}</div></td><td><div class="clamp t1">${s.pos}</div></td>
     <td><div class="goal-chain">${s.goals.map((g,j)=>`<span class="${j+1<s.stage?'done':j+1===s.stage?'now':''}">${j+1}. ${g}</span>`).join('')}</div></td>
@@ -977,7 +977,9 @@ function domOnly(){const D=x=>String(x&&x.scope||'').includes('국내');
   if(DATA.strategy)DATA.strategy=DATA.strategy.filter(x=>x.dom);if(DATA.demos)DATA.demos=DATA.demos.filter(x=>x.dom);
   ['projects','opps','accounts'].forEach(k=>{if(DATA[k])DATA[k]=DATA[k].filter(D)});
   if(DATA.leads)DATA.leads=DATA.leads.filter(l=>/대한민국|한국|korea/i.test(String(l.country||'')));
-  if(DATA.events)DATA.events=DATA.events.filter(e=>!/해외/.test(String(e.region||e['국내외']||'')));}
+  if(DATA.events)DATA.events=DATA.events.filter(e=>!/해외/.test(String(e.region||e['국내외']||'')));
+  const FOREIGN=/해외|폴란드|베트남|인도|이집트|페루|브라질|멕시코|미국|중국|일본|독일|두바이|아랍|태국|인도네시아|필리핀|사우디|터키|스페인|프랑스|영국|이탈리아/;
+  if(DATA.activities)DATA.activities=DATA.activities.filter(a=>!FOREIGN.test(String(a.c||'')+' '+String(a.title||'')));}
 function jsonp(url){return new Promise((res,rej)=>{const cb='__hub'+Date.now();const sc=document.createElement('script');const t=setTimeout(()=>{cleanup();rej(new Error('응답 시간 초과'))},30000);
   function cleanup(){clearTimeout(t);delete window[cb];sc.remove()}window[cb]=d=>{cleanup();res(d)};sc.onerror=()=>{cleanup();rej(new Error('서버 연결 실패'))};sc.src=url+(url.includes('?')?'&':'?')+'callback='+cb;document.body.appendChild(sc)})}
 function getKey(){try{return localStorage.getItem(CONFIG.KEY_STORAGE)||''}catch(e){return''}}
