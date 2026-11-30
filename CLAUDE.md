@@ -11,6 +11,10 @@
 | 데이터 | Google 시트 "MEKICS Sales Strategy Hub DB" (mek03 소유) |
 | 영업자료 원본 | Google Drive `이관용-영업본부 › 0. 사업전략기획 › 1. MARKETING MATERIAL › 02 제품 자료` |
 
+## 범위
+- **국내 기준 CRM** (2026-11-30~). 국내/해외 토글 없음, 화면은 `scope=국내`만 표시(`domOnly()`).
+- 해외 데이터는 별도 시트 "MEKICS 해외 영업 데이터 (Hub에서 분리 · 2026-11-30)" (ID `1YucXYqx_u_P3hNBUFiYs6Sd-Hf7qS3peS1UboDK_6PI`)로 옮김 — 해외용은 추후 별도 구축.
+
 ## 시트 탭
 - `Products` 제품 · 그룹 · 라이프사이클 단계 · 드라이브 폴더 ID · 포지셔닝 · 특장점(`|` 구분)
 - `Strategy` 제품 × 국가/권역 한 줄 (국내/해외, 시장환경 4칸, 시장구분, Player, 포지셔닝, 목표 1~3단계, 접근방법, 매출 목표/실적, Lead·견적·수주·성공률)
