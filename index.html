@@ -165,6 +165,8 @@ tr.click{cursor:pointer;transition:.12s}tr.click:hover td{background:rgba(255,25
 .cmp td:first-child{font-weight:700;color:#4a5469;width:150px}
 .cmp th.us,.cmp td.us{background:rgba(57,115,246,.06)}
 .cmp th.us{color:var(--primary)}
+.cmp-wrap{overflow-x:auto}.cmp-wrap .cmp th,.cmp-wrap .cmp td{white-space:nowrap}
+.cmp-tabs{display:flex;gap:6px;margin:0 0 10px}.cmp-tabs button{border:1px solid var(--line);background:rgba(255,255,255,.7);border-radius:9px;padding:5px 12px;font-weight:700;font-size:12.5px;color:#5a6479;cursor:pointer;white-space:nowrap}.cmp-tabs button.on{background:#192238;color:#fff;border-color:#192238}
 .win{color:var(--green);font-weight:800}
 .lib{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
 .doc{display:flex;gap:12px;align-items:flex-start;padding:14px;border-radius:15px;background:rgba(255,255,255,.65);border:1px solid rgba(255,255,255,.85)}
@@ -538,6 +540,7 @@ function stagePill(s){return`<span class="pill ${s>=3?'p-green':s===2?'p-blue':'
 function matCard(m){return`<a class="mat" href="${dUrl(m.id)}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit"><div class="di" style="background:${fileCol[m.type]||'#3973f6'}">${m.type}</div><div class="info"><b title="${m.name}">${m.name}</b><small>${P(m.p).name} · ${CAT[m.cat][0]}${m.ver?' · '+m.ver:''}</small></div><span class="dl-btn">열기 ↗</span></a>`}
 
 /* ===== routing ===== */
+const cmpTab={};
 let cur={view:'home',p:'omniox',cat:'전체',act:'전체',scope:'국내'}; /* 국내 기준 CRM — 해외는 화면에서 제외 (시트 데이터는 보존) */
 domOnly(); /* 샘플 데이터에도 국내만 */
 function go(view,p){const prev=cur.view+'|'+cur.p;cur.view=view;if(p)cur.p=p;const moved=prev!==cur.view+'|'+cur.p||!go._done;go._done=true;if(moved)cur.cat='전체';const keepY=window.scrollY;
@@ -632,6 +635,7 @@ function renderHome(){
 /* ===== product ===== */
 function renderProduct(){
   const p=P(cur.p),ss=SC().filter(s=>s.p===p.id),mats=DATA.materials.filter(m=>m.p===p.id),cmp=DATA.competitors[p.id];
+  const cmpL=Array.isArray(cmp)?cmp:(cmp?[{g:'',...cmp}]:[]),cmpI=Math.min(cmpTab[p.id]||0,Math.max(cmpL.length-1,0)),cmpT=cmpL[cmpI]||{rows:[],cols:[]};
   const t=ss.reduce((a,s)=>a+s.target,0),a=ss.reduce((a,s)=>a+s.actual,0);
   $('#view-product').innerHTML=`
   <div class="p-hero">
@@ -663,8 +667,8 @@ function renderProduct(){
    <div class="right"><span class="gsrc"><i></i>Google Drive · ${p.name} 폴더</span><a class="btn sm" style="text-decoration:none" href="${fUrl(p.folder)}" target="_blank" rel="noopener">폴더 열기 ↗</a></div></div>
   <div class="mat-cats" id="matCats"></div><div class="mat-grid" id="matGrid"></div>
 
-  ${cmp?`<div class="sec-title"><span class="no">C</span><h3>타사 비교 · 시장 경쟁 현황</h3><span class="sub">가격은 ${p.name}=100 기준 지수 · 샘플</span>${p.sub&&p.sub['09']?`<div class="right"><a class="btn sm" style="text-decoration:none" href="${fUrl(p.sub['09'])}" target="_blank" rel="noopener">경쟁사 자료 폴더 ↗</a></div>`:''}</div>
-  <div class="card" style="padding:8px 14px"><table class="cmp"><thead><tr><th>항목</th>${cmp.cols.map(c=>`<th class="${c.us?'us':''}">${c.n}</th>`).join('')}</tr></thead><tbody>${cmp.rows.map((r,i)=>`<tr><td>${r}</td>${cmp.cols.map(c=>`<td class="${c.us?'us':''}">${c.v[i]}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`:''}`;
+  ${cmp?`<div class="sec-title"><span class="no">C</span><h3>타사 비교 · 시장 경쟁 현황</h3><span class="sub">${cmpT.rows.includes('가격(지수)')?`가격은 ${p.name}=100 기준 지수 · 샘플`:'각 사 공개 사양 기준 · 최신 사양과 다를 수 있음'}</span>${p.sub&&p.sub['09']?`<div class="right"><a class="btn sm" style="text-decoration:none" href="${fUrl(p.sub['09'])}" target="_blank" rel="noopener">경쟁사 자료 폴더 ↗</a></div>`:''}</div>
+  ${cmpL.length>1?`<div class="cmp-tabs">${cmpL.map((t,i)=>`<button class="${i===cmpI?'on':''}" onclick="cmpTab['${p.id}']=${i};go('product')">${t.g||'비교 '+(i+1)}</button>`).join('')}</div>`:''}<div class="card cmp-wrap" style="padding:8px 14px"><table class="cmp"><thead><tr><th>항목</th>${cmpT.cols.map(c=>`<th class="${c.us?'us':''}">${c.n}</th>`).join('')}</tr></thead><tbody>${cmpT.rows.map((r,i)=>`<tr><td>${r}</td>${cmpT.cols.map(c=>`<td class="${c.us?'us':''}">${c.v[i]}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`:''}`;
   renderMats();addTips();
 }
 function addTips(){$$('.clamp,.lc-step small,.p-title .model,.mat .info small,.u .info small').forEach(e=>{if(!e.title)e.title=e.textContent.trim()})}
@@ -887,9 +891,9 @@ function applyLive(d){
   DATA.strategy=d.Strategy.filter(r=>r.product).map(r=>({p:String(r.product),dom:String(r.scope).includes('국내'),c:r.region,flag:r.flag||(String(r.scope).includes('국내')?'🇰🇷':'🌐'),stage:+r.stage||1,owner:r.owner||'',
     env:{bid:r.bid||'',ins:r.insurance||'',buy:r.purchase||'',pay:r.payment||''},seg:r.segment||'',player:r.players||'',pos:r.positioning||'',goals:[r.goal1||'-',r.goal2||'-',r.goal3||'-'],approach:r.approach||'',
     target:+r.target||0,actual:+r.actual||0,demo:demoCount(String(r.product),r.region),lead:+r.lead||0,quote:+r.quote||0,won:+r.won||0,win:+r.winRate||(+r.quote?Math.round((+r.won||0)/(+r.quote)*100):0),updated:String(r.updatedAt||'').slice(5).replace('-','/'),sample:String(r.memo).includes('샘플')}));
-  const comp={};(d.Competitors||[]).forEach(r=>{const p=String(r.product);comp[p]=comp[p]||{items:{},cols:{}};comp[p].items[r.item]=+r.itemOrder||99;
+  const comp={};(d.Competitors||[]).forEach(r=>{const p=String(r.product).trim();comp[p]=comp[p]||{items:{},cols:{}};comp[p].items[r.item]=+r.itemOrder||99;
     const c=comp[p].cols[r.competitor]=comp[p].cols[r.competitor]||{n:r.competitor,us:String(r.isUs).toUpperCase()==='TRUE',o:+r.colOrder||99,v:{}};c.v[r.item]=r.value});
-  DATA.competitors={};for(const p in comp){const rows=Object.keys(comp[p].items).sort((a,b)=>comp[p].items[a]-comp[p].items[b]);DATA.competitors[p]={rows,cols:Object.values(comp[p].cols).sort((a,b)=>a.o-b.o).map(c=>({n:c.n,us:c.us,v:rows.map(r=>c.v[r]??'-')}))}}
+  DATA.competitors={};for(const key in comp){const [p,g]=key.split(':');const rows=Object.keys(comp[key].items).sort((a,b)=>comp[key].items[a]-comp[key].items[b]);const t={g:g||'',rows,cols:Object.values(comp[key].cols).sort((a,b)=>a.o-b.o).map(c=>({n:c.n,us:c.us,v:rows.map(r=>c.v[r]??'-')}))};(DATA.competitors[p]=DATA.competitors[p]||[]).push(t)}
   DATA.demos=(d.Demos||[]).map(x=>({p:String(x.product),dom:String(x.scope).includes('국내'),c:x.region,date:String(x.date)}));
   DATA.activities=(d.Activities||[]).filter(a=>a.title).map(a=>({type:a.type||'자료',p:String(a.product||''),c:a.region||'',date:String(a.date),title:a.title,desc:a.desc||'',res:a.result||'',up:String(a.status).includes('예정'),account:String(a.account||''),project:String(a.project||''),opportunity:String(a.opportunity||''),owner:a.owner||'',id:String(a.id||''),raw:a}));
   DATA.leads=(d.Leads||[]).filter(x=>x.id&&x.company);DATA.events=d.Events||[];DATA.projects=(d.Projects||[]).filter(x=>x.id);DATA.opps=(d.Opportunities||[]).filter(x=>x.id);DATA.accounts=(d.Accounts||[]).filter(x=>x.id);DATA.contacts=(d.Contacts||[]).filter(x=>x.id);
