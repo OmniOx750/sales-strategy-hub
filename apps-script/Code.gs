@@ -7,7 +7,7 @@
  * 드라이브에 자료를 올리면 refreshDriveIndex()가 (매일 자동, 또는 수동 실행) 목록을 갱신합니다.
  */
 const HUB = Object.freeze({
-  VERSION: '1.2.0',
+  VERSION: '1.3.0',
   TITLE: 'MEKICS Sales Strategy Hub DB',
   TZ: 'Asia/Seoul',
   TABS: {
@@ -91,6 +91,7 @@ function doGet(e) {
     else if (action === 'save') out = { ok: true, row: saveRow_(String(p.tab || ''), JSON.parse(p.data || '{}')) };
     else if (action === 'convertLead') out = { ok: true, result: convertLead_(String(p.leadId || ''), JSON.parse(p.data || '{}')) };
     else if (action === 'saveLead') out = { ok: true, lead: saveLead_(String(p.leadId || ''), JSON.parse(p.data || '{}')) };
+    else if (action === 'importLeads') out = { ok: true, result: importLeads_(JSON.parse(p.data || '[]')) };
     else if (action === 'delete') out = { ok: true, deleted: deleteRow_(String(p.tab || ''), String(p.id || '')) };
     else throw new Error('알 수 없는 요청');
   } catch (err) { out = { ok: false, error: err.message }; }
@@ -110,6 +111,7 @@ function readAll_() {
   });
   res.driveIndex = res._DriveIndex; delete res._DriveIndex;
   try { res.Leads = readLeads_(); } catch (e) { res.Leads = []; res.leadsError = e.message; }
+  try { res.Events = readEvents_(); } catch (e) { res.Events = []; }
   res.indexUpdated = PropertiesService.getScriptProperties().getProperty('INDEX_UPDATED') || '';
   return res;
 }
@@ -158,10 +160,24 @@ function readLeads_() {
   const v = sh.getRange(1, 1, sh.getLastRow(), sh.getLastColumn()).getValues(), h = v[0].map(String);
   return v.slice(1).filter(r => r.some(x => x !== '')).map(r => { const o = {}; h.forEach((k, i) => { let x = r[i]; if (x instanceof Date) x = Utilities.formatDate(x, HUB.TZ, 'yyyy-MM-dd'); o[k] = x; }); return o; });
 }
+function readEvents_() {
+  const sh = SpreadsheetApp.openById(getSetting_('leadsSheetId') || LEADS_SHEET_DEFAULT_).getSheetByName('Events');
+  if (!sh || sh.getLastRow() < 2) return [];
+  const v = sh.getRange(1, 1, sh.getLastRow(), sh.getLastColumn()).getValues(), h = v[0].map(String);
+  const c = (...ks) => { for (const k of ks) { const i = h.indexOf(k); if (i >= 0) return i; } return -1; };
+  const ci = c('ID', 'id'), cn = c('행사명', 'name'), cr = c('국내외', 'region'), cc = c('국가', 'country'), cs = c('시작일', 'startDate');
+  return v.slice(1).filter(r => r[cn]).map(r => ({ id: String(r[ci]), name: String(r[cn]), region: cr >= 0 ? String(r[cr]) : '', country: cc >= 0 ? String(r[cc]) : '', startDate: cs >= 0 ? (r[cs] instanceof Date ? Utilities.formatDate(r[cs], HUB.TZ, 'yyyy-MM-dd') : String(r[cs])) : '' }));
+}
 function saveLead_(leadId, patch) {
   const sh = leadsSheet_(), v = sh.getRange(1, 1, sh.getLastRow(), sh.getLastColumn()).getValues(), h = v[0].map(String);
-  const idc = h.indexOf('id'), k = v.findIndex((r, i) => i > 0 && String(r[idc]) === leadId);
-  if (k < 1) throw new Error('리드를 찾을 수 없습니다.');
+  const idc = h.indexOf('id');
+  if (!leadId || !v.some((r, i) => i > 0 && String(r[idc]) === leadId)) {
+    if (leadId && patch._mustExist) throw new Error('리드를 찾을 수 없습니다.');
+    const id = leadId || Utilities.getUuid(), now = new Date().toISOString(), o = Object.assign({}, patch, { id: id, createdAt: patch.createdAt || now, updatedAt: now });
+    sh.appendRow(h.map(k => (o[k] !== undefined ? o[k] : '')));
+    return id;
+  }
+  const k = v.findIndex((r, i) => i > 0 && String(r[idc]) === leadId);
   Object.keys(patch).forEach(key => { const c = h.indexOf(key); if (c >= 0) sh.getRange(k + 1, c + 1).setValue(patch[key]); });
   const u = h.indexOf('updatedAt'); if (u >= 0) sh.getRange(k + 1, u + 1).setValue(new Date().toISOString());
   return true;
@@ -176,8 +192,20 @@ function convertLead_(leadId, extra) {
   if (!acc) acc = saveRow_('Accounts', { name: lead.company, type: typeMap[lead.companyType] || lead.companyType || '병원', scope: dom ? '국내' : '해외', region: lead.country || '', grade: lead.grade || '', products: lead.products || '', owner: lead.owner || '', memo: '전시회 리드: ' + (lead.eventName || '') });
   if (lead.contactName) saveRow_('Contacts', { account: acc.id, name: lead.contactName, email: lead.email || '', phone: lead.phone || '', memo: '전시회: ' + (lead.eventName || '') });
   const opp = saveRow_('Opportunities', Object.assign({ account: acc.id, scope: dom ? '국내' : '해외', region: lead.country || '', title: lead.company + ' · ' + (lead.eventName || '전시회 리드'), stage: '발굴', probability: 10, owner: lead.owner || '', nextAction: lead.lastAction || '', nextDate: lead.nextActionDate || '', memo: lead.memo || '', source: lead.eventName || '', leadId: leadId, currency: dom ? 'KRW' : 'USD' }, extra || {}));
-  saveLead_(leadId, { followUpStatus: '영업기회 전환', lastAction: 'Hub 영업 기회 ' + opp.id });
+  saveLead_(leadId, { followUpStatus: '영업기회 전환', lastAction: 'Hub 영업 기회 ' + opp.id, _mustExist: true });
   return { account: acc, opportunity: opp };
+}
+
+/** 브라우저(이전 리드 F/U 페이지)에 저장돼 있던 리드를 시트로 이관. 같은 id는 건너뜀 */
+function importLeads_(items) {
+  const exist = {}; readLeads_().forEach(l => exist[String(l.id)] = 1);
+  let added = 0, converted = 0, skipped = 0;
+  (items || []).forEach(it => {
+    const lead = it.lead || {}; if (!lead.id || exist[lead.id]) { skipped++; return; }
+    saveLead_(lead.id, lead); exist[lead.id] = 1; added++;
+    if (it.convert) { convertLead_(lead.id, it.convert); converted++; }
+  });
+  return { added: added, converted: converted, skipped: skipped };
 }
 
 /* ===================== 드라이브 인덱스 ===================== */

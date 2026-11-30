@@ -384,7 +384,6 @@ svg text{font-family:Inter,"Noto Sans KR","Noto Color Emoji",sans-serif}
     <div class="nav-label">제품 카테고리</div>
     <div class="prod-nav" id="prodNav"></div>
     <div class="nav-label">바로가기</div>
-    <a class="nav-item" style="text-decoration:none" href="https://omniox750.github.io/exhibition-conference-calendar/fu-leads.html" target="_blank" rel="noopener"><span class="ico">🤝</span><span class="nm">전시·학회 리드 F/U</span><span class="tag">↗</span></a>
     <a class="nav-item" style="text-decoration:none" href="https://omniox750.github.io/exhibition-conference-calendar/" target="_blank" rel="noopener"><span class="ico">📅</span><span class="nm">전시·학회 캘린더</span><span class="tag">↗</span></a>
     <div class="nav-label">공통</div>
     <button class="nav-item" data-view="library"><span class="ico">📂</span>전체 영업자료</button>
@@ -514,7 +513,7 @@ activities:[
 ]};
 
 /* ===== Google 연결 설정 ===== */
-DATA.leads=[];DATA.projects=[];DATA.opps=[];DATA.accounts=[];DATA.contacts=[];
+DATA.leads=[];DATA.events=[];DATA.projects=[];DATA.opps=[];DATA.accounts=[];DATA.contacts=[];
 const CONFIG={API_URL:'https://script.google.com/a/macros/mekics.com/s/AKfycbxRDN_CAD0KHfEWiQeBpgGCV0HKFtTtD9xtgjAbP1CbqkLJcGLwmu4IMvhwo7p9w1Lo/exec', /* Apps Script 웹 앱 URL */ KEY_STORAGE:'mekics_hub_key'};
 let LIVE=false, META={};
 /* ===== helpers ===== */
@@ -792,9 +791,9 @@ function renderPipeline(){const LD=(oppFilter.project||oppFilter.product)?[]:ope
     return`<div class="kcol"><h5>${st}<span class="n">${os.length}</span></h5><div class="sum">${Object.entries(sum).map(([c,v])=>fmtAmt(v,c)).join(' · ')||'&nbsp;'}</div>
      ${os.map(o=>`<div class="kcard ${o.stage==='수주'?'k-won':o.stage==='실패'?'k-lost':''}" onclick="if(event.target.tagName!=='SELECT')openOpp('${o.id}')"><b title="${String(o.title).replace(/"/g,'&quot;')}">${o.title}</b><small>${accName(o.account)||'거래처 미지정'}</small><small>${[fmtAmt(o.amount,o.currency),o.owner,o.nextDate?String(o.nextDate).slice(5):''].filter(Boolean).join(' · ')||'&nbsp;'}</small>
       <select onchange="moveOpp('${o.id}',this.value)">${OPP_STAGES.map(s=>`<option ${s===o.stage?'selected':''}>${s}</option>`).join('')}</select></div>`).join('')}</div>`};
-  $('#view-pipeline').innerHTML=noLiveBox()+`<div class="toolbar"><select id="ofP"><option value="">전체 프로젝트</option>${(DATA.projects||[]).map(p=>`<option value="${p.id}" ${p.id===oppFilter.project?'selected':''}>${p.code} ${p.name}</option>`).join('')}</select>
+  $('#view-pipeline').innerHTML=noLiveBox()+legacyBanner()+`<div class="toolbar"><select id="ofP"><option value="">전체 프로젝트</option>${(DATA.projects||[]).map(p=>`<option value="${p.id}" ${p.id===oppFilter.project?'selected':''}>${p.code} ${p.name}</option>`).join('')}</select>
    <select id="ofR"><option value="">전체 제품</option>${DATA.products.map(p=>`<option value="${p.id}" ${p.id===oppFilter.product?'selected':''}>${p.name}</option>`).join('')}</select>
-   <span class="muted" style="font-size:12px">${L.length}건 · 수주 ${L.filter(o=>o.stage==='수주').length}건</span><button class="btn primary" style="margin-left:auto" onclick="formDrawer('영업 기회 추가','Opportunities',F_OPP(),{stage:'발굴',scope:cur.scope==='해외'?'해외':'국내',currency:'KRW',project:oppFilter.project,product:oppFilter.product})">＋ 영업 기회</button></div>
+   <span class="muted" style="font-size:12px">${L.length}건 · 수주 ${L.filter(o=>o.stage==='수주').length}건</span><button class="btn" style="margin-left:auto" onclick="leadForm()">＋ 리드</button><button class="btn primary" onclick="formDrawer('영업 기회 추가','Opportunities',F_OPP(),{stage:'발굴',scope:cur.scope==='해외'?'해외':'국내',currency:'KRW',project:oppFilter.project,product:oppFilter.product})">＋ 영업 기회</button></div>
    <div class="kanban" style="grid-template-columns:repeat(8,minmax(138px,1fr))"><div class="kcol" style="background:rgba(241,237,255,.55)"><h5>🎪 리드<span class="n">${LD.length}</span></h5><div class="sum">전시·학회 · 전환 전</div>${LD.map(leadCard).join('')||'<div class="muted" style="font-size:11.5px;padding:6px">전환할 리드 없음</div>'}</div>${OPP_STAGES.map(col).join('')}</div>`;
   $('#ofP').onchange=e=>{oppFilter.project=e.target.value;renderPipeline()};$('#ofR').onchange=e=>{oppFilter.product=e.target.value;renderPipeline()}}
 async function moveOpp(id,stage){const o=DATA.opps.find(x=>x.id===id);if(!o||o.stage===stage)return;const prob={발굴:10,제안:20,Demo:40,견적:60,'입찰·협상':75,수주:100,실패:0}[stage];await saveRow('Opportunities',{id,stage,probability:prob})}
@@ -815,9 +814,9 @@ function leadCard(l){return`<div class="kcard" style="border-left:3px solid #806
 function openLead(id){const l=(DATA.leads||[]).find(x=>String(x.id)===String(id));if(!l)return;
   openDrawer(`<span class="pill p-purple">🎪 전시·학회 리드</span> ${l.grade?`<span class="pill p-amber">${l.grade}등급</span>`:''}<h2>${l.company}</h2><div class="muted">${l.eventName||''} · ${l.country||''} · ${l.companyType||''}</div>
    <dl class="dl"><dt>담당자</dt><dd>${l.contactName||'-'}</dd><dt>연락처</dt><dd>${[l.email,l.phone].filter(Boolean).join(' · ')||'-'}</dd><dt>관심 제품</dt><dd>${l.products||'-'}</dd><dt>F/U 상태</dt><dd>${l.followUpStatus||'-'}</dd><dt>최근 액션</dt><dd>${l.lastAction||'-'}</dd><dt>다음 일정</dt><dd>${l.nextActionDate||'-'}</dd><dt>메모</dt><dd>${l.memo||'-'}</dd><dt>담당</dt><dd>${l.owner||'-'}</dd></dl>
-   <form class="form" id="leadFu"><div class="two"><label>F/U 상태<select name="followUpStatus">${['신규','연락 시도','미팅 예정','자료 발송','보류','종료'].map(o=>`<option ${o===l.followUpStatus?'selected':''}>${o}</option>`).join('')}</select></label><label>다음 일정<input type="date" name="nextActionDate" value="${String(l.nextActionDate||'').slice(0,10)}"></label></div><label>최근 액션<input name="lastAction" value="${String(l.lastAction||'').replace(/"/g,'&quot;')}"></label>
-   <div style="display:flex;gap:8px"><button class="btn" type="submit">F/U 저장</button><button class="btn primary" type="button" onclick="convertLeadForm('${l.id}')">영업 기회로 전환 →</button></div></form>
-   <div class="note">리드 원본은 "학회 및 전시회 관리" 시트의 Leads 탭이에요. 여기서 저장해도 리드 F/U 페이지에 똑같이 반영돼요.</div>`);
+   <form class="form" id="leadFu"><div class="two"><label>F/U 상태<select name="followUpStatus">${LEAD_STATUS.map(o=>`<option ${o===l.followUpStatus?'selected':''}>${o}</option>`).join('')}</select></label><label>다음 일정<input type="date" name="nextActionDate" value="${String(l.nextActionDate||'').slice(0,10)}"></label></div><label>최근 액션<input name="lastAction" value="${String(l.lastAction||'').replace(/"/g,'&quot;')}"></label>
+   <div style="display:flex;gap:8px"><button class="btn" type="submit">F/U 저장</button><button class="btn" type="button" onclick="leadForm('${l.id}')">정보 수정</button><button class="btn primary" type="button" onclick="convertLeadForm('${l.id}')">영업 기회로 전환 →</button></div></form>
+   <div class="note">리드 원본은 "학회 및 전시회 관리" 시트의 Leads 탭이에요. 전시회 캘린더의 성과 분석에도 같이 쓰여요.</div>`);
   $('#leadFu').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target),o={};['followUpStatus','nextActionDate','lastAction'].forEach(k=>o[k]=f.get(k));if(await apiCall('saveLead',{leadId:String(l.id),data:o}))closeDrawer()}}
 function convertLeadForm(id){const l=(DATA.leads||[]).find(x=>String(x.id)===String(id));if(!l||!needLive())return;
   const guess=DATA.products.find(p=>String(l.products||'').toLowerCase().includes(p.name.toLowerCase()));
@@ -825,6 +824,30 @@ function convertLeadForm(id){const l=(DATA.leads||[]).find(x=>String(x.id)===Str
    <div class="note" style="margin-top:8px">전환하면 ① 거래처(없으면 새로) ② 담당자 ③ 영업 기회(발굴 단계)가 만들어지고, 리드는 "영업기회 전환"으로 표시돼요.</div>
    <form class="form" id="convF"><div class="two">${field(['project','프로젝트','select',pjOpts()],'')}${field(['product','제품','select',prodOpts()],guess?guess.id:'')}${field(['amount','예상 금액','number'],'')}${field(['owner','담당'],l.owner||'')}</div><button class="btn primary">전환하기</button></form>`);
   $('#convF').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target),o={};['project','product','amount','owner'].forEach(k=>{if(f.get(k))o[k]=f.get(k)});const d=await apiCall('convertLead',{leadId:String(l.id),data:o});if(d){closeDrawer();if(cur.view!=='pipeline')go('pipeline')}}}
+
+
+/* 리드 등록 · 수정 (원본: 학회 및 전시회 관리 › Leads 탭) */
+const LEAD_STATUS=['신규','연락 완료','대기','미팅 예정','자료 발송','보류','종료'];
+function leadForm(id){if(!needLive())return;const l=id?(DATA.leads||[]).find(x=>String(x.id)===String(id))||{}:{followUpStatus:'신규',country:'대한민국'};
+  const evs=[['','(전시회 선택)'],...(DATA.events||[]).slice().sort((a,b)=>String(b.startDate).localeCompare(String(a.startDate))).map(e=>[e.id,e.name+(e.startDate?' · '+String(e.startDate).slice(0,7):'')])];
+  const F=[['eventId','전시회·학회','select',evs,1],['company','병원·기관·업체명'],['companyType','유형','select',[['Hospital','병원'],['Distributor','대리점'],['Partner','파트너'],['Government','조달기관']]],['country','국가'],['contactName','담당자'],['email','이메일'],['phone','전화'],['products','관심 제품'],['grade','관심도','select',['','A','B','C']],['followUpStatus','F/U 상태','select',LEAD_STATUS],['nextActionDate','다음 F/U','date'],['owner','담당 영업'],['lastAction','최근 F/U 내용',null,null,1],['memo','문의 내용 · 메모','textarea',null,1]];
+  openDrawer(`<h2>${id?'리드 수정':'리드 등록'}</h2><div class="muted" style="font-size:12px">저장하면 "학회 및 전시회 관리" 시트 Leads 탭에 기록돼요.</div><form class="form" id="leadF"><div class="two">${F.map(f=>field(f,l[f[0]])).join('')}</div><button class="btn primary">저장</button></form>`);
+  $('#leadF').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target),o={};F.forEach(([k])=>o[k]=f.get(k));const ev=(DATA.events||[]).find(x=>String(x.id)===o.eventId);o.eventName=ev?ev.name:(l.eventName||'');
+    if(!o.company)return toast('업체명을 입력해 주세요');if(await apiCall('saveLead',{leadId:id?String(id):'',data:o})){closeDrawer();if(cur.view!=='pipeline')go('pipeline')}}}
+
+/* 이전 리드 F/U 페이지(브라우저 저장) → Google 시트 이관 */
+const LEGACY_KEY='mekics_fu_leads_v1';
+function legacyLeads(){try{return JSON.parse(localStorage.getItem(LEGACY_KEY)||'[]')||[]}catch(e){return[]}}
+function pendingLegacy(){const have=new Set((DATA.leads||[]).map(l=>String(l.id)));return legacyLeads().filter(l=>l&&l.id&&l.org&&!have.has(String(l.id)))}
+const LEGACY_STAGE={'미팅·데모':'Demo','견적 제출':'견적','협상':'입찰·협상','수주':'수주','실패':'실패','보류':'실패'};
+function legacyItem(l){const hist=(l.history||[]).map(h=>`${h.date} ${h.method}: ${h.result}`).join(' / ');const st=LEGACY_STAGE[l.stage];
+  const lead={id:String(l.id),eventName:l.expo||'',company:l.org,country:l.region&&!/[가-힣]/.test(l.region)?l.region:'대한민국',companyType:'Hospital',contactName:[l.name,l.title].filter(Boolean).join(' '),products:l.product||'',grade:l.interest||'',followUpStatus:st?l.stage:(l.stage||'신규'),lastAction:l.lastResult||'',nextActionDate:l.nextFu||'',owner:l.owner||'',memo:[l.dept,l.inquiry,hist].filter(Boolean).join(' · ').slice(0,900),createdAt:l.date||''};
+  return{lead,convert:st?{stage:st,amount:l.amount||'',probability:{Demo:40,견적:60,'입찰·협상':75,수주:100,실패:0}[st],closeDate:l.wonDate||''}:null}}
+async function migrateLegacy(){const L=pendingLegacy();if(!L.length||!needLive())return;let added=0,conv=0;
+  for(let i=0;i<L.length;i+=3){const chunk=L.slice(i,i+3).map(legacyItem);toast(`옮기는 중… ${Math.min(i+3,L.length)}/${L.length}`);
+    try{const d=await jsonp(CONFIG.API_URL+'?action=importLeads&key='+encodeURIComponent(getKey())+'&data='+encodeURIComponent(JSON.stringify(chunk)));if(!d.ok){toast('이관 실패: '+d.error);break}added+=d.result.added;conv+=d.result.converted}catch(e){toast('이관 실패: '+e.message);break}}
+  toast(`리드 ${added}건 이관 · 영업 기회 ${conv}건 생성`);await loadLive(true)}
+function legacyBanner(){const n=LIVE?pendingLegacy().length:0;return n?`<div class="card" style="display:flex;align-items:center;gap:12px;margin-bottom:14px;border-color:rgba(128,105,232,.35)"><span style="font-size:22px">📦</span><div style="flex:1;min-width:0"><b>이 브라우저에 저장된 이전 리드 ${n}건이 있어요</b><div class="muted" style="font-size:12px">예전 "리드 F/U" 페이지에 입력한 리드예요. Google 시트로 옮기면 모든 사람이 함께 볼 수 있어요. 진행 단계가 있는 리드는 영업 기회로 바로 만들어져요.</div></div><button class="btn primary" onclick="migrateLegacy()">시트로 옮기기</button></div>`:''}
 
 /* --- 거래처 --- */
 let accFilter={q:'',type:''};
@@ -868,7 +891,7 @@ function applyLive(d){
   DATA.competitors={};for(const p in comp){const rows=Object.keys(comp[p].items).sort((a,b)=>comp[p].items[a]-comp[p].items[b]);DATA.competitors[p]={rows,cols:Object.values(comp[p].cols).sort((a,b)=>a.o-b.o).map(c=>({n:c.n,us:c.us,v:rows.map(r=>c.v[r]??'-')}))}}
   DATA.demos=(d.Demos||[]).map(x=>({p:String(x.product),dom:String(x.scope).includes('국내'),c:x.region,date:String(x.date)}));
   DATA.activities=(d.Activities||[]).filter(a=>a.title).map(a=>({type:a.type||'자료',p:String(a.product||''),c:a.region||'',date:String(a.date),title:a.title,desc:a.desc||'',res:a.result||'',up:String(a.status).includes('예정'),account:String(a.account||''),project:String(a.project||''),opportunity:String(a.opportunity||''),owner:a.owner||'',id:String(a.id||''),raw:a}));
-  DATA.leads=(d.Leads||[]).filter(x=>x.id&&x.company);DATA.projects=(d.Projects||[]).filter(x=>x.id);DATA.opps=(d.Opportunities||[]).filter(x=>x.id);DATA.accounts=(d.Accounts||[]).filter(x=>x.id);DATA.contacts=(d.Contacts||[]).filter(x=>x.id);
+  DATA.leads=(d.Leads||[]).filter(x=>x.id&&x.company);DATA.events=d.Events||[];DATA.projects=(d.Projects||[]).filter(x=>x.id);DATA.opps=(d.Opportunities||[]).filter(x=>x.id);DATA.accounts=(d.Accounts||[]).filter(x=>x.id);DATA.contacts=(d.Contacts||[]).filter(x=>x.id);
   META={sheetUrl:d.sheetUrl,indexUpdated:d.indexUpdated,hasSample:DATA.strategy.some(s=>s.sample)};LIVE=true;
 }
 function jsonp(url){return new Promise((res,rej)=>{const cb='__hub'+Date.now();const sc=document.createElement('script');const t=setTimeout(()=>{cleanup();rej(new Error('응답 시간 초과'))},30000);
