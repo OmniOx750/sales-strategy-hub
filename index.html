@@ -333,6 +333,11 @@ svg text{font-family:Inter,"Noto Sans KR","Noto Color Emoji",sans-serif}
 .card.folded .card-head{margin-bottom:0}
 .fold-hidden{display:none!important}
 .sec-title.foldable.folded{opacity:.75}
+
+/* card-head: 제목은 왼쪽, 버튼들은 오른쪽 끝에 모으기 */
+.card-head{justify-content:flex-start;align-items:center}
+.card-head>div:first-child{flex:1;min-width:0}
+.card-head>.btn,.card-head>.ch-legend,.card-head>.legend{margin-left:8px;flex-shrink:0}
 </style>
 </head>
 <body>
