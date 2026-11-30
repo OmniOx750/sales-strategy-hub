@@ -300,6 +300,13 @@ svg text{font-family:Inter,"Noto Sans KR",sans-serif}
 #scopeSeg button{white-space:nowrap}
 .sample{white-space:nowrap}
 @media (max-width:1100px){#gSearch{width:150px}}
+
+/* sidebar one-line */
+.nav-item{white-space:nowrap;min-width:0}
+.nav-item .tag{flex-shrink:0;white-space:nowrap}
+.nav-item .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.brand b,.brand small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand>div{min-width:0}
 </style>
 </head>
 <body>
@@ -578,7 +585,7 @@ function renderActivity(){
 function openDrawer(h){$('#drawerBody').innerHTML=h;$('#drawer').classList.add('open');$('#overlay').classList.add('open')}
 function closeDrawer(){$('#drawer').classList.remove('open');$('#overlay').classList.remove('open')}
 $('#drawerX').onclick=closeDrawer;$('#overlay').onclick=closeDrawer;document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDrawer()});
-function renderNav(){$('#prodNav').innerHTML=GRPS.map(g=>`<div style="font-size:10.5px;color:var(--muted);font-weight:700;padding:8px 12px 2px">${g}</div>`+DATA.products.filter(p=>p.grp===g).map(p=>{const n=DATA.strategy.filter(s=>s.p===p.id).length;return`<button class="nav-item" data-view="product" data-p="${p.id}" style="padding:7px 12px"><span class="pi">${p.icon}</span>${p.name}${n?`<span class="tag">${n}개국</span>`:''}</button>`}).join('')).join('');}
+function renderNav(){$('#prodNav').innerHTML=GRPS.map(g=>`<div style="font-size:10.5px;color:var(--muted);font-weight:700;padding:8px 12px 2px">${g}</div>`+DATA.products.filter(p=>p.grp===g).map(p=>{const n=DATA.strategy.filter(s=>s.p===p.id).length;return`<button class="nav-item" data-view="product" data-p="${p.id}" style="padding:7px 12px"><span class="pi">${p.icon}</span><span class="nm" title="${p.name}">${p.name}</span>${n?`<span class="tag">${n}개국</span>`:''}</button>`}).join('')).join('');}
 renderNav();
 $('.sidebar').style.overflowY='auto';
 $('#gSearch').addEventListener('input',()=>{if(cur.view!=='library')go('library');else renderLibrary()});
