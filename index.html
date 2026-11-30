@@ -615,7 +615,7 @@ function matCard(m){return`<a class="mat" href="${dUrl(m.id)}" target="_blank" r
 /* ===== routing ===== */
 const cmpTab={};
 let cur={view:'home',p:'omniox',cat:'전체',act:'전체',scope:'국내'}; /* 국내 기준 CRM — 해외는 화면에서 제외 (시트 데이터는 보존) */
-domOnly(); /* 샘플 데이터에도 국내만 */
+mergeProducts();domOnly(); /* 샘플 데이터에도 국내만 */
 function go(view,p){const prev=cur.view+'|'+cur.p;cur.view=view;if(p)cur.p=p;const moved=prev!==cur.view+'|'+cur.p||!go._done;go._done=true;if(moved)cur.cat='전체';const keepY=window.scrollY;
   $$('.view').forEach(v=>v.classList.toggle('active',v.id==='view-'+view));
   $$('.nav-item').forEach(b=>b.classList.toggle('active',(b.dataset.view===view&&view!=='product')||(view==='product'&&b.dataset.p===cur.p)));if(typeof markNav==='function')markNav();
@@ -869,7 +869,7 @@ function renderProduct(){
   ${cmpL.length>1?`<div class="cmp-tabs">${cmpL.map((t,i)=>`<button class="${i===cmpI?'on':''}" onclick="cmpTab['${p.id}']=${i};go('product')">${t.g||'비교 '+(i+1)}</button>`).join('')}</div>`:''}<div class="card cmp-wrap" style="padding:8px 14px"><table class="cmp"><thead><tr><th>항목</th>${cmpT.cols.map(c=>`<th class="${c.us?'us':''}">${c.n}</th>`).join('')}</tr></thead><tbody>${cmpT.rows.map((r,i)=>`<tr><td>${r}</td>${cmpT.cols.map(c=>`<td class="${c.us?'us':''}">${c.v[i]}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`:''}
 
   <div class="sec-title"><span class="no">${cmp?'C':'B'}</span><h3>${p.name} 영업자료</h3><span class="sub">클릭하면 Google Drive에서 바로 열림 · 다운로드</span>
-   <div class="right"><span class="gsrc"><i></i>Google Drive · ${p.name} 폴더</span><a class="btn sm" style="text-decoration:none" href="${fUrl(p.folder)}" target="_blank" rel="noopener">폴더 열기 ↗</a></div></div>
+   <div class="right"><span class="gsrc"><i></i>Google Drive · ${p.name} 폴더</span>${(p.folders&&p.folders.length>1?p.folders:[p.folder]).map((f,i,arr)=>`<a class="btn sm" style="text-decoration:none" href="${fUrl(f)}" target="_blank" rel="noopener">${arr.length>1?(p.name.split(' · ')[i]||'폴더')+' 폴더':'폴더 열기'} ↗</a>`).join('')}</div></div>
   <div class="mat-cats" id="matCats"></div><div class="mat-grid" id="matGrid"></div>`;
   renderMats();addTips();
 }
@@ -1105,9 +1105,16 @@ function applyLive(d){
   DATA.demos=(d.Demos||[]).map(x=>({p:String(x.product),dom:String(x.scope).includes('국내'),c:x.region,date:String(x.date)}));
   DATA.activities=(d.Activities||[]).filter(a=>a.title).map(a=>({type:a.type||'자료',p:String(a.product||''),c:a.region||'',date:String(a.date),title:a.title,desc:a.desc||'',res:a.result||'',up:String(a.status).includes('예정'),account:String(a.account||''),project:String(a.project||''),opportunity:String(a.opportunity||''),owner:a.owner||'',id:String(a.id||''),raw:a}));
   DATA.leads=(d.Leads||[]).filter(x=>x.id&&x.company);DATA.events=d.Events||[];DATA.projects=(d.Projects||[]).filter(x=>x.id);DATA.opps=(d.Opportunities||[]).filter(x=>x.id);DATA.accounts=(d.Accounts||[]).filter(x=>x.id);DATA.contacts=(d.Contacts||[]).filter(x=>x.id);DATA.mDept=(d.MarketDept||[]).filter(x=>x.id&&x.dept);DATA.mComp=(d.MarketComp||[]).filter(x=>x.id&&x.company);DATA.mEnv=(d.MarketEnv||[]).filter(x=>x.id&&x.title);
-  domOnly();
+  mergeProducts();domOnly();
   META={sheetUrl:d.sheetUrl,indexUpdated:d.indexUpdated,hasSample:DATA.strategy.some(s=>s.sample)};LIVE=true;
 }
+/* 소모품 묶음: Circuit + Cannula → 한 제품으로 표시 (드라이브 폴더 · 자료는 둘 다 모아서 보여줌) */
+function productMerge(){return[{into:'circuit',from:['cannula'],name:'Circuit · Cannula',model:'호흡 회로 · 비강 캐뉼라'}]}
+function mergeProducts(){productMerge().forEach(m=>{const base=DATA.products.find(p=>p.id===m.into);if(!base)return;const others=DATA.products.filter(p=>m.from.includes(p.id));if(!others.length&&base.name===m.name)return;
+  base.name=m.name;base.model=m.model;base.folders=[base.folder,...others.map(o=>o.folder)].filter(Boolean);
+  others.forEach(o=>{Object.entries(o.sub||{}).forEach(([k,v])=>{base.sub=base.sub||{};if(!base.sub[k])base.sub[k]=v});if(o.stage>base.stage)base.stage=o.stage});
+  const ids=new Set(m.from);(DATA.materials||[]).forEach(x=>{if(ids.has(x.p))x.p=m.into});(DATA.strategy||[]).forEach(x=>{if(ids.has(x.p))x.p=m.into});(DATA.demos||[]).forEach(x=>{if(ids.has(x.p))x.p=m.into});
+  DATA.products=DATA.products.filter(p=>!ids.has(p.id));});}
 function domOnly(){if(DATA.strategy)DATA.strategy.forEach(x=>x.flag='');const D=x=>String(x&&x.scope||'').includes('국내');
   if(DATA.strategy)DATA.strategy=DATA.strategy.filter(x=>x.dom);if(DATA.demos)DATA.demos=DATA.demos.filter(x=>x.dom);
   ['projects','opps','accounts'].forEach(k=>{if(DATA[k])DATA[k]=DATA[k].filter(D)});
@@ -1161,7 +1168,7 @@ function makeFoldable(){
   });
 }
 let _foldT;new MutationObserver(()=>{clearTimeout(_foldT);_foldT=setTimeout(makeFoldable,30)}).observe(document.querySelector('.main'),{childList:true,subtree:true});
-function fromHash(){const h=(location.hash||'').slice(1);if(P(h))go('product',h);else if(['home','basic','library','activity','projects','pipeline','accounts'].includes(h))go(h);else go('home')}
+function fromHash(){let h=(location.hash||'').slice(1);if(h==='cannula')h='circuit';if(P(h))go('product',h);else if(['home','basic','library','activity','projects','pipeline','accounts'].includes(h))go(h);else go('home')}
 window.addEventListener('hashchange',fromHash);fromHash();loadLive();
 </script>
 </body>
