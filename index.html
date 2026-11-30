@@ -320,6 +320,17 @@ svg text{font-family:Inter,"Noto Sans KR",sans-serif}
 #chTip{position:fixed;z-index:90;pointer-events:none;background:#192238;color:#fff;font-size:12px;padding:8px 11px;border-radius:10px;box-shadow:0 10px 26px rgba(25,34,56,.25);opacity:0;transition:opacity .12s;white-space:nowrap;line-height:1.5}
 #chTip b{font-weight:700}
 @media (max-width:1180px){.chart-grid{grid-template-columns:1fr}}
+
+/* collapsible */
+.chart-grid,.grid.g2,.grid.g-73{align-items:start}
+.fold-btn{flex-shrink:0;width:28px;height:28px;border-radius:9px;border:1px solid rgba(69,79,112,.12);background:rgba(255,255,255,.75);color:#5a6479;font-size:12px;display:inline-grid;place-items:center;transition:transform .2s,background .15s;margin-left:8px}
+.fold-btn:hover{background:#fff}
+.folded .fold-btn,.fold-btn.folded{transform:rotate(-90deg)}
+.card-head.foldable,.sec-title.foldable{cursor:pointer;user-select:none}
+.card.folded>:not(.card-head){display:none!important}
+.card.folded .card-head{margin-bottom:0}
+.fold-hidden{display:none!important}
+.sec-title.foldable.folded{opacity:.75}
 </style>
 </head>
 <body>
@@ -702,6 +713,32 @@ async function loadLive(){
   }catch(e){toast(e.message+' · 샘플 데이터로 표시');$('.sample').textContent='오프라인 · 샘플'}
 }
 document.addEventListener('click',e=>{const a=e.target.closest('[data-sheet]');if(a&&META.sheetUrl){e.preventDefault();window.open(META.sheetUrl,'_blank')}});
+
+/* ===== 접기/펼치기 (모든 파트) ===== */
+const FOLD_KEY='mekics_hub_fold';let FOLD={};try{FOLD=JSON.parse(localStorage.getItem(FOLD_KEY)||'{}')}catch(e){}
+function saveFold(){try{localStorage.setItem(FOLD_KEY,JSON.stringify(FOLD))}catch(e){}}
+function foldKey(el){return (cur.view==='product'?cur.p:cur.view)+'|'+((el.querySelector('h3')||el).textContent||'').trim().slice(0,40)}
+function secSiblings(t){const out=[];let n=t.nextElementSibling;while(n&&!n.classList.contains('sec-title')){out.push(n);n=n.nextElementSibling}return out}
+function applyFold(head,on){
+  if(head.classList.contains('card-head'))head.parentElement.classList.toggle('folded',on);
+  else{head.classList.toggle('folded',on);secSiblings(head).forEach(n=>n.classList.toggle('fold-hidden',on))}
+  const b=head.querySelector('.fold-btn');if(b)b.classList.toggle('folded',on);
+}
+function makeFoldable(){
+  $$('.main .card>.card-head, .main .sec-title').forEach(h=>{
+    if(h.classList.contains('foldable'))return;
+    if(h.classList.contains('sec-title')&&!secSiblings(h).length)return;
+    h.classList.add('foldable');
+    const b=document.createElement('button');b.className='fold-btn';b.type='button';b.title='접기 / 펼치기';b.textContent='▾';
+    const right=h.querySelector('.right');(right||h).appendChild(b);
+    if(!right&&h.classList.contains('sec-title'))b.style.marginLeft='auto';
+    const k=foldKey(h);if(FOLD[k])applyFold(h,true);
+    h.addEventListener('click',e=>{if(e.target.closest('a,button:not(.fold-btn),input,select,.chip'))return;e.stopPropagation();
+      const on=!(h.classList.contains('card-head')?h.parentElement.classList.contains('folded'):h.classList.contains('folded'));
+      applyFold(h,on);FOLD[k]=on;if(!on)delete FOLD[k];saveFold()});
+  });
+}
+let _foldT;new MutationObserver(()=>{clearTimeout(_foldT);_foldT=setTimeout(makeFoldable,30)}).observe(document.querySelector('.main'),{childList:true,subtree:true});
 function fromHash(){const h=(location.hash||'').slice(1);if(P(h))go('product',h);else if(['home','library','activity'].includes(h))go(h);else go('home')}
 window.addEventListener('hashchange',fromHash);fromHash();loadLive();
 </script>
