@@ -383,6 +383,25 @@ svg text{font-family:Inter,"Noto Sans KR","Noto Color Emoji",sans-serif}
 .bi-tbl .g-goal{background:rgba(128,105,232,.06)}.bi-tbl .g-amt{background:rgba(22,163,74,.06)}
 .bi-tbl tr.click{cursor:pointer}.bi-tbl tr.click:hover td{background:rgba(57,115,246,.05)}
 @media(max-width:900px){.bi-flow{grid-template-columns:1fr}.bi-arrow{display:none}}
+
+.bi-prod{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.bi-pcard{display:flex;align-items:center;gap:12px;padding:14px 16px;text-align:left;cursor:pointer;border:1.5px solid transparent;font:inherit;color:inherit;min-width:0}
+.bi-pcard .pi{font-size:26px}.bi-pcard b{display:block;font-size:17px}.bi-pcard small{display:block;font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:260px}
+.bi-pcard>span:nth-child(2){min-width:0;flex:1}.bi-pmeta{font-size:11px;color:#778197;white-space:nowrap}
+.bi-pcard.on{border-color:#192238;box-shadow:0 8px 24px rgba(25,34,56,.14)}
+.bi-secs{display:flex;align-items:center;gap:8px}.bi-secs button{flex:1;border:1.5px solid var(--line);background:rgba(255,255,255,.75);border-radius:14px;padding:12px 16px;text-align:left;cursor:pointer;font:inherit;min-width:0}
+.bi-secs button b{display:block;font-size:15px;color:#192238}.bi-secs button small{display:block;font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bi-secs button.on{background:#192238;border-color:#192238}.bi-secs button.on b{color:#fff}.bi-secs button.on small{color:#c9d1e3}
+.bi-bar{display:inline-block;width:70px;height:7px;border-radius:4px;background:#eef1f7;vertical-align:middle;margin-right:6px;overflow:hidden}.bi-bar i{display:block;height:100%;border-radius:4px}
+.bi-tbl tr.tot td{font-weight:700;background:rgba(25,34,56,.04)}
+.bi-share{display:grid;gap:10px;padding:4px 0}.bi-share .sr{display:grid;grid-template-columns:110px 1fr 54px;align-items:center;gap:8px;font-size:12.5px}.bi-share .bi-bar{width:100%}.bi-share b{text-align:right}
+.bi-env{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.bi-env .col{min-width:0}
+.bi-ei{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-top:8px;cursor:pointer;background:rgba(255,255,255,.6);min-width:0}.bi-ei:hover{border-color:#3973f6}
+.bi-ei b{font-size:12.5px;min-width:0}.bi-ei small{display:block;font-size:11.5px;color:var(--muted);margin-top:4px}
+.bi-regions{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px}.bi-regions .rg{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:rgba(255,255,255,.6);min-width:0}
+.bi-regions .rg b{display:block;font-size:22px;margin:2px 0}.bi-regions .rg b small{font-size:12px;font-weight:600;color:var(--muted)}.bi-regions .rg>small{display:block;font-size:11px;color:var(--muted)}
+.bi-regions .rg.gap{background:rgba(224,71,91,.06);border-color:rgba(224,71,91,.35)}.bi-regions .rg.gap b{color:#e0475b}
+@media(max-width:1100px){.bi-prod{grid-template-columns:1fr}.bi-env{grid-template-columns:repeat(2,1fr)}.bi-regions{grid-template-columns:repeat(4,1fr)}.bi-secs{flex-direction:column;align-items:stretch}}
 </style>
 </head>
 <body>
@@ -528,7 +547,7 @@ activities:[
 ]};
 
 /* ===== Google 연결 설정 ===== */
-DATA.leads=[];DATA.events=[];DATA.projects=[];DATA.opps=[];DATA.accounts=[];DATA.contacts=[];
+DATA.leads=[];DATA.events=[];DATA.mDept=[];DATA.mComp=[];DATA.mEnv=[];DATA.projects=[];DATA.opps=[];DATA.accounts=[];DATA.contacts=[];
 const CONFIG={API_URL:'https://script.google.com/a/macros/mekics.com/s/AKfycbxRDN_CAD0KHfEWiQeBpgGCV0HKFtTtD9xtgjAbP1CbqkLJcGLwmu4IMvhwo7p9w1Lo/exec', /* Apps Script 웹 앱 URL */ KEY_STORAGE:'mekics_hub_key'};
 let LIVE=false, META={};
 /* ===== helpers ===== */
@@ -668,41 +687,111 @@ function renderHome(){
   </div>`;
 }
 
-/* ===== Basic Information (국내: 품목별 → 과별 → 시장환경 · 내부현황 → 목표 → 금액) ===== */
-const BI_GROUPS=[['OmniOx','호흡치료','🫁'],['Vent','인공호흡기','🩺'],['Monitor','환자감시','📈']];
-let biTab=0;
-const F_BASIC=grp=>[['product','제품','select',[['','(선택)'],...DATA.products.filter(p=>!grp||p.grp===grp).map(p=>[p.id,p.name])]],['region','과 · 타깃 (예: 중환자실, 방사선종양과)'],['owner','담당'],['marketSize','① 전체 시장 규모 (예: 연 120억 · 800대)'],
-  ['competitorStatus','① 경쟁사 현황','textarea',null,1],['dealerSetup','② 대리점 Setting 현황','textarea',null,1],['dealerCount','② 대리점 수(곳)','number'],['stage','진행 단계','select',[['1','1 론칭'],['2','2 개량'],['3','3 확산']]],
-  ['positioning','목표 · Market Positioning',null,null,1],['approach','Sales Approach 1',null,null,1],['approach2','Sales Approach 2',null,null,1],['approach3','Sales Approach 3',null,null,1],
-  ['target','금액 · 매출 목표(백만원)','number'],['actual','매출 실적(백만원)','number'],['memo','메모','textarea',null,1]];
+/* ===== Basic Information (국내 · 품목별 → ① 시장환경 ② 내부현황 → 목표 · 금액) ===== */
+const BI_GROUPS=[{k:'omniox',n:'OmniOx',g:'호흡치료',i:'🫁',d:'고유량 산소치료'},{k:'vent',n:'Vent',g:'인공호흡기',i:'🩺',d:'인공호흡기'},{k:'monitor',n:'Monitor',g:'환자감시',i:'📈',d:'환자감시장치'}];
+const BI_SECS=[['mkt','① 시장환경','시장 규모 · 과별 시장 · 경쟁사 · 시장 환경'],['int','② 내부현황','대리점 Setting · 권역 커버리지 · 자사 설치'],['goal','목표 · 금액','Positioning · Sales Approach · 매출 목표']];
+const REGIONS=[['수도권',/서울|경기|인천|수도권/],['강원',/강원/],['충청',/충청|충북|충남|대전|세종/],['호남',/호남|전라|전북|전남|광주/],['대구·경북',/대구|경북|경상북/],['부산·경남',/부산|울산|경남|경상남/],['제주',/제주/]];
+const ENV_CATS=['보험·수가','조달·입찰','인허가·규제','시장 트렌드'];
+let biTab=0,biSec='mkt';
+const nn=v=>+String(v==null?'':v).replace(/[^\d.-]/g,'')||0;
+const pct=(a,b)=>b?Math.round(a/b*1000)/10:0;
+const biPids=G=>DATA.products.filter(p=>p.grp===G.g).map(p=>p.id);
+const accHas=(a,G)=>{const t=String(a.products||'').toLowerCase();return biPids(G).some(id=>t.includes(id))||DATA.products.filter(p=>p.grp===G.g).some(p=>t.includes(String(p.name).toLowerCase()))||t.includes(G.k)};
+const regionOf=t=>{t=String(t||'');const r=REGIONS.find(x=>x[1].test(t));return r?r[0]:''};
+const bar=(v,max,c)=>`<span class="bi-bar"><i style="width:${max?Math.max(3,Math.min(100,v/max*100)):0}%;background:${c||'#3973f6'}"></i></span>`;
+const F_MDEPT=G=>[['dept','과 · 타깃 (예: 중환자실, 호흡기내과)'],['institutions','대상 기관 수','number'],['beds','병상 수','number'],['potential','잠재 수요(대)','number'],['installed','시장 설치 대수','number'],['ourInstalled','자사 설치 대수','number'],['marketValue','시장 규모(백만원/년)','number'],['growth','성장률(%)','number'],['unitPrice','평균 단가(백만원)','number'],['source','출처 · 기준 (예: 심평원 2025)',null,null,1],['memo','메모','textarea',null,1]];
+const F_MCOMP=G=>[['company','회사'],['model','모델'],['share','점유율(%)','number'],['installed','설치 대수','number'],['priceRange','가격대 (예: 2,000~2,500만원)',null,null,1],['strength','강점',null,null,1],['weakness','약점',null,null,1],['mainAccounts','주요 고객',null,null,1],['dealer','국내 대리점',null,null,1],['memo','메모','textarea',null,1]];
+const F_MENV=G=>[['category','구분','select',ENV_CATS],['impact','영향','select',['기회','위협','중립']],['title','항목',null,null,1],['detail','내용','textarea',null,1],['source','출처',null,null,1]];
+const F_DEALER=()=>[['name','대리점명'],['type','유형','select',['대리점','병원','파트너','조달기관']],['region','권역 (예: 서울, 부산·경남)'],['dealerStatus','계약 상태','select',['계약','협의','보류','해지']],['coverage','담당 과',null,null,1],['products','취급 제품 (예: omniox, mv50)',null,null,1],['demoUnits','데모 장비(대)','number'],['since','계약 시작','date'],['grade','등급','select',['','A','B','C']],['owner','당사 담당'],['memo','메모','textarea',null,1]];
+function biKpis(G){
+  const D=(DATA.mDept||[]).filter(r=>r.group===G.k),S=SC().filter(s=>biPids(G).includes(s.p));
+  const mv=D.reduce((a,r)=>a+nn(r.marketValue),0),pot=D.reduce((a,r)=>a+nn(r.potential),0),ins=D.reduce((a,r)=>a+nn(r.installed),0),our=D.reduce((a,r)=>a+nn(r.ourInstalled),0);
+  const gr=D.filter(r=>r.growth!=='').length?Math.round(D.reduce((a,r)=>a+nn(r.growth)*Math.max(1,nn(r.marketValue)),0)/Math.max(1,D.reduce((a,r)=>a+Math.max(1,nn(r.marketValue)),0))*10)/10:0;
+  const dl=(DATA.accounts||[]).filter(a=>a.type==='대리점'&&accHas(a,G)),dOn=dl.filter(a=>(a.dealerStatus||'계약')==='계약');
+  const T=S.reduce((a,s)=>a+s.target,0),A=S.reduce((a,s)=>a+s.actual,0);
+  return{D,S,mv,pot,ins,our,gr,dl,dOn,T,A};
+}
 function renderBasic(){
-  const [label,grp,ico]=BI_GROUPS[biTab],pids=DATA.products.filter(p=>p.grp===grp).map(p=>p.id),S=SC(),rows=S.filter(s=>pids.includes(s.p));
-  const T=rows.reduce((a,s)=>a+s.target,0),A=rows.reduce((a,s)=>a+s.actual,0),D=rows.reduce((a,s)=>a+(s.dealerN||0),0);
-  const cell=(v,w)=>`<td class="ell" style="max-width:${w||180}px" title="${esc(v)}">${v?esc(v):'<span class="muted">—</span>'}</td>`;
-  const idx=s=>DATA.strategy.indexOf(s);
+  const G=BI_GROUPS[biTab],K=biKpis(G);
+  const kp=(l,v,f)=>`<div class="card kpi"><div class="kpi-label">${l}</div><div class="kpi-value">${v}</div><div class="kpi-foot">${f}</div></div>`;
   $('#view-basic').innerHTML=`
-  <div class="cmp-tabs" style="margin-bottom:14px">${BI_GROUPS.map((g,i)=>{const n=S.filter(s=>DATA.products.filter(p=>p.grp===g[1]).some(p=>p.id===s.p)).length;return`<button class="${i===biTab?'on':''}" onclick="biTab=${i};renderBasic()">${g[2]} ${g[0]} <span style="opacity:.6">${n}</span></button>`}).join('')}</div>
-  <div class="bi-flow">
-   <div class="card bi-step"><div class="bi-k">BASIC INFORMATION</div><b>${ico} ${label} · 과 ${rows.length}곳</b><small>① 시장환경 — 전체 시장 규모 · 경쟁사 현황<br>② 내부현황 — 대리점 Setting ${D?D+'곳':'미입력'}</small></div>
-   <div class="bi-arrow">→</div>
-   <div class="card bi-step"><div class="bi-k">목표</div><b>Market Positioning</b><small>Sales Approach 1 · 2 · 3</small></div>
-   <div class="bi-arrow">→</div>
-   <div class="card bi-step"><div class="bi-k">금액</div><b>${fmt(T)}<small style="display:inline"> 백만원</small></b><small>실적 ${fmt(A)} · 달성률 ${T?Math.round(A/T*100):0}%</small></div>
+  <div class="bi-prod">${BI_GROUPS.map((g,i)=>{const k=biKpis(g);return`<button class="card bi-pcard ${i===biTab?'on':''}" onclick="biTab=${i};renderBasic()"><span class="pi">${g.i}</span><span><b>${g.n}</b><small>${g.d} · ${DATA.products.filter(p=>p.grp===g.g).map(p=>p.name).join(' · ')||'-'}</small></span><span class="bi-pmeta">과 ${k.S.length} · 대리점 ${k.dOn.length}</span></button>`}).join('')}</div>
+  <div class="grid g4 mt">
+   ${kp('시장 규모',`${K.mv?fmt(K.mv):'—'}<small>백만원/년</small>`,K.gr?`성장률 <b>${K.gr}%</b>`:'과별 시장에 입력')}
+   ${kp('시장 보급률',`${K.pot?pct(K.ins,K.pot):'—'}<small>%</small>`,`설치 ${fmt(K.ins)} / 잠재 ${fmt(K.pot)}대`)}
+   ${kp('자사 점유율',`${K.ins?pct(K.our,K.ins):'—'}<small>%</small>`,`자사 설치 ${fmt(K.our)}대`)}
+   ${kp('대리점 Setting',`${K.dOn.length}<small>곳</small>`,`협의·보류 ${K.dl.length-K.dOn.length} · 목표 ${fmt(K.T)}백만원`)}
   </div>
-  <div class="card mt" style="padding:10px 14px">
-   <div class="card-head"><div><h3>${label} · 과별 기초 정보</h3><div class="card-sub">행을 누르면 수정 · Google 시트 Strategy 탭과 연동 · 제품 페이지 "타깃 시장 전략"에도 반영</div></div>
-    <button class="btn primary" onclick="formDrawer('${label} · 과 추가','Strategy',F_BASIC('${grp}'),{product:'${pids[0]||''}',stage:'1',_set:{scope:'국내',flag:'🇰🇷'}})">＋ 과 추가</button></div>
-   ${rows.length?`<div class="cmp-wrap"><table class="tbl bi-tbl">
-    <thead><tr class="grp"><th colspan="2"></th><th colspan="2">① 시장환경</th><th colspan="2">② 내부현황</th><th colspan="4" class="g-goal">목표</th><th colspan="2" class="g-amt">금액</th></tr>
-     <tr><th>제품</th><th>과 · 타깃</th><th>전체 시장 규모</th><th>경쟁사 현황</th><th>대리점 Setting 현황</th><th>업체 수</th><th class="g-goal">Market Positioning</th><th class="g-goal">Sales Approach 1</th><th class="g-goal">2</th><th class="g-goal">3</th><th class="g-amt">목표(백만원)</th><th class="g-amt">실적 · 달성률</th></tr></thead>
-    <tbody>${rows.map(s=>{const r=s.target?rate(s):0;return`<tr class="click" onclick="${s.raw?`formDrawer('${label} · 기초 정보 수정','Strategy',F_BASIC('${grp}'),DATA.strategy[${idx(s)}].raw)`:`toast('샘플 데이터 · Google 시트 연결 후 수정할 수 있어요')`}">
-      <td>${P(s.p)?P(s.p).icon+' '+P(s.p).name:'-'}</td><td class="ell" style="max-width:170px" title="${esc(s.c)}"><b>${esc(s.c)}</b></td>
-      ${cell(s.mkt,140)}${cell(s.cmpS||s.player,200)}${cell(s.dealer,200)}<td>${s.dealerN?s.dealerN+'곳':'<span class="muted">—</span>'}</td>
-      ${cell(s.pos,220)}${cell((s.ap||[])[0]||s.approach,200)}${cell((s.ap||[])[1],160)}${cell((s.ap||[])[2],160)}
-      <td><b>${fmt(s.target)}</b></td><td>${fmt(s.actual)} · <b style="color:${s.target?rc(r):'#9aa2b5'}">${s.target?r+'%':'-'}</b></td></tr>`}).join('')}</tbody></table></div>`
-   :`<div class="empty">${label} 과별 정보가 없어요 · "＋ 과 추가"로 시작하세요</div>`}
+  <div class="bi-secs mt">${BI_SECS.map(s=>`<button class="${s[0]===biSec?'on':''}" onclick="biSec='${s[0]}';renderBasic()"><b>${s[1]}</b><small>${s[2]}</small></button>`).join('<span class="bi-arrow">→</span>')}</div>
+  <div class="mt">${biSec==='mkt'?biMarket(G,K):biSec==='int'?biInternal(G,K):biGoal(G,K)}</div>`;
+}
+function addBtn(label,tab,fields,obj){return`<button class="btn sm" onclick='formDrawer(${JSON.stringify(label)},${JSON.stringify(tab)},${fields},${JSON.stringify(obj)})'>＋ ${label.replace(/^.*· /,'')}</button>`}
+function rowEdit(tab,fields,arr,id,label){return`formDrawer('${label}','${tab}',${fields},(DATA.${arr}||[]).find(x=>x.id==='${id}'))`}
+function biMarket(G,K){
+  const D=K.D,C=(DATA.mComp||[]).filter(r=>r.group===G.k).sort((a,b)=>nn(b.share)-nn(a.share)),E=(DATA.mEnv||[]).filter(r=>r.group===G.k);
+  const maxPot=Math.max(1,...D.map(r=>nn(r.potential)));
+  const cmpP=biPids(G).find(id=>DATA.competitors&&DATA.competitors[id]);
+  const imp={기회:'p-green',위협:'p-red',중립:'p-gray'};
+  return`
+  <div class="card"><div class="card-head"><div><h3>과별 시장 규모</h3><div class="card-sub">대상 기관 · 병상 → 잠재 수요 → 설치(보급률) → 자사 점유율 · 행을 누르면 수정</div></div>${addBtn(G.n+' · 과별 시장','MarketDept',`F_MDEPT()`,{_set:{group:G.k}})}</div>
+   ${D.length?`<div class="cmp-wrap"><table class="bi-tbl"><thead><tr><th>과 · 타깃</th><th>대상 기관</th><th>병상</th><th>잠재 수요</th><th style="min-width:170px">시장 설치 · 보급률</th><th>자사 설치</th><th style="min-width:150px">자사 점유율</th><th>시장 규모</th><th>성장률</th><th>출처</th></tr></thead><tbody>
+   ${D.map(r=>{const pr=pct(nn(r.installed),nn(r.potential)),sh=pct(nn(r.ourInstalled),nn(r.installed));return`<tr class="click" onclick="${rowEdit('MarketDept','F_MDEPT()','mDept',r.id,G.n+' · 과별 시장 수정')}"><td class="ell" style="max-width:170px" title="${esc(r.dept)}"><b>${esc(r.dept)}</b>${String(r.memo).includes('샘플')?' <span class="pill p-amber">샘플</span>':''}</td><td>${fmt(nn(r.institutions))}</td><td>${fmt(nn(r.beds))}</td><td>${bar(nn(r.potential),maxPot,'#c7d2fe')} ${fmt(nn(r.potential))}</td><td>${bar(pr,100)} ${fmt(nn(r.installed))} · <b>${pr}%</b></td><td>${fmt(nn(r.ourInstalled))}</td><td>${bar(sh,100,'#8069e8')} <b>${sh}%</b></td><td>${fmt(nn(r.marketValue))}</td><td>${r.growth!==''&&r.growth!=null?`<b style="color:${nn(r.growth)>=0?'#16a34a':'#e0475b'}">${nn(r.growth)>0?'+':''}${nn(r.growth)}%</b>`:'—'}</td><td class="ell muted" style="max-width:140px" title="${esc(r.source)}">${esc(r.source||'—')}</td></tr>`}).join('')}
+   <tr class="tot"><td>합계</td><td>${fmt(D.reduce((a,r)=>a+nn(r.institutions),0))}</td><td>${fmt(D.reduce((a,r)=>a+nn(r.beds),0))}</td><td>${fmt(K.pot)}</td><td>${fmt(K.ins)} · <b>${pct(K.ins,K.pot)}%</b></td><td>${fmt(K.our)}</td><td><b>${pct(K.our,K.ins)}%</b></td><td>${fmt(K.mv)}</td><td>${K.gr?K.gr+'%':'—'}</td><td></td></tr></tbody></table></div>`:`<div class="empty">과별 시장 데이터가 없어요 · "＋ 과별 시장"으로 중환자실 · 호흡기내과 등을 추가하세요</div>`}
+  </div>
+  <div class="grid g2 mt" style="grid-template-columns:minmax(0,.8fr) minmax(0,1.6fr)">
+   <div class="card"><div class="card-head"><div><h3>경쟁사 점유율</h3><div class="card-sub">국내 설치 기준 · %</div></div></div>
+    ${C.length?`<div class="bi-share">${C.map(c=>{const us=/mekics|멕아이씨에스/i.test(c.company);return`<div class="sr"><span class="ell" title="${esc(c.company)} ${esc(c.model)}" style="${us?'color:var(--primary);font-weight:800':''}">${esc(c.company)}</span>${bar(nn(c.share),Math.max(...C.map(x=>nn(x.share)),1),us?'#3973f6':'#aab2c5')}<b>${nn(c.share)}%</b></div>`}).join('')}</div>`:'<div class="empty">경쟁사를 추가하면 점유율이 그려져요</div>'}
+   </div>
+   <div class="card"><div class="card-head"><div><h3>경쟁사 현황</h3><div class="card-sub">가격대 · 강점 · 약점 · 주요 고객 · 국내 대리점 — 행을 누르면 수정</div></div><div style="display:flex;gap:6px">${cmpP?`<button class="btn sm" data-view="product" data-p="${cmpP}">스펙 비교 →</button>`:''}${addBtn(G.n+' · 경쟁사','MarketComp',`F_MCOMP()`,{_set:{group:G.k}})}</div></div>
+    ${C.length?`<div class="cmp-wrap"><table class="bi-tbl"><thead><tr><th>회사 · 모델</th><th>점유율</th><th>설치</th><th>가격대</th><th>강점</th><th>약점</th><th>주요 고객</th><th>국내 대리점</th></tr></thead><tbody>
+    ${C.map(c=>`<tr class="click" onclick="${rowEdit('MarketComp','F_MCOMP()','mComp',c.id,G.n+' · 경쟁사 수정')}"><td class="ell" style="max-width:190px" title="${esc(c.company)} ${esc(c.model)}"><b>${esc(c.company)}</b> <span class="muted">${esc(c.model)}</span></td><td><b>${nn(c.share)}%</b></td><td>${fmt(nn(c.installed))}</td><td class="ell" style="max-width:130px" title="${esc(c.priceRange)}">${esc(c.priceRange||'—')}</td><td class="ell" style="max-width:170px;color:#16a34a" title="${esc(c.strength)}">${esc(c.strength||'—')}</td><td class="ell" style="max-width:170px;color:#e0475b" title="${esc(c.weakness)}">${esc(c.weakness||'—')}</td><td class="ell" style="max-width:150px" title="${esc(c.mainAccounts)}">${esc(c.mainAccounts||'—')}</td><td class="ell" style="max-width:130px" title="${esc(c.dealer)}">${esc(c.dealer||'—')}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">경쟁사 현황이 없어요</div>'}
+   </div>
+  </div>
+  <div class="card mt"><div class="card-head"><div><h3>시장 환경</h3><div class="card-sub">보험·수가 · 조달·입찰 · 인허가·규제 · 시장 트렌드 — 기회 / 위협으로 분류</div></div>${addBtn(G.n+' · 환경 항목','MarketEnv',`F_MENV()`,{_set:{group:G.k}})}</div>
+   <div class="bi-env">${ENV_CATS.map(cat=>{const L=E.filter(e=>e.category===cat);return`<div class="col"><div class="kpi-label">${cat} <span class="muted">${L.length}</span></div>${L.length?L.map(e=>`<div class="bi-ei" onclick="${rowEdit('MarketEnv','F_MENV()','mEnv',e.id,G.n+' · 환경 항목 수정')}"><div style="display:flex;gap:6px;align-items:center"><span class="pill ${imp[e.impact]||'p-gray'}">${esc(e.impact||'중립')}</span><b class="ell" title="${esc(e.title)}">${esc(e.title)}</b></div><small class="ell" title="${esc(e.detail)}">${esc(e.detail||'')}</small></div>`).join(''):'<div class="muted" style="font-size:12px;padding:8px 0">항목 없음</div>'}</div>`}).join('')}</div>
   </div>`;
 }
+function biInternal(G,K){
+  const dl=K.dl,stP={계약:'p-green',협의:'p-blue',보류:'p-amber',해지:'p-red'};
+  const yr=String(new Date().getFullYear()),dem=sampleDemos().filter(d=>String(d.date).slice(0,4)===yr&&biPids(G).includes(d.p));
+  const opps=(DATA.opps||[]).filter(o=>biPids(G).includes(String(o.product)));
+  const won=opps.filter(o=>o.stage==='수주');
+  const D=K.D,maxOur=Math.max(1,...D.map(r=>nn(r.ourInstalled)));
+  return`
+  <div class="card"><div class="card-head"><div><h3>권역별 대리점 커버리지</h3><div class="card-sub">계약 대리점 기준 · 빨간 칸 = 공백 권역</div></div></div>
+   <div class="bi-regions">${REGIONS.map(([r])=>{const L=dl.filter(a=>regionOf(a.region||a.address)===r&&(a.dealerStatus||'계약')==='계약'),P=dl.filter(a=>regionOf(a.region||a.address)===r&&(a.dealerStatus||'계약')!=='계약');return`<div class="rg ${L.length?'':'gap'}"><div class="kpi-label">${r}</div><b>${L.length}<small>곳</small></b><small class="ell" title="${esc(L.map(a=>a.name).join(', '))}">${L.length?esc(L.map(a=>a.name).join(' · ')):P.length?'협의 '+P.length+'곳':'공백'}</small></div>`}).join('')}</div>
+  </div>
+  <div class="card mt"><div class="card-head"><div><h3>대리점 Setting 현황</h3><div class="card-sub">거래처 탭(유형=대리점) · 계약 상태 · 담당 과 · 데모 장비 · 영업 기회 — 행을 누르면 수정</div></div>${addBtn(G.n+' · 대리점','Accounts',`F_DEALER()`,{type:'대리점',dealerStatus:'계약',products:biPids(G)[0]||'',_set:{scope:'국내'}})}</div>
+   ${dl.length?`<div class="cmp-wrap"><table class="bi-tbl"><thead><tr><th>대리점</th><th>권역</th><th>상태</th><th>담당 과</th><th>데모 장비</th><th>계약 시작</th><th>올해 데모</th><th>진행 기회</th><th>수주</th><th>당사 담당</th></tr></thead><tbody>
+   ${dl.map(a=>{const ao=opps.filter(o=>String(o.account)===a.id),dd=dem.filter(d=>String(d.owner||d.customer||'').includes(a.name)).length;return`<tr class="click" onclick="${rowEdit('Accounts','F_DEALER()','accounts',a.id,'대리점 수정')}"><td class="ell" style="max-width:170px" title="${esc(a.name)}"><b>${esc(a.name)}</b></td><td>${esc(regionOf(a.region||a.address)||a.region||'—')}</td><td><span class="pill ${stP[a.dealerStatus||'계약']}">${esc(a.dealerStatus||'계약')}</span></td><td class="ell" style="max-width:170px" title="${esc(a.coverage)}">${esc(a.coverage||'—')}</td><td>${a.demoUnits!==''&&a.demoUnits!=null?nn(a.demoUnits)+'대':'—'}</td><td>${esc(String(a.since||'').slice(0,10)||'—')}</td><td>${dd}</td><td>${ao.filter(o=>!['수주','실패'].includes(o.stage)).length}</td><td>${ao.filter(o=>o.stage==='수주').length}</td><td>${esc(a.owner||'—')}</td></tr>`}).join('')}</tbody></table></div>`:`<div class="empty">${G.n} 취급 대리점이 없어요 · 거래처의 "관련 제품"에 ${biPids(G).join(', ')||G.k}를 적거나 "＋ 대리점"으로 추가하세요</div>`}
+  </div>
+  <div class="grid g2 mt">
+   <div class="card"><div class="card-head"><div><h3>과별 자사 설치 현황</h3><div class="card-sub">과별 시장의 "자사 설치 대수" 기준 · 합계 ${fmt(K.our)}대</div></div></div>
+    ${D.length?`<div class="bi-share">${D.map(r=>`<div class="sr"><span class="ell" title="${esc(r.dept)}">${esc(r.dept)}</span>${bar(nn(r.ourInstalled),maxOur,'#8069e8')}<b>${fmt(nn(r.ourInstalled))}대</b></div>`).join('')}</div>`:'<div class="empty">시장환경 › 과별 시장에서 입력</div>'}</div>
+   <div class="card"><div class="card-head"><div><h3>레퍼런스 · 수주</h3><div class="card-sub">영업 기회 탭 · ${G.n} 제품 · 수주 ${won.length}건 / 진행 ${opps.filter(o=>!['수주','실패'].includes(o.stage)).length}건</div></div><button class="btn sm" data-view="pipeline">영업 기회 →</button></div>
+    ${won.length?`<div class="upcoming">${won.slice(0,6).map(o=>{const a=(DATA.accounts||[]).find(x=>x.id===o.account);return`<div class="u"><div class="d"><small>수주</small><b>✓</b></div><div class="info"><b class="ell" title="${esc(o.title)}">${esc(o.title)}</b><small>${esc(a?a.name:'')} ${o.amount?'· '+fmt(nn(o.amount))+' '+(o.currency||''):''}</small></div></div>`}).join('')}</div>`:'<div class="empty">수주 기록이 없어요</div>'}</div>
+  </div>`;
+}
+function biGoal(G,K){
+  const rows=K.S,cell=(v,w)=>`<td class="ell" style="max-width:${w||180}px" title="${esc(v)}">${v?esc(v):'<span class="muted">—</span>'}</td>`,idx=s=>DATA.strategy.indexOf(s);
+  return`<div class="card" style="padding:10px 14px">
+   <div class="card-head"><div><h3>${G.n} · 과별 목표와 금액</h3><div class="card-sub">Market Positioning → Sales Approach 1·2·3 → 매출 목표 · 행을 누르면 수정 · 제품 페이지 "타깃 시장 전략"과 같은 데이터</div></div>
+    <button class="btn primary" onclick="formDrawer('${G.n} · 과 추가','Strategy',F_BASIC('${G.g}'),{product:'${biPids(G)[0]||''}',stage:'1',_set:{scope:'국내',flag:'🇰🇷'}})">＋ 과 추가</button></div>
+   ${rows.length?`<div class="cmp-wrap"><table class="bi-tbl">
+    <thead><tr class="grp"><th colspan="2"></th><th colspan="4" class="g-goal">목표</th><th colspan="2" class="g-amt">금액</th></tr>
+     <tr><th>제품</th><th>과 · 타깃</th><th class="g-goal">Market Positioning</th><th class="g-goal">Sales Approach 1</th><th class="g-goal">2</th><th class="g-goal">3</th><th class="g-amt">목표(백만원)</th><th class="g-amt">실적 · 달성률</th></tr></thead>
+    <tbody>${rows.map(s=>{const r=s.target?rate(s):0;return`<tr class="click" onclick="${s.raw?`formDrawer('${G.n} · 목표 수정','Strategy',F_BASIC('${G.g}'),DATA.strategy[${idx(s)}].raw)`:`toast('샘플 데이터 · Google 시트 연결 후 수정할 수 있어요')`}">
+      <td>${P(s.p)?P(s.p).icon+' '+P(s.p).name:'-'}</td><td class="ell" style="max-width:170px" title="${esc(s.c)}"><b>${esc(s.c)}</b></td>
+      ${cell(s.pos,240)}${cell((s.ap||[])[0]||s.approach,220)}${cell((s.ap||[])[1],180)}${cell((s.ap||[])[2],180)}
+      <td><b>${fmt(s.target)}</b></td><td>${fmt(s.actual)} · <b style="color:${s.target?rc(r):'#9aa2b5'}">${s.target?r+'%':'-'}</b></td></tr>`}).join('')}
+      <tr class="tot"><td colspan="6">합계</td><td><b>${fmt(K.T)}</b></td><td>${fmt(K.A)} · <b>${K.T?Math.round(K.A/K.T*100):0}%</b></td></tr></tbody></table></div>`
+   :`<div class="empty">${G.n} 과별 목표가 없어요 · "＋ 과 추가"로 시작하세요</div>`}
+  </div>`;
+}
+
+const F_BASIC=grp=>[['product','제품','select',[['','(선택)'],...DATA.products.filter(p=>!grp||p.grp===grp).map(p=>[p.id,p.name])]],['region','과 · 타깃 (예: 중환자실, 방사선종양과)'],['owner','담당'],['stage','진행 단계','select',[['1','1 론칭'],['2','2 개량'],['3','3 확산']]],
+  ['positioning','목표 · Market Positioning',null,null,1],['approach','Sales Approach 1',null,null,1],['approach2','Sales Approach 2',null,null,1],['approach3','Sales Approach 3',null,null,1],
+  ['target','금액 · 매출 목표(백만원)','number'],['actual','매출 실적(백만원)','number'],['memo','메모','textarea',null,1]];
 
 /* ===== product ===== */
 function renderProduct(){
@@ -833,7 +922,7 @@ const pjOpts=()=>[['','(없음)'],...(DATA.projects||[]).map(p=>[p.id,p.code+' '
 const oppOpts=()=>[['','(없음)'],...(DATA.opps||[]).map(o=>[o.id,o.title])];
 const F_PROJECT=()=>[['code','코드 (예: D7)'],['name','프로젝트명'],['scope','구분','select',['국내']],['product','제품','select',prodOpts()],['region','권역/대상'],['owner','담당'],['goal2027','2027 목표','textarea',null,1],['kpi','측정 지표(KPI)',null,null,1],['target','목표값','number'],['unit','단위 (개·대·USD 등)'],['actual','실적','number'],['stage','단계','select',PJ_STAGES],['status','상태','select',PJ_STATUS],['nextDate','다음 일정','date'],['nextAction','다음 할 일',null,null,1],['driveLink','드라이브 링크',null,null,1],['outcome','결과','select',['진행','성공','실패']],['factor','성공·실패 요인','textarea',null,1],['memo','메모','textarea',null,1]];
 const F_OPP=()=>[['title','영업 기회명',null,null,1],['account','거래처','select',accOpts()],['project','프로젝트','select',pjOpts()],['product','제품','select',prodOpts()],['scope','구분','select',['국내']],['region','국가·권역'],['stage','단계','select',OPP_STAGES],['amount','금액','number'],['currency','통화','select',['KRW','USD']],['probability','확률(%)','number'],['owner','담당'],['nextDate','다음 일정','date'],['closeDate','종료 예정일','date'],['nextAction','다음 할 일',null,null,1],['memo','메모','textarea',null,1]];
-const F_ACC=()=>[['name','거래처명'],['type','유형','select',['병원','대리점','파트너','조달기관']],['scope','구분','select',['국내']],['region','국가·권역'],['grade','등급','select',['','A','B','C']],['owner','담당'],['products','관련 제품',null,null,1],['address','주소',null,null,1],['memo','메모','textarea',null,1]];
+const F_ACC=()=>[['name','거래처명'],['type','유형','select',['병원','대리점','파트너','조달기관']],['scope','구분','select',['국내']],['region','권역'],['grade','등급','select',['','A','B','C']],['owner','담당'],['products','관련 제품',null,null,1],['address','주소',null,null,1],['memo','메모','textarea',null,1]];
 const F_CON=()=>[['name','이름'],['account','거래처','select',accOpts()],['dept','부서'],['role','직책'],['email','이메일'],['phone','전화'],['memo','메모','textarea',null,1]];
 const F_ACT=()=>[['type','유형','select',ACT_TYPES],['date','날짜','date'],['title','제목',null,null,1],['account','거래처','select',accOpts()],['project','프로젝트','select',pjOpts()],['opportunity','영업 기회','select',oppOpts()],['product','제품','select',prodOpts()],['owner','담당'],['status','상태','select',['완료','예정']],['region','국가·권역'],['desc','내용','textarea',null,1],['result','결과 · 피드백',null,null,1]];
 const today=()=>new Date().toISOString().slice(0,10);
@@ -969,7 +1058,7 @@ function applyLive(d){
   DATA.competitors={};for(const key in comp){const [p,g]=key.split(':');const rows=Object.keys(comp[key].items).sort((a,b)=>comp[key].items[a]-comp[key].items[b]);const t={g:g||'',rows,cols:Object.values(comp[key].cols).sort((a,b)=>a.o-b.o).map(c=>({n:c.n,us:c.us,v:rows.map(r=>c.v[r]??'-')}))};(DATA.competitors[p]=DATA.competitors[p]||[]).push(t)}
   DATA.demos=(d.Demos||[]).map(x=>({p:String(x.product),dom:String(x.scope).includes('국내'),c:x.region,date:String(x.date)}));
   DATA.activities=(d.Activities||[]).filter(a=>a.title).map(a=>({type:a.type||'자료',p:String(a.product||''),c:a.region||'',date:String(a.date),title:a.title,desc:a.desc||'',res:a.result||'',up:String(a.status).includes('예정'),account:String(a.account||''),project:String(a.project||''),opportunity:String(a.opportunity||''),owner:a.owner||'',id:String(a.id||''),raw:a}));
-  DATA.leads=(d.Leads||[]).filter(x=>x.id&&x.company);DATA.events=d.Events||[];DATA.projects=(d.Projects||[]).filter(x=>x.id);DATA.opps=(d.Opportunities||[]).filter(x=>x.id);DATA.accounts=(d.Accounts||[]).filter(x=>x.id);DATA.contacts=(d.Contacts||[]).filter(x=>x.id);
+  DATA.leads=(d.Leads||[]).filter(x=>x.id&&x.company);DATA.events=d.Events||[];DATA.projects=(d.Projects||[]).filter(x=>x.id);DATA.opps=(d.Opportunities||[]).filter(x=>x.id);DATA.accounts=(d.Accounts||[]).filter(x=>x.id);DATA.contacts=(d.Contacts||[]).filter(x=>x.id);DATA.mDept=(d.MarketDept||[]).filter(x=>x.id&&x.dept);DATA.mComp=(d.MarketComp||[]).filter(x=>x.id&&x.company);DATA.mEnv=(d.MarketEnv||[]).filter(x=>x.id&&x.title);
   domOnly();
   META={sheetUrl:d.sheetUrl,indexUpdated:d.indexUpdated,hasSample:DATA.strategy.some(s=>s.sample)};LIVE=true;
 }

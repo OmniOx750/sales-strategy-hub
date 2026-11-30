@@ -17,7 +17,10 @@
 
 ## 화면 구성 (칠판 기준, 국내)
 - **Feedback 오버뷰**(첫 화면): ① 최종 매출(품목별·과별 목표 대비 실적) ② 대리점 활동 현황(데모 건수·퍼널 분석·전시 참석 현황) ③ 영업 PJT 성공/실패 요인
-- **Basic Information**: OmniOx · Vent · Monitor 탭 → 과별 ① 시장환경(시장 규모·경쟁사) ② 내부현황(대리점 Setting·업체 수) → 목표(Positioning·Sales Approach 1~3) → 금액
+- **Basic Information**: OmniOx · Vent · Monitor 카드 → KPI(시장 규모·보급률·자사 점유율·대리점) → 3단 전환
+  - ① 시장환경: 과별 시장(`MarketDept`) · 경쟁사 점유율/현황(`MarketComp`) · 시장 환경 기회/위협(`MarketEnv`)
+  - ② 내부현황: 권역별 대리점 커버리지 · 대리점 Setting 표(`Accounts` 유형=대리점, 계약 상태·담당 과·데모 장비) · 과별 자사 설치 · 수주
+  - 목표 · 금액: `Strategy` 과별 Positioning · Sales Approach 1~3 · 목표/실적
 
 ## 시트 탭
 - `Products` 제품 · 그룹 · 라이프사이클 단계 · 드라이브 폴더 ID · 포지셔닝 · 특장점(`|` 구분)
@@ -27,14 +30,15 @@
 - `Activities` 출장 · 학회 · 보고 · 자료 · 미팅 · 데모 · 메일 (거래처/프로젝트/영업기회 ID로 연결)
 - `Projects` 2027 국내 6대(D1~D6) 프로젝트 — 목표·KPI·목표값/실적·상태·다음 할 일·결과(진행/성공/실패)·성공·실패 요인
 - `Opportunities` 영업 기회(딜) — 프로젝트·거래처 연결, 단계(발굴/제안/Demo/견적/입찰·협상/수주/실패) → 칸반·Funnel
-- `Accounts` 거래처(병원·대리점·파트너·조달기관) / `Contacts` 거래처 담당자
+- `Accounts` 거래처(병원·대리점·파트너·조달기관, 대리점은 계약 상태·담당 과·데모 장비·계약 시작) / `Contacts` 거래처 담당자
+- `MarketDept` / `MarketComp` / `MarketEnv` Basic Information 시장환경 (품목 키: omniox · vent · monitor)
 - `Settings` 접속 코드(accessCode) 등
 - `_DriveIndex` 자동 생성 (손대지 않음). 매일 06시 `refreshDriveIndex()`가 제품 폴더를 스캔
 
 1행 = 한글 제목, 2행 = API 키(영문, 수정 금지), 3행부터 데이터. `memo`에 "샘플"이 있는 행은 예시 데이터입니다.
 
 ## 사이트에서 입력
-- Basic Information(과별 기초 정보)·프로젝트·영업 기회·거래처·담당자·활동 기록은 사이트 화면에서 추가/수정/삭제 가능 (API `action=save|delete`, 쓰기 가능 탭: Strategy·Projects·Opportunities·Accounts·Contacts·Activities·Demos)
+- Basic Information(과별 기초 정보)·프로젝트·영업 기회·거래처·담당자·활동 기록은 사이트 화면에서 추가/수정/삭제 가능 (API `action=save|delete`, 쓰기 가능 탭: Strategy·MarketDept·MarketComp·MarketEnv·Projects·Opportunities·Accounts·Contacts·Activities·Demos)
 - 수정자(updatedBy)는 회사 계정 이메일로 자동 기록
 
 ## 수정 규칙
