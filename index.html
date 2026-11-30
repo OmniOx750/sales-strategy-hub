@@ -501,7 +501,7 @@ products:[
   sub:{'00':'1DLRmXhiJvMcmJ-zv88F7lJNk9pMgri30','01':'1B1slvTNBaJkcu5iL64kjxwEVxZLXWoe-','02':'1623E63ONDWItqK3M6qUf3qtBP-Q5_oKf','03':'12dwL16zfDMKUe-mnq7QbkcxKlZQgyMX3','04':'1J6tfcHDCodBe0wx3eoRtcqnyG8LVeWFd','05':'1wSmUosf1-HN0rabctvHgrq4IKGfiQF3D','06':'1HMUcC1g_RDLMoQNudgJgr8f1KqLoPamg','07':'1y88LVzbInWg44N7xAmHAPplWRWklDe9b','08':'1jeffgKxHPQn6HFb_I-tBvFk7tVLYgLpK','09':'1CNCAVikNJbXr-qQYert3PqcelMUtKrxo','10':'1nQsKQJsRmGVWkySrRn8mqjpjfVKUlJ6l','18':'1_nRr27H7cIYi8FslXx1bI5U9qDdE44aJ','19':'1cuuZfFn6fiJmHEJG7j-_Bn3fRfIqGZHo'}},
  {id:'mv50',grp:'인공호흡기',name:'MV50',model:'범용 인공호흡기 · ICU / 이송',icon:'🩺',stage:2,folder:'1Z_MiPXTrKOvcTQka4mupAm7H645IM1Cy',
   usp:['침습 · 비침습 겸용','이송 사용','교체형 배터리','경량 설계','HFNC 모드'],
-  position:'ICU 확충 국가의 공공 입찰 표준 장비 — 이송 · ICU 겸용',
+  position:'ICU 확충 병원의 공공 입찰 표준 장비 — 이송 · ICU 겸용',
   sub:{'01':'1nhsegwOZtCXvSOscTrbETJrSeCplRnLO','02':'1jZ5rfQgvBORKXYMgPfOw9CPKHJbJ_S_g','03':'1HjrXzo8RhIoD2Nfp-I8BOWEfkE6DNOTu','04':'1-3Qj3FxMAK1b6kkS3PXDW2CKBWHmZ0RH','05':'144rDfFmfKyXBTdGd_-ohfSBetRNUbkuL','06':'1cWUotIMHU79lgsjnA6C-lgqy00GDrYOD','07':'1hzBkQZhq_QO7OYo7fAVWpAXSJXhS-7h0','08':'174Jlz4D-jlY97gZTVVfZAu8XWyp79ROr','09':'1JDEuHIa4YkIl0OSIiLvLIPbvww7AP5og','10':'1yipjwW3EuH84y-qCQ74Q4EKLWATO0okX'}},
  {id:'mv2000',grp:'인공호흡기',name:'MV2000',model:'인공호흡기',icon:'🫀',stage:3,folder:'1K8TCPzRymxMX3knkv6jFrrxbkmNB_7O4',usp:[],position:''},
  {id:'mtv1000',grp:'인공호흡기',name:'MTV1000',model:'이송용 인공호흡기',icon:'🚑',stage:3,folder:'1zmvn8UwdLJP15Dp7aP7xuSnD4QTksscS',usp:[],position:''},
@@ -640,13 +640,13 @@ function hbarTarget(rows){ /* 목표=100% 트랙, 실적=달성률만큼 채움 
       <rect class="ch-track" x="${lw}" y="${y}" width="${tw}" height="${bh}" rx="4" fill="#e7ecf6"/>
       <rect class="ch-bar" x="${lw}" y="${y}" width="${fw}" height="${bh}" rx="4" fill="${c}"/>
       <text x="${lw+tw+10}" y="${y+bh-3}" font-size="12" fill="#192238"><tspan font-weight="800">${rt}%</tspan><tspan fill="#778197" font-size="11"> · ${fmt(r.a)}/${fmt(r.t)}</tspan></text>`,r.id?`data-view="product" data-p="${r.id}"`:'')}).join('')}</svg>`}
-function hbarRate(rows){ /* 국가·권역별 달성률 */
+function hbarRate(rows){ /* 과·타깃별 달성률 */
   const W=520,lw=150,rw=48,bh=12,gap=12,H=rows.length*(bh+gap)+22,x=v=>lw+(W-lw-rw)*Math.min(v,120)/120;
   const col=r=>r>=90?'#16a34a':r>=60?'#3973f6':'#e0475b',ico=r=>r>=90?'▲':r>=60?'●':'▼';
-  return`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="국가·권역별 달성률">
+  return`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="과·타깃별 달성률">
    <line x1="${x(100)}" x2="${x(100)}" y1="0" y2="${H-18}" stroke="#aab2c5" stroke-dasharray="3 3"/><text x="${x(100)}" y="${H-4}" text-anchor="middle" font-size="10.5" fill="#778197">목표 100%</text>
-   ${rows.map((r,i)=>{const y=i*(bh+gap)+2;return hit(`<b>${r.flag} ${r.c}</b> · ${r.pn}<br>${r.stage}단계 · 담당 ${r.owner}<br>달성률 ${r.r}% (${fmt(r.a)} / ${fmt(r.t)})`,
-     `<rect x="0" y="${y-4}" width="${W}" height="${bh+8}" fill="transparent"/><text x="${lw-10}" y="${y+bh-2}" text-anchor="end" font-size="11.5" fill="#192238">${r.flag} ${r.c.length>9?r.c.slice(0,9)+'…':r.c} <tspan fill="#9aa2b5" font-size="10.5">${r.pn}</tspan></text>
+   ${rows.map((r,i)=>{const y=i*(bh+gap)+2;return hit(`<b>${r.c}</b> · ${r.pn}<br>${r.stage}단계 · 담당 ${r.owner}<br>달성률 ${r.r}% (${fmt(r.a)} / ${fmt(r.t)})`,
+     `<rect x="0" y="${y-4}" width="${W}" height="${bh+8}" fill="transparent"/><text x="${lw-10}" y="${y+bh-2}" text-anchor="end" font-size="11.5" fill="#192238">${r.c.length>9?r.c.slice(0,9)+'…':r.c} <tspan fill="#9aa2b5" font-size="10.5">${r.pn}</tspan></text>
       <rect class="ch-bar" x="${lw}" y="${y}" width="${Math.max(4,x(r.r)-lw)}" height="${bh}" rx="4" fill="${col(r.r)}"/>
       <text x="${Math.max(4,x(r.r))+6}" y="${y+bh-2}" font-size="11" font-weight="700" fill="#192238">${ico(r.r)} ${r.r}%</text>`,`data-view="product" data-p="${r.p}"`)}).join('')}</svg>`}
 function colMonthly(vals){ /* 월별 Demo */
@@ -816,7 +816,7 @@ function biGoal(G,K){
   const rows=K.S,cell=(v,w)=>`<td class="ell" style="max-width:${w||180}px" title="${esc(v)}">${v?esc(v):'<span class="muted">—</span>'}</td>`,idx=s=>DATA.strategy.indexOf(s);
   return`<div class="card" style="padding:10px 14px">
    <div class="card-head"><div><h3>${G.n} · 과별 목표와 금액</h3><div class="card-sub">Market Positioning → Sales Approach 1·2·3 → 매출 목표 · 행을 누르면 수정 · 제품 페이지 "타깃 시장 전략"과 같은 데이터</div></div>
-    <button class="btn primary" onclick="formDrawer('${G.n} · 과 추가','Strategy',F_BASIC('${G.g}'),{product:'${biPids(G)[0]||''}',stage:'1',_set:{scope:'국내',flag:'🇰🇷'}})">＋ 과 추가</button></div>
+    <button class="btn primary" onclick="formDrawer('${G.n} · 과 추가','Strategy',F_BASIC('${G.g}'),{product:'${biPids(G)[0]||''}',stage:'1',_set:{scope:'국내'}})">＋ 과 추가</button></div>
    ${rows.length?`<div class="cmp-wrap"><table class="bi-tbl">
     <thead><tr class="grp"><th colspan="2"></th><th colspan="4" class="g-goal">목표</th><th colspan="2" class="g-amt">금액</th></tr>
      <tr><th>제품</th><th>과 · 타깃</th><th class="g-goal">Market Positioning</th><th class="g-goal">Sales Approach 1</th><th class="g-goal">2</th><th class="g-goal">3</th><th class="g-amt">목표(백만원)</th><th class="g-amt">실적 · 달성률</th></tr></thead>
@@ -845,18 +845,18 @@ function renderProduct(){
     <div class="usp">${p.usp.map(u=>`<span>✦ ${u}</span>`).join('')}</div></div>
    <div class="card"><h3>제품 라이프사이클</h3><div class="card-sub">론칭 준비 → 개량 → 확산</div>
     <div class="lc-track" style="margin-top:12px">${STAGES.map((s,i)=>`<div class="lc-step ${i+1===p.stage?'on':i+1<p.stage?'done':''}"><b>${i+1<p.stage?'✓ ':i+1===p.stage?'● ':''}${s[0]}</b><small>${s[1]}</small></div>`).join('')}</div>
-    <div class="mini-kpis"><div><span>진출 국가</span><b>${ss.length}</b></div><div><span>목표 달성</span><b style="color:${rc(t?a/t*100:0)}">${t?Math.round(a/t*100):0}%</b></div><div><span>Demo</span><b>${ss.reduce((x,s)=>x+s.demo,0)}</b></div><div><span>자료</span><b>${mats.length}</b></div></div></div>
+    <div class="mini-kpis"><div><span>과 · 타깃</span><b>${ss.length}</b></div><div><span>목표 달성</span><b style="color:${rc(t?a/t*100:0)}">${t?Math.round(a/t*100):0}%</b></div><div><span>Demo</span><b>${ss.reduce((x,s)=>x+s.demo,0)}</b></div><div><span>자료</span><b>${mats.length}</b></div></div></div>
   </div>
 
   <div class="sec-title"><span class="no">A</span><h3>타깃 시장 전략</h3><span class="sub">시장환경 → 목표 수립 → 성과표 · 행을 누르면 상세</span>
    <div class="right"><span class="gsrc"><i></i>Google Sheets · Strategy 탭</span>${META.sheetUrl?`<a class="btn sm" style="text-decoration:none" href="${META.sheetUrl}" target="_blank" rel="noopener">시트에서 편집 ↗</a>`:`<button class="btn sm" onclick="toast('Google 시트 연결 후 사용 가능')">시트에서 편집 ↗</button>`}</div></div>
   <div class="sheet-wrap"><table class="sheet"><thead>
-   <tr><th rowspan="2"><span class="grp" style="background:#192238">국가</span><span class="col">국가/권역 · 담당</span></th>
+   <tr><th rowspan="2"><span class="grp" style="background:#192238">과 · 타깃</span><span class="col">과 · 타깃 · 담당</span></th>
     <th colspan="4"><span class="grp g-a">① 시장환경</span></th><th colspan="2"><span class="grp g-a">② 플레이어 · 시장구분</span></th>
     <th colspan="3"><span class="grp g-b">PLAN · 목표 수립</span></th><th colspan="4"><span class="grp g-c">DO-SEE · 성과표</span></th><th><span class="grp g-d">UPDATE</span></th></tr>
    <tr>${['입찰','보험체계','구매형태','지불방식','시장 구분','주요 Player','포지셔닝','목표 1→2→3단계','접근 방법','매출 목표 / 실적','Demo · Lead','성공률','최근'].map(h=>`<th><span class="col">${h}</span></th>`).join('')}</tr></thead>
    <tbody>${ss.length?'':`<tr><td colspan="14" style="padding:28px;text-align:center;color:var(--muted)">${cur.scope==='전체'?'':cur.scope+' '}등록된 전략이 없어요 · Google 시트 <b>Strategy</b> 탭에 ${p.name} 행을 추가하면 여기에 바로 표시됩니다</td></tr>`}${ss.map((s,i)=>{const r=rate(s);return`<tr class="click" onclick="openStrategy('${p.id}',${DATA.strategy.indexOf(s)})">
-    <td><div class="t1">${s.flag} ${s.c}</div><div class="t2">${s.owner} · ${stagePill(s.stage)}</div></td>
+    <td><div class="t1">${s.c}</div><div class="t2">${s.owner} · ${stagePill(s.stage)}</div></td>
     ${['bid','ins','buy','pay'].map(k=>`<td><div class="clamp">${s.env[k]}</div></td>`).join('')}
     <td><div class="clamp">${s.seg}</div></td><td><div class="clamp">${s.player}</div></td><td><div class="clamp t1">${s.pos}</div></td>
     <td><div class="goal-chain">${s.goals.map((g,j)=>`<span class="${j+1<s.stage?'done':j+1===s.stage?'now':''}">${j+1}. ${g}</span>`).join('')}</div></td>
@@ -885,7 +885,7 @@ function renderMats(){
 }
 function openStrategy(pid,idx){const s=DATA.strategy[idx],p=P(pid),r=rate(s);
   const env=[['입찰','bid'],['보험체계','ins'],['구매형태','buy'],['지불방식','pay']];
-  openDrawer(`<span class="pill p-blue">${p.name}</span><h2>${s.flag} ${s.c} 전략</h2><div class="muted">담당 ${s.owner} · ${s.stage}단계 진행 · 업데이트 ${s.updated}</div>
+  openDrawer(`<span class="pill p-blue">${p.name}</span><h2>${s.c} 전략</h2><div class="muted">담당 ${s.owner} · ${s.stage}단계 진행 · 업데이트 ${s.updated}</div>
    <div class="sec-title" style="margin-top:18px"><h3 style="font-size:14px">① 시장환경</h3></div><div class="env-grid" style="grid-template-columns:1fr 1fr">${env.map(e=>`<div class="env"><div class="k">${e[0]}</div><p style="color:var(--text);font-weight:600">${s.env[e[1]]}</p></div>`).join('')}</div>
    <div class="env" style="margin-top:10px"><div class="k">시장 구분 · 주요 Player</div><p style="color:var(--text)">${s.seg}<br>${s.player}</p></div>
    <div class="sec-title"><h3 style="font-size:14px">② 목표 수립</h3></div>
@@ -899,7 +899,7 @@ function openStrategy(pid,idx){const s=DATA.strategy[idx],p=P(pid),r=rate(s);
 /* ===== library ===== */
 function renderLibrary(){
   const q=($('#gSearch').value||'').trim().toLowerCase(),D=DATA.drive;
-  const quick=[['마케팅 머티리얼 전체',D.marketing,'📂'],['제품 자료',D.products,'📦'],['전략 자료',D.strategy,'🎯'],['타사 자료',D.competitors,'⚔️'],['국내영업 폴더','1Xd2rsct4IbwfR8XoN_Ekirtn00squB1A','🇰🇷'],['국내 주요 사업','1L0cIHL-v1bBsXZpoDEoTAAyzdsW5jGtO','🏥']];
+  const quick=[['마케팅 머티리얼 전체',D.marketing,'📂'],['제품 자료',D.products,'📦'],['전략 자료',D.strategy,'🎯'],['타사 자료',D.competitors,'⚔️'],['국내영업 폴더','1Xd2rsct4IbwfR8XoN_Ekirtn00squB1A','🏢'],['국내 주요 사업','1L0cIHL-v1bBsXZpoDEoTAAyzdsW5jGtO','🏥']];
   let h=`<div class="sec-title"><h3>바로가기</h3><span class="sub">이관용-영업본부 › 0. 사업전략기획 › 1. MARKETING MATERIAL</span></div><div class="mat-grid">${quick.map(x=>`<a class="mat" href="${fUrl(x[1])}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit"><div class="di" style="background:linear-gradient(145deg,#3973f6,#8069e8);font-size:18px">${x[2]}</div><div class="info"><b>${x[0]}</b><small>Google Drive 폴더</small></div><span class="dl-btn">열기 ↗</span></a>`).join('')}
    <a class="mat" href="${dUrl(D.keyMessage)}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit"><div class="di" style="background:#16a34a">XLS</div><div class="info"><b>key message.xlsx</b><small>제품별 핵심 메시지</small></div><span class="dl-btn">열기 ↗</span></a>
    <a class="mat" href="${dUrl(D.toolCheck)}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit"><div class="di" style="background:#16a34a">XLS</div><div class="info"><b>영업Tool 보유현황 체크리스트</b><small>제품별 자료 보유 현황</small></div><span class="dl-btn">열기 ↗</span></a></div>`;
@@ -966,10 +966,10 @@ const accOpts=()=>[['','(선택)'],...(DATA.accounts||[]).map(a=>[a.id,a.name])]
 const pjOpts=()=>[['','(없음)'],...(DATA.projects||[]).map(p=>[p.id,p.code+' '+p.name])];
 const oppOpts=()=>[['','(없음)'],...(DATA.opps||[]).map(o=>[o.id,o.title])];
 const F_PROJECT=()=>[['code','코드 (예: D7)'],['name','프로젝트명'],['scope','구분','select',['국내']],['product','제품','select',prodOpts()],['region','권역/대상'],['owner','담당'],['goal2027','2027 목표','textarea',null,1],['kpi','측정 지표(KPI)',null,null,1],['target','목표값','number'],['unit','단위 (개·대·USD 등)'],['actual','실적','number'],['stage','단계','select',PJ_STAGES],['status','상태','select',PJ_STATUS],['nextDate','다음 일정','date'],['nextAction','다음 할 일',null,null,1],['driveLink','드라이브 링크',null,null,1],['outcome','결과','select',['진행','성공','실패']],['factor','성공·실패 요인','textarea',null,1],['memo','메모','textarea',null,1]];
-const F_OPP=()=>[['title','영업 기회명',null,null,1],['account','거래처','select',accOpts()],['project','프로젝트','select',pjOpts()],['product','제품','select',prodOpts()],['scope','구분','select',['국내']],['region','국가·권역'],['stage','단계','select',OPP_STAGES],['amount','금액','number'],['currency','통화','select',['KRW','USD']],['probability','확률(%)','number'],['owner','담당'],['nextDate','다음 일정','date'],['closeDate','종료 예정일','date'],['nextAction','다음 할 일',null,null,1],['memo','메모','textarea',null,1]];
+const F_OPP=()=>[['title','영업 기회명',null,null,1],['account','거래처','select',accOpts()],['project','프로젝트','select',pjOpts()],['product','제품','select',prodOpts()],['scope','구분','select',['국내']],['region','과·타깃'],['stage','단계','select',OPP_STAGES],['amount','금액','number'],['currency','통화','select',['KRW','USD']],['probability','확률(%)','number'],['owner','담당'],['nextDate','다음 일정','date'],['closeDate','종료 예정일','date'],['nextAction','다음 할 일',null,null,1],['memo','메모','textarea',null,1]];
 const F_ACC=()=>[['name','거래처명'],['type','유형','select',['병원','대리점','파트너','조달기관']],['scope','구분','select',['국내']],['region','권역'],['grade','등급','select',['','A','B','C']],['owner','담당'],['products','관련 제품',null,null,1],['address','주소',null,null,1],['memo','메모','textarea',null,1]];
 const F_CON=()=>[['name','이름'],['account','거래처','select',accOpts()],['dept','부서'],['role','직책'],['email','이메일'],['phone','전화'],['memo','메모','textarea',null,1]];
-const F_ACT=()=>[['type','유형','select',ACT_TYPES],['date','날짜','date'],['title','제목',null,null,1],['account','거래처','select',accOpts()],['project','프로젝트','select',pjOpts()],['opportunity','영업 기회','select',oppOpts()],['product','제품','select',prodOpts()],['owner','담당'],['status','상태','select',['완료','예정']],['region','국가·권역'],['desc','내용','textarea',null,1],['result','결과 · 피드백',null,null,1]];
+const F_ACT=()=>[['type','유형','select',ACT_TYPES],['date','날짜','date'],['title','제목',null,null,1],['account','거래처','select',accOpts()],['project','프로젝트','select',pjOpts()],['opportunity','영업 기회','select',oppOpts()],['product','제품','select',prodOpts()],['owner','담당'],['status','상태','select',['완료','예정']],['region','과·타깃'],['desc','내용','textarea',null,1],['result','결과 · 피드백',null,null,1]];
 const today=()=>new Date().toISOString().slice(0,10);
 function addActivity(pre){formDrawer('활동 기록','Activities',F_ACT(),{date:today(),status:'완료',type:'미팅',...pre})}
 
@@ -987,7 +987,7 @@ function renderProjects(){const L=scoped(DATA.projects);const opps=DATA.opps||[]
   const cnt=k=>L.filter(p=>p.status===k).length;
   $('#view-projects').innerHTML=noLiveBox()+`<div class="grid g4">${[['전체 프로젝트',L.length+'<small>개</small>','2027 국내 프로젝트'],['정상',cnt('정상')+'<small>개</small>','계획대로 진행'],['주의',cnt('주의')+'<small>개</small>','점검 필요'],['지연',cnt('지연')+'<small>개</small>','조치 필요']].map(k=>`<div class="card kpi"><div class="kpi-label">${k[0]}</div><div class="kpi-value">${k[1]}</div><div class="kpi-foot">${k[2]}</div></div>`).join('')}</div>
    <div style="display:flex;justify-content:flex-end;margin-top:14px"><button class="btn primary" onclick="formDrawer('프로젝트 추가','Projects',F_PROJECT(),{scope:cur.scope==='해외'?'해외':'국내',stage:'계획',status:'정상'})">＋ 프로젝트</button></div>
-   ${grp('🇰🇷 국내 프로젝트 (2027)',L.filter(isDom))}${L.length?'':'<div class="empty mt">등록된 프로젝트가 없어요</div>'}`;}
+   ${grp('국내 프로젝트 (2027)',L.filter(isDom))}${L.length?'':'<div class="empty mt">등록된 프로젝트가 없어요</div>'}`;}
 function openProject(id){const p=DATA.projects.find(x=>x.id===id);if(!p)return;const os=(DATA.opps||[]).filter(o=>o.project===id),as=(DATA.activities||[]).filter(a=>a.project===id).sort((a,b)=>b.date.localeCompare(a.date));
   openDrawer(`<div class="top" style="display:flex;gap:6px;align-items:center"><span class="pill p-purple">${p.code}</span><span class="pill ${stPill[p.status]||'p-gray'}">${p.status}</span><span class="pill p-gray">${p.stage}</span></div><h2>${p.name}</h2><div class="muted">${p.scope} · ${P(p.product)?P(p.product).name:''} · ${p.region||''} · 담당 ${p.owner||'-'}</div>
    <dl class="dl"><dt>2027 목표</dt><dd>${p.goal2027||'-'}</dd><dt>KPI</dt><dd>${p.kpi||'-'}</dd><dt>진행</dt><dd style="display:flex;gap:8px;align-items:center">${pjProgress(p)}</dd><dt>다음 할 일</dt><dd>${p.nextAction||'-'} ${p.nextDate?'('+p.nextDate+')':''}</dd><dt>메모</dt><dd>${p.memo||'-'}</dd>${p.driveLink?`<dt>자료</dt><dd><a href="${p.driveLink}" target="_blank" rel="noopener">드라이브 열기 ↗</a></dd>`:''}<dt>업데이트</dt><dd class="muted">${p.updatedAt||'-'} ${p.updatedBy||''}</dd></dl>
@@ -1094,7 +1094,7 @@ function applyLive(d){
     if(r.fileId)mats.push({p:p.id,cat:code,name:String(r.fileName).replace(/\.[^.]+$/,''),type:ftype(r.fileName,r.mimeType),id:r.fileId,ver:r.updated||''})});
   DATA.materials=[...mats,...st.filter(m=>DATA.products.some(p=>p.id===m.p))];
   const demoCount=(p,reg)=>(d.Demos||[]).filter(x=>String(x.product)===p&&String(x.region)===reg).length;
-  DATA.strategy=d.Strategy.filter(r=>r.product).map(r=>({p:String(r.product),dom:String(r.scope).includes('국내'),c:r.region,flag:r.flag||(String(r.scope).includes('국내')?'🇰🇷':'🌐'),stage:+r.stage||1,owner:r.owner||'',
+  DATA.strategy=d.Strategy.filter(r=>r.product).map(r=>({p:String(r.product),dom:String(r.scope).includes('국내'),c:r.region,flag:'',stage:+r.stage||1,owner:r.owner||'',
     env:{bid:r.bid||'',ins:r.insurance||'',buy:r.purchase||'',pay:r.payment||''},seg:r.segment||'',player:r.players||'',pos:r.positioning||'',goals:[r.goal1||'-',r.goal2||'-',r.goal3||'-'],approach:r.approach||'',
     target:+r.target||0,actual:+r.actual||0,demo:demoCount(String(r.product),r.region),lead:+r.lead||0,quote:+r.quote||0,won:+r.won||0,win:+r.winRate||(+r.quote?Math.round((+r.won||0)/(+r.quote)*100):0),updated:String(r.updatedAt||'').slice(5).replace('-','/'),sample:String(r.memo).includes('샘플'),
     id:r.id,raw:r,mkt:r.marketSize||'',cmpS:r.competitorStatus||'',dealer:r.dealerSetup||'',dealerN:+r.dealerCount||0,ap:[r.approach||'',r.approach2||'',r.approach3||'']}));
@@ -1107,7 +1107,7 @@ function applyLive(d){
   domOnly();
   META={sheetUrl:d.sheetUrl,indexUpdated:d.indexUpdated,hasSample:DATA.strategy.some(s=>s.sample)};LIVE=true;
 }
-function domOnly(){const D=x=>String(x&&x.scope||'').includes('국내');
+function domOnly(){if(DATA.strategy)DATA.strategy.forEach(x=>x.flag='');const D=x=>String(x&&x.scope||'').includes('국내');
   if(DATA.strategy)DATA.strategy=DATA.strategy.filter(x=>x.dom);if(DATA.demos)DATA.demos=DATA.demos.filter(x=>x.dom);
   ['projects','opps','accounts'].forEach(k=>{if(DATA[k])DATA[k]=DATA[k].filter(D)});
   if(DATA.leads)DATA.leads=DATA.leads.filter(l=>/대한민국|한국|korea/i.test(String(l.country||'')));
