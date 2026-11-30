@@ -7,7 +7,7 @@
  * 드라이브에 자료를 올리면 refreshDriveIndex()가 (매일 자동, 또는 수동 실행) 목록을 갱신합니다.
  */
 const HUB = Object.freeze({
-  VERSION: '1.1.0',
+  VERSION: '1.2.0',
   TITLE: 'MEKICS Sales Strategy Hub DB',
   TZ: 'Asia/Seoul',
   TABS: {
@@ -17,7 +17,7 @@ const HUB = Object.freeze({
     Competitors: ['product','competitor','isUs','item','value','itemOrder','colOrder'],
     Activities: ['date','type','product','region','title','desc','result','status','account','project','opportunity','owner','id'],
     Projects: ['id','scope','code','name','product','region','goal2027','kpi','target','unit','actual','stage','status','owner','nextAction','nextDate','driveLink','memo','updatedAt','updatedBy'],
-    Opportunities: ['id','project','account','product','scope','region','title','amount','currency','stage','probability','owner','nextAction','nextDate','closeDate','result','memo','updatedAt','updatedBy'],
+    Opportunities: ['id','project','account','product','scope','region','title','amount','currency','stage','probability','owner','nextAction','nextDate','closeDate','result','memo','updatedAt','updatedBy','source','leadId'],
     Accounts: ['id','name','type','scope','region','grade','products','owner','address','memo','updatedAt','updatedBy'],
     Contacts: ['id','account','name','dept','role','email','phone','memo','updatedAt','updatedBy'],
     Settings: ['key','value','note'],
@@ -30,7 +30,7 @@ const HUB = Object.freeze({
     Competitors: ['제품ID','비교 대상','자사 여부','항목','값','항목 순서','열 순서'],
     Activities: ['날짜','유형(출장/학회/보고/자료/미팅/데모/메일)','제품ID','국가·권역','제목','내용','결과','상태(예정/완료)','거래처ID','프로젝트ID','영업기회ID','담당','ID'],
     Projects: ['ID','국내/해외','코드','프로젝트명','제품','권역/대상','2027 목표','측정 지표(KPI)','목표값','단위','실적','단계(계획/실행/점검/완료)','상태(정상/주의/지연)','담당','다음 할 일','다음 일정','드라이브 링크','메모','업데이트','수정자'],
-    Opportunities: ['ID','프로젝트ID','거래처ID','제품','국내/해외','국가·권역','영업 기회명','금액','통화','단계(발굴/제안/Demo/견적/입찰·협상/수주/실패)','확률(%)','담당','다음 할 일','다음 일정','종료 예정일','결과','메모','업데이트','수정자'],
+    Opportunities: ['ID','프로젝트ID','거래처ID','제품','국내/해외','국가·권역','영업 기회명','금액','통화','단계(발굴/제안/Demo/견적/입찰·협상/수주/실패)','확률(%)','담당','다음 할 일','다음 일정','종료 예정일','결과','메모','업데이트','수정자','유입 경로(전시회 등)','전시회 리드ID'],
     Accounts: ['ID','거래처명','유형(병원/대리점/파트너/조달기관)','국내/해외','국가·권역','등급(A/B/C)','관련 제품','담당','주소','메모','업데이트','수정자'],
     Contacts: ['ID','거래처ID','이름','부서','직책','이메일','전화','메모','업데이트','수정자'],
     Settings: ['키','값','설명'],
@@ -89,6 +89,8 @@ function doGet(e) {
     if (action === 'data') out = { ok: true, version: HUB.VERSION, serverTime: new Date().toISOString(), sheetUrl: getSpreadsheet_().getUrl(), ...readAll_() };
     else if (action === 'refresh') { refreshDriveIndex(); out = { ok: true }; }
     else if (action === 'save') out = { ok: true, row: saveRow_(String(p.tab || ''), JSON.parse(p.data || '{}')) };
+    else if (action === 'convertLead') out = { ok: true, result: convertLead_(String(p.leadId || ''), JSON.parse(p.data || '{}')) };
+    else if (action === 'saveLead') out = { ok: true, lead: saveLead_(String(p.leadId || ''), JSON.parse(p.data || '{}')) };
     else if (action === 'delete') out = { ok: true, deleted: deleteRow_(String(p.tab || ''), String(p.id || '')) };
     else throw new Error('알 수 없는 요청');
   } catch (err) { out = { ok: false, error: err.message }; }
@@ -107,6 +109,7 @@ function readAll_() {
     });
   });
   res.driveIndex = res._DriveIndex; delete res._DriveIndex;
+  try { res.Leads = readLeads_(); } catch (e) { res.Leads = []; res.leadsError = e.message; }
   res.indexUpdated = PropertiesService.getScriptProperties().getProperty('INDEX_UPDATED') || '';
   return res;
 }
@@ -146,6 +149,36 @@ function deleteRow_(tab, id) {
 }
 /** 새 탭 추가·제목 갱신 (기존 데이터 유지) — 버전 업데이트 후 1회 실행 */
 function ensureAllTabs() { const ss = getSpreadsheet_(); Object.keys(HUB.TABS).forEach(n => ensureSheet_(ss, n)); Logger.log('탭 확인 완료'); }
+
+/* ===================== 전시·학회 리드 (학회 및 전시회 관리 시트) ===================== */
+const LEADS_SHEET_DEFAULT_ = '1mrk1MDtFuBhAI9h2KEhW3BDNQdiE10JmLWQS1JPXMp8';
+function leadsSheet_() { const id = getSetting_('leadsSheetId') || LEADS_SHEET_DEFAULT_; return SpreadsheetApp.openById(id).getSheetByName('Leads'); }
+function readLeads_() {
+  const sh = leadsSheet_(); if (!sh || sh.getLastRow() < 2) return [];
+  const v = sh.getRange(1, 1, sh.getLastRow(), sh.getLastColumn()).getValues(), h = v[0].map(String);
+  return v.slice(1).filter(r => r.some(x => x !== '')).map(r => { const o = {}; h.forEach((k, i) => { let x = r[i]; if (x instanceof Date) x = Utilities.formatDate(x, HUB.TZ, 'yyyy-MM-dd'); o[k] = x; }); return o; });
+}
+function saveLead_(leadId, patch) {
+  const sh = leadsSheet_(), v = sh.getRange(1, 1, sh.getLastRow(), sh.getLastColumn()).getValues(), h = v[0].map(String);
+  const idc = h.indexOf('id'), k = v.findIndex((r, i) => i > 0 && String(r[idc]) === leadId);
+  if (k < 1) throw new Error('리드를 찾을 수 없습니다.');
+  Object.keys(patch).forEach(key => { const c = h.indexOf(key); if (c >= 0) sh.getRange(k + 1, c + 1).setValue(patch[key]); });
+  const u = h.indexOf('updatedAt'); if (u >= 0) sh.getRange(k + 1, u + 1).setValue(new Date().toISOString());
+  return true;
+}
+function convertLead_(leadId, extra) {
+  const lead = readLeads_().find(l => String(l.id) === leadId); if (!lead) throw new Error('리드를 찾을 수 없습니다.');
+  const ss = getSpreadsheet_(), accSh = ss.getSheetByName('Accounts'), keys = HUB.TABS.Accounts;
+  const dom = /대한민국|한국|korea/i.test(String(lead.country || ''));
+  let acc = null;
+  if (accSh.getLastRow() >= 3) { const rows = accSh.getRange(3, 1, accSh.getLastRow() - 2, keys.length).getValues(); const r = rows.find(x => String(x[1]).trim() === String(lead.company).trim()); if (r) { acc = {}; keys.forEach((k, i) => acc[k] = r[i]); } }
+  const typeMap = { Hospital: '병원', Distributor: '대리점', Dealer: '대리점', Partner: '파트너', Government: '조달기관' };
+  if (!acc) acc = saveRow_('Accounts', { name: lead.company, type: typeMap[lead.companyType] || lead.companyType || '병원', scope: dom ? '국내' : '해외', region: lead.country || '', grade: lead.grade || '', products: lead.products || '', owner: lead.owner || '', memo: '전시회 리드: ' + (lead.eventName || '') });
+  if (lead.contactName) saveRow_('Contacts', { account: acc.id, name: lead.contactName, email: lead.email || '', phone: lead.phone || '', memo: '전시회: ' + (lead.eventName || '') });
+  const opp = saveRow_('Opportunities', Object.assign({ account: acc.id, scope: dom ? '국내' : '해외', region: lead.country || '', title: lead.company + ' · ' + (lead.eventName || '전시회 리드'), stage: '발굴', probability: 10, owner: lead.owner || '', nextAction: lead.lastAction || '', nextDate: lead.nextActionDate || '', memo: lead.memo || '', source: lead.eventName || '', leadId: leadId, currency: dom ? 'KRW' : 'USD' }, extra || {}));
+  saveLead_(leadId, { followUpStatus: '영업기회 전환', lastAction: 'Hub 영업 기회 ' + opp.id });
+  return { account: acc, opportunity: opp };
+}
 
 /* ===================== 드라이브 인덱스 ===================== */
 function refreshDriveIndex() {
