@@ -496,14 +496,14 @@ function sampleDemos(){if(DATA.demos)return DATA.demos;const out=[];DATA.strateg
 function tipOn(e,h){let t=$('#chTip');if(!t){t=document.createElement('div');t.id='chTip';document.body.appendChild(t)}t.innerHTML=h;t.style.opacity=1;const x=Math.min(e.clientX+14,innerWidth-t.offsetWidth-10),y=Math.max(e.clientY-t.offsetHeight-12,8);t.style.left=x+'px';t.style.top=y+'px'}
 function tipOff(){const t=$('#chTip');if(t)t.style.opacity=0}
 function hit(tip,inner,extra=''){return`<g class="ch-hit" ${extra} onmousemove="tipOn(event,this.dataset.tip)" onmouseleave="tipOff()" data-tip="${tip.replace(/"/g,'&quot;')}">${inner}</g>`}
-function hbarTarget(rows){ /* 목표(트랙) 대비 실적(막대) */
-  const W=520,lw=118,rw=92,bh=14,gap=16,H=rows.length*(bh+gap)+6,max=Math.max(1,...rows.map(r=>Math.max(r.t,r.a))),x=v=>lw+(W-lw-rw)*v/max;
-  return`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="제품별 매출 목표 대비 실적">${rows.map((r,i)=>{const y=i*(bh+gap)+4,rt=r.t?Math.round(r.a/r.t*100):0;
+function hbarTarget(rows){ /* 목표=100% 트랙, 실적=달성률만큼 채움 */
+  const W=520,lw=118,rw=112,bh=14,gap=16,H=rows.length*(bh+gap)+6,tw=W-lw-rw;
+  return`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="목표 대비 실적 달성률">${rows.map((r,i)=>{const y=i*(bh+gap)+4,rt=r.t?Math.round(r.a/r.t*100):0,fw=Math.max(4,tw*Math.min(rt,100)/100),c=rt>=90?'#16a34a':rt>=60?'#3973f6':'#e0475b';
     return hit(`<b>${r.n}</b><br>실적 ${fmt(r.a)} / 목표 ${fmt(r.t)} 백만원<br>달성률 ${rt}%`,
      `<rect x="0" y="${y-5}" width="${W}" height="${bh+10}" fill="transparent"/><text x="${lw-10}" y="${y+bh-3}" text-anchor="end" font-size="12" font-weight="600" fill="#192238">${r.n}</text>
-      <rect class="ch-track" x="${lw}" y="${y}" width="${Math.max(4,x(r.t)-lw)}" height="${bh}" rx="4" fill="#e7ecf6"/>
-      <rect class="ch-bar" x="${lw}" y="${y+3}" width="${Math.max(4,x(r.a)-lw)}" height="${bh-6}" rx="4" fill="#3973f6"/>
-      <text x="${W-rw+10}" y="${y+bh-3}" font-size="12" fill="#192238"><tspan font-weight="800">${rt}%</tspan><tspan fill="#778197" font-size="11"> · ${fmt(r.a)}</tspan></text>`,r.id?`data-view="product" data-p="${r.id}"`:'')}).join('')}</svg>`}
+      <rect class="ch-track" x="${lw}" y="${y}" width="${tw}" height="${bh}" rx="4" fill="#e7ecf6"/>
+      <rect class="ch-bar" x="${lw}" y="${y}" width="${fw}" height="${bh}" rx="4" fill="${c}"/>
+      <text x="${lw+tw+10}" y="${y+bh-3}" font-size="12" fill="#192238"><tspan font-weight="800">${rt}%</tspan><tspan fill="#778197" font-size="11"> · ${fmt(r.a)}/${fmt(r.t)}</tspan></text>`,r.id?`data-view="product" data-p="${r.id}"`:'')}).join('')}</svg>`}
 function hbarRate(rows){ /* 국가·권역별 달성률 */
   const W=520,lw=150,rw=48,bh=12,gap=12,H=rows.length*(bh+gap)+22,x=v=>lw+(W-lw-rw)*Math.min(v,120)/120;
   const col=r=>r>=90?'#16a34a':r>=60?'#3973f6':'#e0475b',ico=r=>r>=90?'▲':r>=60?'●':'▼';
@@ -534,7 +534,7 @@ function chartsHtml(S){
   const st={lead:S.reduce((a,s)=>a+s.lead,0),demo:S.reduce((a,s)=>a+s.demo,0),quote:S.reduce((a,s)=>a+(s.quote!=null?s.quote:Math.round(s.lead*0.3)),0),won:0};
   st.won=S.reduce((a,s)=>a+(s.won!=null?s.won:Math.round((s.quote!=null?s.quote:s.lead*0.3)*s.win/100)),0);
   return`<div class="chart-grid">
-   <div class="card chart-card"><div class="card-head"><div><h3>제품별 매출 목표 대비 실적</h3><div class="card-sub">단위 백만원 · 막대를 누르면 제품 페이지</div></div><div class="ch-legend"><span><i style="background:#e7ecf6"></i>목표</span><span><i style="background:#3973f6"></i>실적</span></div></div>${prodRows.length?hbarTarget(prodRows):'<div class="muted">데이터 없음</div>'}
+   <div class="card chart-card"><div class="card-head"><div><h3>제품별 매출 목표 대비 실적</h3><div class="card-sub">막대 전체 = 목표 100% · 금액 단위 백만원 · 누르면 제품 페이지</div></div><div class="ch-legend"><span><i style="background:#e7ecf6"></i>목표 100%</span><span><i style="background:#3973f6"></i>달성률</span></div></div>${prodRows.length?hbarTarget(prodRows):'<div class="muted">데이터 없음</div>'}
     ${cur.scope==='전체'?`<div class="kpi-label" style="margin:14px 0 8px">국내 · 해외</div>${hbarTarget([['국내',1],['해외',0]].map(([n,d])=>{const ss=S.filter(s=>!!s.dom===!!d);return{id:'',n:(d?'🇰🇷 ':'🌐 ')+n,t:ss.reduce((a,s)=>a+s.target,0),a:ss.reduce((a,s)=>a+s.actual,0)}}).filter(r=>r.t))}`:''}</div>
    <div class="card chart-card"><div class="card-head"><div><h3>국가·권역별 달성률 TOP 10</h3><div class="card-sub">점선 = 목표 100%</div></div><div class="ch-legend"><span>▲ 90%+</span><span>● 60~90%</span><span>▼ 60% 미만</span></div></div>${rateRows.length?hbarRate(rateRows):'<div class="muted">데이터 없음</div>'}</div>
    <div class="card chart-card"><div class="card-head"><div><h3>월별 Demo 건수</h3><div class="card-sub">${new Date().getFullYear()}년 · Demos 탭 기록 기준 · 보라색 = 이번 달</div></div></div>${colMonthly(mv)}</div>
