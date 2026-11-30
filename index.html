@@ -647,7 +647,7 @@ function renderProduct(){
     <div class="mini-kpis"><div><span>진출 국가</span><b>${ss.length}</b></div><div><span>목표 달성</span><b style="color:${rc(t?a/t*100:0)}">${t?Math.round(a/t*100):0}%</b></div><div><span>Demo</span><b>${ss.reduce((x,s)=>x+s.demo,0)}</b></div><div><span>자료</span><b>${mats.length}</b></div></div></div>
   </div>
 
-  <div class="sec-title"><span class="no">A</span><h3>국가별 전략 오버뷰</h3><span class="sub">시장환경 → 목표 수립 → 성과표 · 행을 누르면 상세</span>
+  <div class="sec-title"><span class="no">A</span><h3>타깃 시장 전략</h3><span class="sub">시장환경 → 목표 수립 → 성과표 · 행을 누르면 상세</span>
    <div class="right"><span class="gsrc"><i></i>Google Sheets · Strategy 탭</span>${META.sheetUrl?`<a class="btn sm" style="text-decoration:none" href="${META.sheetUrl}" target="_blank" rel="noopener">시트에서 편집 ↗</a>`:`<button class="btn sm" onclick="toast('Google 시트 연결 후 사용 가능')">시트에서 편집 ↗</button>`}</div></div>
   <div class="sheet-wrap"><table class="sheet"><thead>
    <tr><th rowspan="2"><span class="grp" style="background:#192238">국가</span><span class="col">국가/권역 · 담당</span></th>
