@@ -7,16 +7,16 @@
  * 드라이브에 자료를 올리면 refreshDriveIndex()가 (매일 자동, 또는 수동 실행) 목록을 갱신합니다.
  */
 const HUB = Object.freeze({
-  VERSION: '1.3.0',
+  VERSION: '1.4.0',
   TITLE: 'MEKICS Sales Strategy Hub DB',
   TZ: 'Asia/Seoul',
   TABS: {
     Products: ['id','group','name','model','icon','stage','driveFolderId','position','usp','active','order'],
-    Strategy: ['id','product','scope','region','flag','stage','owner','bid','insurance','purchase','payment','segment','players','positioning','goal1','goal2','goal3','approach','target','actual','lead','quote','won','winRate','memo','updatedAt'],
+    Strategy: ['id','product','scope','region','flag','stage','owner','bid','insurance','purchase','payment','segment','players','positioning','goal1','goal2','goal3','approach','target','actual','lead','quote','won','winRate','memo','updatedAt','marketSize','competitorStatus','dealerSetup','dealerCount','approach2','approach3','updatedBy'],
     Demos: ['date','product','scope','region','customer','owner','result','memo'],
     Competitors: ['product','competitor','isUs','item','value','itemOrder','colOrder'],
     Activities: ['date','type','product','region','title','desc','result','status','account','project','opportunity','owner','id'],
-    Projects: ['id','scope','code','name','product','region','goal2027','kpi','target','unit','actual','stage','status','owner','nextAction','nextDate','driveLink','memo','updatedAt','updatedBy'],
+    Projects: ['id','scope','code','name','product','region','goal2027','kpi','target','unit','actual','stage','status','owner','nextAction','nextDate','driveLink','memo','updatedAt','updatedBy','outcome','factor'],
     Opportunities: ['id','project','account','product','scope','region','title','amount','currency','stage','probability','owner','nextAction','nextDate','closeDate','result','memo','updatedAt','updatedBy','source','leadId'],
     Accounts: ['id','name','type','scope','region','grade','products','owner','address','memo','updatedAt','updatedBy'],
     Contacts: ['id','account','name','dept','role','email','phone','memo','updatedAt','updatedBy'],
@@ -25,11 +25,11 @@ const HUB = Object.freeze({
   },
   HEADER_KO: {
     Products: ['ID','그룹','제품명','모델/설명','아이콘','라이프사이클(1론칭 2개량 3확산)','드라이브 폴더 ID','포지셔닝 문장','특장점( | 구분)','사용','정렬'],
-    Strategy: ['ID','제품ID','국내/해외','국가·권역','국기','진행단계(1~3)','담당','입찰','보험체계','구매형태','지불방식','시장 구분','주요 Player','포지셔닝','목표 1단계','목표 2단계','목표 3단계','접근 방법','매출 목표(백만원)','매출 실적(백만원)','Lead','견적','수주','성공률(%)','메모','업데이트'],
+    Strategy: ['ID','제품ID','국내/해외','과 · 타깃','국기','진행단계(1~3)','담당','입찰','보험체계','구매형태','지불방식','시장 구분','주요 Player','포지셔닝','목표 1단계','목표 2단계','목표 3단계','접근 방법','매출 목표(백만원)','매출 실적(백만원)','Lead','견적','수주','성공률(%)','메모','업데이트','시장 규모','경쟁사 현황','대리점 Setting 현황','대리점 수(곳)','Sales Approach 2','Sales Approach 3','수정자'],
     Demos: ['날짜','제품ID','국내/해외','국가·권역','병원/고객','담당','결과','메모'],
     Competitors: ['제품ID','비교 대상','자사 여부','항목','값','항목 순서','열 순서'],
     Activities: ['날짜','유형(출장/학회/보고/자료/미팅/데모/메일)','제품ID','국가·권역','제목','내용','결과','상태(예정/완료)','거래처ID','프로젝트ID','영업기회ID','담당','ID'],
-    Projects: ['ID','국내/해외','코드','프로젝트명','제품','권역/대상','2027 목표','측정 지표(KPI)','목표값','단위','실적','단계(계획/실행/점검/완료)','상태(정상/주의/지연)','담당','다음 할 일','다음 일정','드라이브 링크','메모','업데이트','수정자'],
+    Projects: ['ID','국내/해외','코드','프로젝트명','제품','권역/대상','2027 목표','측정 지표(KPI)','목표값','단위','실적','단계(계획/실행/점검/완료)','상태(정상/주의/지연)','담당','다음 할 일','다음 일정','드라이브 링크','메모','업데이트','수정자','결과(진행/성공/실패)','성공·실패 요인'],
     Opportunities: ['ID','프로젝트ID','거래처ID','제품','국내/해외','국가·권역','영업 기회명','금액','통화','단계(발굴/제안/Demo/견적/입찰·협상/수주/실패)','확률(%)','담당','다음 할 일','다음 일정','종료 예정일','결과','메모','업데이트','수정자','유입 경로(전시회 등)','전시회 리드ID'],
     Accounts: ['ID','거래처명','유형(병원/대리점/파트너/조달기관)','국내/해외','국가·권역','등급(A/B/C)','관련 제품','담당','주소','메모','업데이트','수정자'],
     Contacts: ['ID','거래처ID','이름','부서','직책','이메일','전화','메모','업데이트','수정자'],
@@ -117,7 +117,7 @@ function readAll_() {
 }
 
 /* ===================== 저장 / 삭제 (사이트에서 입력) ===================== */
-const WRITABLE_ = ['Projects','Opportunities','Accounts','Contacts','Activities','Demos'];
+const WRITABLE_ = ['Strategy','Projects','Opportunities','Accounts','Contacts','Activities','Demos'];
 function saveRow_(tab, obj) {
   if (WRITABLE_.indexOf(tab) < 0) throw new Error('저장할 수 없는 탭입니다: ' + tab);
   const keys = HUB.TABS[tab], sh = ensureSheet_(getSpreadsheet_(), tab), lock = LockService.getScriptLock();

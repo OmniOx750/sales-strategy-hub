@@ -372,13 +372,25 @@ svg text{font-family:Inter,"Noto Sans KR","Noto Color Emoji",sans-serif}
 .lrow .t{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lrow .d{font-family:Inter;font-size:11.5px;color:var(--muted);white-space:nowrap}
 .empty{padding:22px;text-align:center;color:var(--muted);font-size:13px;border:1px dashed rgba(69,79,112,.18);border-radius:14px}
+
+.ell{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bi-flow{display:grid;grid-template-columns:1.4fr auto 1fr auto 1fr;gap:10px;align-items:stretch}
+.bi-step{padding:14px 16px;display:flex;flex-direction:column;gap:4px;min-width:0}.bi-step b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bi-step small{font-size:11.5px;color:var(--muted);line-height:1.5}
+.bi-k{font-size:10.5px;font-weight:800;letter-spacing:.08em;color:var(--primary)}
+.bi-arrow{align-self:center;font-size:20px;color:#aab2c5}
+.bi-tbl{width:100%;border-collapse:collapse;font-size:12.5px}.bi-tbl th,.bi-tbl td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+.bi-tbl thead th{font-size:11px;color:#778197;font-weight:700}.bi-tbl tr.grp th{font-size:10.5px;color:#192238;border-bottom:0;padding-bottom:0}
+.bi-tbl .g-goal{background:rgba(128,105,232,.06)}.bi-tbl .g-amt{background:rgba(22,163,74,.06)}
+.bi-tbl tr.click{cursor:pointer}.bi-tbl tr.click:hover td{background:rgba(57,115,246,.05)}
+@media(max-width:900px){.bi-flow{grid-template-columns:1fr}.bi-arrow{display:none}}
 </style>
 </head>
 <body>
 <div class="app">
   <aside class="sidebar">
     <div class="brand"><div class="brand-mark">M</div><div><b>Sales Strategy Hub</b><small>MEKICS 마케팅 · 영업</small></div></div>
-    <button class="nav-item" data-view="home"><span class="ico">◎</span>전체 오버뷰</button>
+    <button class="nav-item" data-view="home"><span class="ico">◎</span><span class="nm">Feedback 오버뷰</span></button>
+    <button class="nav-item" data-view="basic"><span class="ico">📋</span><span class="nm">Basic Information</span></button>
     <div class="nav-label">영업 관리</div>
     <button class="nav-item" data-view="projects"><span class="ico">🎯</span><span class="nm">프로젝트</span><span class="tag" id="navPjt"></span></button>
     <button class="nav-item" data-view="pipeline"><span class="ico">📈</span><span class="nm">영업 기회</span><span class="tag" id="navOpp"></span></button>
@@ -403,6 +415,7 @@ svg text{font-family:Inter,"Noto Sans KR","Noto Color Emoji",sans-serif}
       </div>
     </div>
     <section class="view active" id="view-home"></section>
+    <section class="view" id="view-basic"></section>
     <section class="view" id="view-product"></section>
     <section class="view" id="view-library"></section>
     <section class="view" id="view-projects"></section>
@@ -546,10 +559,10 @@ domOnly(); /* 샘플 데이터에도 국내만 */
 function go(view,p){const prev=cur.view+'|'+cur.p;cur.view=view;if(p)cur.p=p;const moved=prev!==cur.view+'|'+cur.p||!go._done;go._done=true;if(moved)cur.cat='전체';const keepY=window.scrollY;
   $$('.view').forEach(v=>v.classList.toggle('active',v.id==='view-'+view));
   $$('.nav-item').forEach(b=>b.classList.toggle('active',(b.dataset.view===view&&view!=='product')||(view==='product'&&b.dataset.p===cur.p)));
-  const T={projects:['프로젝트','2027 국내 6대 프로젝트 — 목표 · 진행 · 다음 할 일'],pipeline:['영업 기회','전시·학회 리드 → 발굴 → 제안 → Demo → 견적 → 입찰·협상 → 수주'],accounts:['거래처','병원 · 대리점 · 파트너 — 담당자 · 영업 기회 · 활동 이력'],home:['전체 오버뷰','제품별 전략과 영업자료를 한곳에서'],library:['전체 영업자료','Google Drive · 제품별 · 카테고리별'],activity:['활동 기록','출장 · 학회 · 보고 · 자료']};
+  const T={projects:['프로젝트','2027 국내 6대 프로젝트 — 목표 · 진행 · 다음 할 일'],pipeline:['영업 기회','전시·학회 리드 → 발굴 → 제안 → Demo → 견적 → 입찰·협상 → 수주'],accounts:['거래처','병원 · 대리점 · 파트너 — 담당자 · 영업 기회 · 활동 이력'],home:['Feedback 오버뷰','최종 매출 · 대리점 활동 현황 · 영업 PJT 성공/실패 요인'],basic:['Basic Information','국내 · 품목별 → 과별 시장환경 · 내부현황 → 목표 → 금액'],library:['전체 영업자료','Google Drive · 제품별 · 카테고리별'],activity:['활동 기록','출장 · 학회 · 보고 · 자료']};
   if(view==='product'){const pr=P(cur.p);$('#pageTitle').textContent=pr.name+' 전략';$('#pageSub').textContent=pr.model;renderProduct()}
   else{$('#pageTitle').textContent=T[view][0];$('#pageSub').textContent=T[view][1]}
-  if(view==='projects')renderProjects();if(view==='pipeline')renderPipeline();if(view==='accounts')renderAccounts();if(view==='home')renderHome();if(view==='library')renderLibrary();if(view==='activity')renderActivity();
+  if(view==='projects')renderProjects();if(view==='pipeline')renderPipeline();if(view==='accounts')renderAccounts();if(view==='home')renderHome();if(view==='basic')renderBasic();if(view==='library')renderLibrary();if(view==='activity')renderActivity();
   try{history.replaceState(null,'','#'+(view==='product'?cur.p:view))}catch(e){}
   if(moved)window.scrollTo({top:0,behavior:'smooth'});else window.scrollTo(0,keepY)}
 document.addEventListener('click',e=>{const n=e.target.closest('[data-view]');if(n)go(n.dataset.view,n.dataset.p)});
@@ -591,44 +604,103 @@ function funnelSvg(st){
      `<rect x="0" y="${y-4}" width="${W}" height="40" fill="transparent"/><text x="${lw-10}" y="${y+20}" text-anchor="end" font-size="12" font-weight="700" fill="#192238">${s[0]}</text>
       <rect class="ch-bar" x="${x0}" y="${y}" width="${w}" height="30" rx="4" fill="#3973f6" opacity="${1-i*0.16}"/>
       <text x="${W-rw+12}" y="${y+20}" font-size="12" fill="#192238"><tspan font-weight="800">${s[1]}</tspan>${i?`<tspan fill="#778197" font-size="11"> · ${conv}%</tspan>`:''}</text>`)}).join('')}</svg>`}
-function chartsHtml(S){
+function chartParts(S){
   const prodRows=DATA.products.map(p=>{const ss=S.filter(s=>s.p===p.id);return{id:p.id,n:p.name,t:ss.reduce((a,s)=>a+s.target,0),a:ss.reduce((a,s)=>a+s.actual,0)}}).filter(r=>r.t>0).sort((a,b)=>b.t-a.t);
   const rateRows=S.filter(s=>s.target>0).map(s=>({p:s.p,pn:P(s.p)?P(s.p).name:'',c:s.c,flag:s.flag,dom:s.dom,stage:s.stage,owner:s.owner,t:s.target,a:s.actual,r:rate(s)})).sort((a,b)=>b.r-a.r).slice(0,10);
-  const dm=sampleDemos().filter(d=>inScope(d)&&String(d.date).slice(0,4)==String(new Date().getFullYear())),mv=Array(12).fill(0);dm.forEach(d=>{const m=+String(d.date).slice(5,7);if(m)mv[m-1]++});
+  const yr=String(new Date().getFullYear()),dm=sampleDemos().filter(d=>inScope(d)&&String(d.date).slice(0,4)==yr),mv=Array(12).fill(0);dm.forEach(d=>{const m=+String(d.date).slice(5,7);if(m)mv[m-1]++});
   const OP=(DATA.opps||[]).filter(o=>inScope({dom:String(o.scope).includes('국내')}));
   const st={lead:S.reduce((a,s)=>a+s.lead,0),demo:S.reduce((a,s)=>a+s.demo,0),quote:S.reduce((a,s)=>a+(s.quote!=null?s.quote:Math.round(s.lead*0.3)),0),won:0};
   st.won=S.reduce((a,s)=>a+(s.won!=null?s.won:Math.round((s.quote!=null?s.quote:s.lead*0.3)*s.win/100)),0);
   if(OP.length){st.lead=OP.length;st.quote=OP.filter(o=>['견적','입찰·협상','수주'].includes(o.stage)).length;st.won=OP.filter(o=>o.stage==='수주').length;st.fromOpp=true}
-  return`<div class="chart-grid">
-   <div class="card chart-card"><div class="card-head"><div><h3>제품별 매출 목표 대비 실적</h3><div class="card-sub">막대 전체 = 목표 100% · 금액 단위 백만원 · 누르면 제품 페이지</div></div><div class="ch-legend"><span><i style="background:#e7ecf6"></i>목표 100%</span><span><i style="background:#3973f6"></i>달성률</span></div></div>${prodRows.length?hbarTarget(prodRows):'<div class="muted">데이터 없음</div>'}
-    ${cur.scope==='전체'?`<div class="kpi-label" style="margin:14px 0 8px">국내 · 해외</div>${hbarTarget([['국내',1],['해외',0]].map(([n,d])=>{const ss=S.filter(s=>!!s.dom===!!d);return{id:'',n:(d?'🇰🇷 ':'🌐 ')+n,t:ss.reduce((a,s)=>a+s.target,0),a:ss.reduce((a,s)=>a+s.actual,0)}}).filter(r=>r.t))}`:''}</div>
-   <div class="card chart-card"><div class="card-head"><div><h3>국가·권역별 달성률 TOP 10</h3><div class="card-sub">점선 = 목표 100%</div></div><div class="ch-legend"><span>▲ 90%+</span><span>● 60~90%</span><span>▼ 60% 미만</span></div></div>${rateRows.length?hbarRate(rateRows):'<div class="muted">데이터 없음</div>'}</div>
-   <div class="card chart-card"><div class="card-head"><div><h3>월별 Demo 건수</h3><div class="card-sub">${new Date().getFullYear()}년 · Demos 탭 기록 기준 · 보라색 = 이번 달</div></div></div>${colMonthly(mv)}</div>
-   <div class="card chart-card"><div class="card-head"><div><h3>전사 영업 Funnel</h3><div class="card-sub">${st.fromOpp?'영업 기회 탭 기준 · ':''}Lead → 견적 → 수주 · 오른쪽 % = 이전 단계 대비 전환율</div></div></div>${funnelSvg(st)}
-    <div class="mini-kpis" style="grid-template-columns:repeat(3,1fr);margin-top:10px"><div><span>파트너 Demo</span><b>${st.demo}</b></div><div><span>Lead → 수주</span><b>${st.lead?Math.round(st.won/st.lead*1000)/10:0}%</b></div><div><span>견적 → 수주</span><b>${st.quote?Math.round(st.won/st.quote*100):0}%</b></div></div></div>
-  </div>`;
+  const dyear=mv.reduce((a,b)=>a+b,0);
+  return{st,dyear,
+   sales:`<div class="card chart-card"><div class="card-head"><div><h3>품목별 매출 목표 대비 실적</h3><div class="card-sub">막대 전체 = 목표 100% · 백만원 · 누르면 제품 페이지</div></div><div class="ch-legend"><span><i style="background:#e7ecf6"></i>목표</span><span><i style="background:#3973f6"></i>달성률</span></div></div>${prodRows.length?hbarTarget(prodRows):'<div class="muted">데이터 없음</div>'}</div>`,
+   rate:`<div class="card chart-card"><div class="card-head"><div><h3>과 · 타깃별 달성률 TOP 10</h3><div class="card-sub">점선 = 목표 100%</div></div><div class="ch-legend"><span>▲ 90%+</span><span>● 60~90%</span><span>▼ 60% 미만</span></div></div>${rateRows.length?hbarRate(rateRows):'<div class="muted">데이터 없음</div>'}</div>`,
+   demo:`<div class="card chart-card"><div class="card-head"><div><h3>데모 건수</h3><div class="card-sub">${yr}년 월별 · Demos 탭 기준 · 보라색 = 이번 달 · 합계 ${dyear}건</div></div></div>${colMonthly(mv)}</div>`,
+   funnel:`<div class="card chart-card"><div class="card-head"><div><h3>퍼널 분석</h3><div class="card-sub">${st.fromOpp?'영업 기회 탭 기준 · ':''}Lead → 견적 → 수주 · % = 이전 단계 대비</div></div></div>${funnelSvg(st)}
+    <div class="mini-kpis" style="grid-template-columns:repeat(3,1fr);margin-top:10px"><div><span>파트너 Demo</span><b>${st.demo}</b></div><div><span>Lead → 수주</span><b>${st.lead?Math.round(st.won/st.lead*1000)/10:0}%</b></div><div><span>견적 → 수주</span><b>${st.quote?Math.round(st.won/st.quote*100):0}%</b></div></div></div>`};
+}
+const esc=v=>String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+const OUT_PILL={성공:'p-green',실패:'p-red',진행:'p-blue'};
+function eventsCard(){
+  const yr=String(new Date().getFullYear()),today=new Date().toISOString().slice(0,10);
+  const ev=(DATA.events||[]).filter(e=>e.name).map(e=>({...e,d:String(e.startDate||'').slice(0,10)})).sort((a,b)=>a.d.localeCompare(b.d));
+  const thisYear=ev.filter(e=>e.d.slice(0,4)===yr),past=thisYear.filter(e=>e.d<today),up=ev.filter(e=>e.d>=today).slice(0,4);
+  const row=e=>`<div class="u"><div class="d"><small>${+e.d.slice(5,7)||'-'}월</small><b>${+e.d.slice(8,10)||'-'}</b></div><div class="info"><b class="ell" title="${esc(e.name)}">${esc(e.name)}</b><small>${esc(e.country||e.region||'국내')}</small></div></div>`;
+  return`<div class="card"><div class="card-head"><div><h3>전시 참석 현황</h3><div class="card-sub">전시·학회 관리 시트 기준 · ${yr}년 ${thisYear.length}건 (완료 ${past.length})</div></div><a class="btn sm" style="text-decoration:none" href="https://omniox750.github.io/exhibition-conference-calendar/" target="_blank" rel="noopener">캘린더 ↗</a></div>
+   <div class="grid g2" style="gap:14px"><div><div class="kpi-label" style="margin-bottom:6px">다가오는 일정</div><div class="upcoming">${up.length?up.map(row).join(''):'<div class="muted" style="font-size:12px">예정된 전시·학회가 없어요</div>'}</div></div>
+   <div><div class="kpi-label" style="margin-bottom:6px">올해 참석</div><div class="upcoming">${past.length?past.slice(-4).reverse().map(row).join(''):'<div class="muted" style="font-size:12px">기록 없음</div>'}</div></div></div></div>`;
+}
+function pjtFactorCard(){
+  const L=scoped(DATA.projects);
+  const cnt=k=>L.filter(p=>(p.outcome||'진행')===k).length;
+  return`<div class="card"><div class="card-head"><div><h3>영업 PJT 성공 / 실패 요인 분석</h3><div class="card-sub">2027 국내 프로젝트 · 행을 누르면 결과와 요인을 기록할 수 있어요</div></div>
+    <div style="display:flex;gap:6px"><span class="pill p-green">성공 ${cnt('성공')}</span><span class="pill p-red">실패 ${cnt('실패')}</span><span class="pill p-blue">진행 ${cnt('진행')}</span></div></div>
+   ${L.length?`<div class="cmp-wrap"><table class="tbl bi-tbl"><thead><tr><th>코드</th><th>프로젝트</th><th>제품</th><th>상태</th><th>결과</th><th style="min-width:280px">성공 · 실패 요인</th><th>다음 할 일</th></tr></thead><tbody>
+    ${L.map(p=>`<tr class="click" onclick="formDrawer('PJT 결과 · 요인 기록','Projects',F_PROJECT(),DATA.projects.find(x=>x.id==='${p.id}'))"><td><span class="pill p-purple">${esc(p.code)}</span></td><td class="ell" title="${esc(p.name)}"><b>${esc(p.name)}</b></td><td>${P(p.product)?P(p.product).name:'-'}</td><td><span class="pill ${stPill[p.status]||'p-gray'}">${esc(p.status||'-')}</span></td><td><span class="pill ${OUT_PILL[p.outcome||'진행']}">${esc(p.outcome||'진행')}</span></td><td class="ell" title="${esc(p.factor)}">${p.factor?esc(p.factor):'<span class="muted">미기록</span>'}</td><td class="ell" title="${esc(p.nextAction)}">${esc(p.nextAction||'-')}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">등록된 프로젝트가 없어요</div>'}</div>`;
 }
 function renderHome(){
-  const S=SC(),T=S.reduce((a,s)=>a+s.target,0),A=S.reduce((a,s)=>a+s.actual,0);
+  const S=SC(),T=S.reduce((a,s)=>a+s.target,0),A=S.reduce((a,s)=>a+s.actual,0),C=chartParts(S),PJ=scoped(DATA.projects);
+  const dealers=S.reduce((a,s)=>a+(s.dealerN||0),0);
   $('#view-home').innerHTML=`
   <div class="grid g4">
-   ${[['전체 매출 실적 / 목표',`${fmt(A)}<small>/ ${fmt(T)} 백만원</small>`,`달성률 <b style="color:${rc(A/T*100)}">${Math.round(A/T*100)}%</b>`],
-     ['전략 행 (제품×국가/권역)',`${S.length}<small>건</small>`,'국내 권역별 전략'],
-     ['Demo · Lead',`${S.reduce((a,s)=>a+s.demo,0)}<small>/ ${S.reduce((a,s)=>a+s.lead,0)}</small>`,'파트너 노력 합계'],
-     ['제품 라인업',`${DATA.products.length}<small>개</small>`,'Google Drive 영업자료 연결']].map(k=>`<div class="card kpi"><div class="kpi-label">${k[0]}</div><div class="kpi-value">${k[1]}</div><div class="kpi-foot">${k[2]}</div></div>`).join('')}
+   ${[['최종 매출 실적 / 목표',`${fmt(A)}<small>/ ${fmt(T)} 백만원</small>`,`달성률 <b style="color:${rc(T?A/T*100:0)}">${T?Math.round(A/T*100):0}%</b>`],
+     ['대리점 데모 (올해)',`${C.dyear}<small>건</small>`,dealers?`대리점 ${dealers}곳 Setting`:'Basic Information에서 대리점 현황 입력'],
+     ['퍼널 · 수주 전환',`${C.st.lead?Math.round(C.st.won/C.st.lead*1000)/10:0}<small>%</small>`,`Lead ${C.st.lead} → 견적 ${C.st.quote} → 수주 ${C.st.won}`],
+     ['영업 PJT',`${PJ.length}<small>개</small>`,`성공 ${PJ.filter(p=>p.outcome==='성공').length} · 실패 ${PJ.filter(p=>p.outcome==='실패').length} · 진행 ${PJ.filter(p=>(p.outcome||'진행')==='진행').length}`]].map(k=>`<div class="card kpi"><div class="kpi-label">${k[0]}</div><div class="kpi-value">${k[1]}</div><div class="kpi-foot">${k[2]}</div></div>`).join('')}
   </div>
-  ${chartsHtml(S)}
-  <div class="sec-title"><h3>제품 카테고리</h3><span class="sub">카드를 누르면 제품별 전략 오버뷰와 영업자료로 이동</span></div>
+  <div class="sec-title"><span class="no">1</span><h3>최종 매출</h3><span class="sub">목표 대비 실적 · 품목별 / 과·타깃별</span></div>
+  <div class="chart-grid">${C.sales}${C.rate}</div>
+  <div class="sec-title"><span class="no">2</span><h3>대리점 활동 현황</h3><span class="sub">데모 건수 · 퍼널 분석 · 전시 참석 현황</span></div>
+  <div class="chart-grid">${C.demo}${C.funnel}</div>
+  <div class="mt">${eventsCard()}</div>
+  <div class="sec-title"><span class="no">3</span><h3>영업 PJT 성공 / 실패 요인</h3><span class="sub">무엇이 통했고 무엇이 막혔는지 → 다음 목표에 반영</span></div>
+  ${pjtFactorCard()}
+  <div class="sec-title"><h3>제품 카테고리</h3><span class="sub">카드를 누르면 제품별 타깃 시장 전략과 영업자료로 이동</span></div>
   <div class="overview-grid">${HOME_PRODUCTS.map(P).filter(Boolean).map(p=>{const ss=S.filter(s=>s.p===p.id),t=ss.reduce((a,s)=>a+s.target,0),a=ss.reduce((a,s)=>a+s.actual,0),r=t?Math.round(a/t*100):0;
    return`<div class="card ov-card" data-view="product" data-p="${p.id}"><div class="p-title"><div class="pi">${p.icon}</div><div><h2 style="font-size:20px">${p.name}</h2><div class="model">${p.model}</div></div></div>
     <div class="lc-track" style="margin-top:14px">${STAGES.map((s,i)=>`<div class="lc-step ${i+1===p.stage?'on':i+1<p.stage?'done':''}"><b>${i+1<p.stage?'✓ ':''}${s[0]}</b></div>`).join('')}</div>
-    <div class="mini-kpis" style="grid-template-columns:repeat(3,1fr)"><div><span>진출 국가</span><b>${ss.length}</b></div><div><span>달성률</span><b style="color:${t?rc(r):'#9aa2b5'}">${t?r+'%':'-'}</b></div><div><span>자료 폴더</span><b>${Object.keys(p.sub||{}).length||1}</b></div></div>
-    <div style="margin-top:12px;display:flex;gap:6px;flex-wrap:wrap">${ss.length?ss.map(s=>`<span class="pill p-gray">${s.flag} ${s.c}</span>`).join(''):'<span class="pill p-gray">전략 미등록 · 시트 Strategy 탭에 추가</span>'}</div></div>`}).join('')}</div>
-  <div class="card mt"><div class="card-head"><div><h3>전체 제품 라인업</h3><div class="card-sub">Google Drive 02 제품 자료 기준 · 누르면 제품 페이지</div></div></div>
-   <div class="grid g4">${GRPS.map(g=>`<div><div class="kpi-label" style="margin-bottom:8px">${g}</div><div style="display:flex;flex-wrap:wrap;gap:6px">${DATA.products.filter(p=>p.grp===g).map(p=>`<button class="chip" data-view="product" data-p="${p.id}">${p.icon} ${p.name}</button>`).join('')}</div></div>`).join('')}</div></div>
+    <div class="mini-kpis" style="grid-template-columns:repeat(3,1fr)"><div><span>과 · 타깃</span><b>${ss.length}</b></div><div><span>달성률</span><b style="color:${t?rc(r):'#9aa2b5'}">${t?r+'%':'-'}</b></div><div><span>자료 폴더</span><b>${Object.keys(p.sub||{}).length||1}</b></div></div>
+    <div style="margin-top:12px;display:flex;gap:6px;flex-wrap:wrap">${ss.length?ss.map(s=>`<span class="pill p-gray">${s.c}</span>`).join(''):'<span class="pill p-gray">Basic Information에서 과 추가</span>'}</div></div>`}).join('')}</div>
   <div class="grid g2 mt">
    <div class="card"><div class="card-head"><div><h3>최신 카다로그 · 전략자료</h3><div class="card-sub">Google Drive에서 바로 열기</div></div><button class="btn sm" data-view="library">전체 →</button></div><div class="mat-grid" style="grid-template-columns:1fr">${[...DATA.materials].sort((a,b)=>b.ver.localeCompare(a.ver)).slice(0,4).map(matCard).join('')}</div></div>
-   <div class="card"><div class="card-head"><div><h3>다가오는 일정</h3></div><button class="btn sm" data-view="activity">전체 →</button></div><div class="upcoming">${DATA.activities.filter(a=>a.up).map(a=>{const d=new Date(a.date);return`<div class="u"><div class="d"><small>${d.getMonth()+1}월</small><b>${d.getDate()}</b></div><div class="info"><b>${a.title}</b><small>${P(a.p)?P(a.p).name+' · ':''}${a.c||'공통'} · ${a.desc}</small></div><span class="pill ${typePill[a.type]}">${a.type}</span></div>`}).join('')}</div></div>
+   <div class="card"><div class="card-head"><div><h3>다가오는 일정</h3></div><button class="btn sm" data-view="activity">전체 →</button></div><div class="upcoming">${DATA.activities.filter(a=>a.up).map(a=>{const d=new Date(a.date);return`<div class="u"><div class="d"><small>${d.getMonth()+1}월</small><b>${d.getDate()}</b></div><div class="info"><b>${a.title}</b><small>${P(a.p)?P(a.p).name+' · ':''}${a.c||'공통'} · ${a.desc}</small></div><span class="pill ${typePill[a.type]}">${a.type}</span></div>`}).join('')||'<div class="muted" style="font-size:12px">예정된 일정이 없어요</div>'}</div></div>
+  </div>`;
+}
+
+/* ===== Basic Information (국내: 품목별 → 과별 → 시장환경 · 내부현황 → 목표 → 금액) ===== */
+const BI_GROUPS=[['OmniOx','호흡치료','🫁'],['Vent','인공호흡기','🩺'],['Monitor','환자감시','📈']];
+let biTab=0;
+const F_BASIC=grp=>[['product','제품','select',[['','(선택)'],...DATA.products.filter(p=>!grp||p.grp===grp).map(p=>[p.id,p.name])]],['region','과 · 타깃 (예: 중환자실, 방사선종양과)'],['owner','담당'],['marketSize','① 전체 시장 규모 (예: 연 120억 · 800대)'],
+  ['competitorStatus','① 경쟁사 현황','textarea',null,1],['dealerSetup','② 대리점 Setting 현황','textarea',null,1],['dealerCount','② 대리점 수(곳)','number'],['stage','진행 단계','select',[['1','1 론칭'],['2','2 개량'],['3','3 확산']]],
+  ['positioning','목표 · Market Positioning',null,null,1],['approach','Sales Approach 1',null,null,1],['approach2','Sales Approach 2',null,null,1],['approach3','Sales Approach 3',null,null,1],
+  ['target','금액 · 매출 목표(백만원)','number'],['actual','매출 실적(백만원)','number'],['memo','메모','textarea',null,1]];
+function renderBasic(){
+  const [label,grp,ico]=BI_GROUPS[biTab],pids=DATA.products.filter(p=>p.grp===grp).map(p=>p.id),S=SC(),rows=S.filter(s=>pids.includes(s.p));
+  const T=rows.reduce((a,s)=>a+s.target,0),A=rows.reduce((a,s)=>a+s.actual,0),D=rows.reduce((a,s)=>a+(s.dealerN||0),0);
+  const cell=(v,w)=>`<td class="ell" style="max-width:${w||180}px" title="${esc(v)}">${v?esc(v):'<span class="muted">—</span>'}</td>`;
+  const idx=s=>DATA.strategy.indexOf(s);
+  $('#view-basic').innerHTML=`
+  <div class="cmp-tabs" style="margin-bottom:14px">${BI_GROUPS.map((g,i)=>{const n=S.filter(s=>DATA.products.filter(p=>p.grp===g[1]).some(p=>p.id===s.p)).length;return`<button class="${i===biTab?'on':''}" onclick="biTab=${i};renderBasic()">${g[2]} ${g[0]} <span style="opacity:.6">${n}</span></button>`}).join('')}</div>
+  <div class="bi-flow">
+   <div class="card bi-step"><div class="bi-k">BASIC INFORMATION</div><b>${ico} ${label} · 과 ${rows.length}곳</b><small>① 시장환경 — 전체 시장 규모 · 경쟁사 현황<br>② 내부현황 — 대리점 Setting ${D?D+'곳':'미입력'}</small></div>
+   <div class="bi-arrow">→</div>
+   <div class="card bi-step"><div class="bi-k">목표</div><b>Market Positioning</b><small>Sales Approach 1 · 2 · 3</small></div>
+   <div class="bi-arrow">→</div>
+   <div class="card bi-step"><div class="bi-k">금액</div><b>${fmt(T)}<small style="display:inline"> 백만원</small></b><small>실적 ${fmt(A)} · 달성률 ${T?Math.round(A/T*100):0}%</small></div>
+  </div>
+  <div class="card mt" style="padding:10px 14px">
+   <div class="card-head"><div><h3>${label} · 과별 기초 정보</h3><div class="card-sub">행을 누르면 수정 · Google 시트 Strategy 탭과 연동 · 제품 페이지 "타깃 시장 전략"에도 반영</div></div>
+    <button class="btn primary" onclick="formDrawer('${label} · 과 추가','Strategy',F_BASIC('${grp}'),{product:'${pids[0]||''}',stage:'1',_set:{scope:'국내',flag:'🇰🇷'}})">＋ 과 추가</button></div>
+   ${rows.length?`<div class="cmp-wrap"><table class="tbl bi-tbl">
+    <thead><tr class="grp"><th colspan="2"></th><th colspan="2">① 시장환경</th><th colspan="2">② 내부현황</th><th colspan="4" class="g-goal">목표</th><th colspan="2" class="g-amt">금액</th></tr>
+     <tr><th>제품</th><th>과 · 타깃</th><th>전체 시장 규모</th><th>경쟁사 현황</th><th>대리점 Setting 현황</th><th>업체 수</th><th class="g-goal">Market Positioning</th><th class="g-goal">Sales Approach 1</th><th class="g-goal">2</th><th class="g-goal">3</th><th class="g-amt">목표(백만원)</th><th class="g-amt">실적 · 달성률</th></tr></thead>
+    <tbody>${rows.map(s=>{const r=s.target?rate(s):0;return`<tr class="click" onclick="${s.raw?`formDrawer('${label} · 기초 정보 수정','Strategy',F_BASIC('${grp}'),DATA.strategy[${idx(s)}].raw)`:`toast('샘플 데이터 · Google 시트 연결 후 수정할 수 있어요')`}">
+      <td>${P(s.p)?P(s.p).icon+' '+P(s.p).name:'-'}</td><td class="ell" style="max-width:170px" title="${esc(s.c)}"><b>${esc(s.c)}</b></td>
+      ${cell(s.mkt,140)}${cell(s.cmpS||s.player,200)}${cell(s.dealer,200)}<td>${s.dealerN?s.dealerN+'곳':'<span class="muted">—</span>'}</td>
+      ${cell(s.pos,220)}${cell((s.ap||[])[0]||s.approach,200)}${cell((s.ap||[])[1],160)}${cell((s.ap||[])[2],160)}
+      <td><b>${fmt(s.target)}</b></td><td>${fmt(s.actual)} · <b style="color:${s.target?rc(r):'#9aa2b5'}">${s.target?r+'%':'-'}</b></td></tr>`}).join('')}</tbody></table></div>`
+   :`<div class="empty">${label} 과별 정보가 없어요 · "＋ 과 추가"로 시작하세요</div>`}
   </div>`;
 }
 
@@ -753,13 +825,13 @@ function formDrawer(title,tab,fields,obj,after){if(!needLive())return;obj=obj||{
   openDrawer(`<h2>${title}</h2><div class="muted" style="font-size:12px">저장하면 Google 시트 <b>${tab}</b> 탭에 바로 반영돼요.</div>
    <form class="form" id="crmForm"><div class="two">${fields.map(f=>field(f,obj[f[0]])).join('')}</div>
    <div style="display:flex;gap:8px"><button class="btn primary" type="submit">저장</button>${obj.id?`<button class="btn" type="button" id="delBtn" style="margin-left:auto;color:var(--red)">삭제</button>`:''}</div></form>`);
-  $('#crmForm').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target),o={...(obj.id?{id:obj.id}:{})};fields.forEach(([k])=>o[k]=f.get(k));const r=await saveRow(tab,o);if(r){closeDrawer();after&&after(r)}};
+  $('#crmForm').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target),o={...(obj._set||{}),...(obj.id?{id:obj.id}:{})};fields.forEach(([k])=>o[k]=f.get(k));const r=await saveRow(tab,o);if(r){closeDrawer();after&&after(r)}};
   const del=$('#delBtn');if(del){let armed=false;del.onclick=()=>{if(!armed){armed=true;del.textContent='한 번 더 누르면 삭제';return}deleteRow(tab,obj.id)}}}
 const prodOpts=()=>[['','(선택)'],...DATA.products.map(p=>[p.id,p.name])];
 const accOpts=()=>[['','(선택)'],...(DATA.accounts||[]).map(a=>[a.id,a.name])];
 const pjOpts=()=>[['','(없음)'],...(DATA.projects||[]).map(p=>[p.id,p.code+' '+p.name])];
 const oppOpts=()=>[['','(없음)'],...(DATA.opps||[]).map(o=>[o.id,o.title])];
-const F_PROJECT=()=>[['code','코드 (예: D7)'],['name','프로젝트명'],['scope','구분','select',['국내']],['product','제품','select',prodOpts()],['region','권역/대상'],['owner','담당'],['goal2027','2027 목표','textarea',null,1],['kpi','측정 지표(KPI)',null,null,1],['target','목표값','number'],['unit','단위 (개·대·USD 등)'],['actual','실적','number'],['stage','단계','select',PJ_STAGES],['status','상태','select',PJ_STATUS],['nextDate','다음 일정','date'],['nextAction','다음 할 일',null,null,1],['driveLink','드라이브 링크',null,null,1],['memo','메모','textarea',null,1]];
+const F_PROJECT=()=>[['code','코드 (예: D7)'],['name','프로젝트명'],['scope','구분','select',['국내']],['product','제품','select',prodOpts()],['region','권역/대상'],['owner','담당'],['goal2027','2027 목표','textarea',null,1],['kpi','측정 지표(KPI)',null,null,1],['target','목표값','number'],['unit','단위 (개·대·USD 등)'],['actual','실적','number'],['stage','단계','select',PJ_STAGES],['status','상태','select',PJ_STATUS],['nextDate','다음 일정','date'],['nextAction','다음 할 일',null,null,1],['driveLink','드라이브 링크',null,null,1],['outcome','결과','select',['진행','성공','실패']],['factor','성공·실패 요인','textarea',null,1],['memo','메모','textarea',null,1]];
 const F_OPP=()=>[['title','영업 기회명',null,null,1],['account','거래처','select',accOpts()],['project','프로젝트','select',pjOpts()],['product','제품','select',prodOpts()],['scope','구분','select',['국내']],['region','국가·권역'],['stage','단계','select',OPP_STAGES],['amount','금액','number'],['currency','통화','select',['KRW','USD']],['probability','확률(%)','number'],['owner','담당'],['nextDate','다음 일정','date'],['closeDate','종료 예정일','date'],['nextAction','다음 할 일',null,null,1],['memo','메모','textarea',null,1]];
 const F_ACC=()=>[['name','거래처명'],['type','유형','select',['병원','대리점','파트너','조달기관']],['scope','구분','select',['국내']],['region','국가·권역'],['grade','등급','select',['','A','B','C']],['owner','담당'],['products','관련 제품',null,null,1],['address','주소',null,null,1],['memo','메모','textarea',null,1]];
 const F_CON=()=>[['name','이름'],['account','거래처','select',accOpts()],['dept','부서'],['role','직책'],['email','이메일'],['phone','전화'],['memo','메모','textarea',null,1]];
@@ -890,7 +962,8 @@ function applyLive(d){
   const demoCount=(p,reg)=>(d.Demos||[]).filter(x=>String(x.product)===p&&String(x.region)===reg).length;
   DATA.strategy=d.Strategy.filter(r=>r.product).map(r=>({p:String(r.product),dom:String(r.scope).includes('국내'),c:r.region,flag:r.flag||(String(r.scope).includes('국내')?'🇰🇷':'🌐'),stage:+r.stage||1,owner:r.owner||'',
     env:{bid:r.bid||'',ins:r.insurance||'',buy:r.purchase||'',pay:r.payment||''},seg:r.segment||'',player:r.players||'',pos:r.positioning||'',goals:[r.goal1||'-',r.goal2||'-',r.goal3||'-'],approach:r.approach||'',
-    target:+r.target||0,actual:+r.actual||0,demo:demoCount(String(r.product),r.region),lead:+r.lead||0,quote:+r.quote||0,won:+r.won||0,win:+r.winRate||(+r.quote?Math.round((+r.won||0)/(+r.quote)*100):0),updated:String(r.updatedAt||'').slice(5).replace('-','/'),sample:String(r.memo).includes('샘플')}));
+    target:+r.target||0,actual:+r.actual||0,demo:demoCount(String(r.product),r.region),lead:+r.lead||0,quote:+r.quote||0,won:+r.won||0,win:+r.winRate||(+r.quote?Math.round((+r.won||0)/(+r.quote)*100):0),updated:String(r.updatedAt||'').slice(5).replace('-','/'),sample:String(r.memo).includes('샘플'),
+    id:r.id,raw:r,mkt:r.marketSize||'',cmpS:r.competitorStatus||'',dealer:r.dealerSetup||'',dealerN:+r.dealerCount||0,ap:[r.approach||'',r.approach2||'',r.approach3||'']}));
   const comp={};(d.Competitors||[]).forEach(r=>{const p=String(r.product).trim();comp[p]=comp[p]||{items:{},cols:{}};comp[p].items[r.item]=+r.itemOrder||99;
     const c=comp[p].cols[r.competitor]=comp[p].cols[r.competitor]||{n:r.competitor,us:String(r.isUs).toUpperCase()==='TRUE',o:+r.colOrder||99,v:{}};c.v[r.item]=r.value});
   DATA.competitors={};for(const key in comp){const [p,g]=key.split(':');const rows=Object.keys(comp[key].items).sort((a,b)=>comp[key].items[a]-comp[key].items[b]);const t={g:g||'',rows,cols:Object.values(comp[key].cols).sort((a,b)=>a.o-b.o).map(c=>({n:c.n,us:c.us,v:rows.map(r=>c.v[r]??'-')}))};(DATA.competitors[p]=DATA.competitors[p]||[]).push(t)}
@@ -951,7 +1024,7 @@ function makeFoldable(){
   });
 }
 let _foldT;new MutationObserver(()=>{clearTimeout(_foldT);_foldT=setTimeout(makeFoldable,30)}).observe(document.querySelector('.main'),{childList:true,subtree:true});
-function fromHash(){const h=(location.hash||'').slice(1);if(P(h))go('product',h);else if(['home','library','activity','projects','pipeline','accounts'].includes(h))go(h);else go('home')}
+function fromHash(){const h=(location.hash||'').slice(1);if(P(h))go('product',h);else if(['home','basic','library','activity','projects','pipeline','accounts'].includes(h))go(h);else go('home')}
 window.addEventListener('hashchange',fromHash);fromHash();loadLive();
 </script>
 </body>
