@@ -487,6 +487,8 @@ const typeIcon={출장:'✈️',학회:'🎪',보고:'📊',자료:'📁'},typeP
 const STAGES=[['론칭 준비','사양 → 시장평가'],['개량','특장점 재발굴 · 업그레이드'],['확산','성공사례 · 교육 · 포지셔닝']];
 const CAT={'ST':['전략 · 마케팅 포인트','🎯'],'04':['카다로그','📘'],'01':['스펙시트','📐'],'06':['PPT','📊'],'05':['리플렛 · 배너','🪧'],'07':['임상 데이터','🧪'],'19':['임상 논문','📚'],'18':['데모 Reference','🎬'],'09':['경쟁사 자료','⚔️'],'10':['제품 영상','🎞'],'08':['제품 사진','🖼'],'02':['사용자 매뉴얼','📗'],'03':['서비스 매뉴얼','🛠'],'00':['허가증','📜']};
 const CAT_ORDER=['ST','04','01','06','05','07','19','18','09','10','08','02','03','00'];
+/* 전체 오버뷰 '제품 카테고리'에 크게 보여줄 주력 제품 (순서대로) */
+const HOME_PRODUCTS=['omniox','mv50','pms'];
 const GRPS=['호흡치료','인공호흡기','환자감시','소모품 · 액세서리'];
 const fUrl=id=>'https://drive.google.com/drive/folders/'+id, dUrl=id=>'https://drive.google.com/file/d/'+id+'/view';
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),2200)}
@@ -569,11 +571,11 @@ function renderHome(){
   </div>
   ${chartsHtml(S)}
   <div class="sec-title"><h3>제품 카테고리</h3><span class="sub">카드를 누르면 제품별 전략 오버뷰와 영업자료로 이동</span></div>
-  <div class="overview-grid">${DATA.products.filter(p=>S.some(s=>s.p===p.id)).map(p=>{const ss=S.filter(s=>s.p===p.id),t=ss.reduce((a,s)=>a+s.target,0),a=ss.reduce((a,s)=>a+s.actual,0),r=t?Math.round(a/t*100):0;
+  <div class="overview-grid">${HOME_PRODUCTS.map(P).filter(Boolean).map(p=>{const ss=S.filter(s=>s.p===p.id),t=ss.reduce((a,s)=>a+s.target,0),a=ss.reduce((a,s)=>a+s.actual,0),r=t?Math.round(a/t*100):0;
    return`<div class="card ov-card" data-view="product" data-p="${p.id}"><div class="p-title"><div class="pi">${p.icon}</div><div><h2 style="font-size:20px">${p.name}</h2><div class="model">${p.model}</div></div></div>
     <div class="lc-track" style="margin-top:14px">${STAGES.map((s,i)=>`<div class="lc-step ${i+1===p.stage?'on':i+1<p.stage?'done':''}"><b>${i+1<p.stage?'✓ ':''}${s[0]}</b></div>`).join('')}</div>
-    <div class="mini-kpis" style="grid-template-columns:repeat(3,1fr)"><div><span>진출 국가</span><b>${ss.length}</b></div><div><span>달성률</span><b style="color:${rc(r)}">${r}%</b></div><div><span>자료 폴더</span><b>${Object.keys(p.sub||{}).length||1}</b></div></div>
-    <div style="margin-top:12px;display:flex;gap:6px;flex-wrap:wrap">${ss.map(s=>`<span class="pill p-gray">${s.flag} ${s.c}</span>`).join('')}</div></div>`}).join('')}</div>
+    <div class="mini-kpis" style="grid-template-columns:repeat(3,1fr)"><div><span>진출 국가</span><b>${ss.length}</b></div><div><span>달성률</span><b style="color:${t?rc(r):'#9aa2b5'}">${t?r+'%':'-'}</b></div><div><span>자료 폴더</span><b>${Object.keys(p.sub||{}).length||1}</b></div></div>
+    <div style="margin-top:12px;display:flex;gap:6px;flex-wrap:wrap">${ss.length?ss.map(s=>`<span class="pill p-gray">${s.flag} ${s.c}</span>`).join(''):'<span class="pill p-gray">전략 미등록 · 시트 Strategy 탭에 추가</span>'}</div></div>`}).join('')}</div>
   <div class="card mt"><div class="card-head"><div><h3>전체 제품 라인업</h3><div class="card-sub">Google Drive 02 제품 자료 기준 · 누르면 제품 페이지</div></div></div>
    <div class="grid g4">${GRPS.map(g=>`<div><div class="kpi-label" style="margin-bottom:8px">${g}</div><div style="display:flex;flex-wrap:wrap;gap:6px">${DATA.products.filter(p=>p.grp===g).map(p=>`<button class="chip" data-view="product" data-p="${p.id}">${p.icon} ${p.name}</button>`).join('')}</div></div>`).join('')}</div></div>
   <div class="grid g2 mt">
