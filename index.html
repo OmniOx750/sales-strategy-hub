@@ -373,7 +373,7 @@ svg text{font-family:Inter,"Noto Sans KR",sans-serif}
    ===================================================================== */
 const DATA={
 products:[
- {id:'omniox',grp:'산소치료',name:'OmniOx',model:'HFT750 · HFT751 · HFT700 고유량 산소치료기',icon:'🫁',stage:3,folder:'18A-z8Ifax8gm0uZgQ9YoCx6oGqec_fao',
+ {id:'omniox',grp:'호흡치료',name:'OmniOx',model:'HFT750 · HFT751 · HFT700 고유량 산소치료기',icon:'🫁',stage:3,folder:'18A-z8Ifax8gm0uZgQ9YoCx6oGqec_fao',
   usp:['2~80 L/min 광범위 유량','HF · IV · NIV 라인업','일체형 가습','보험 인정 기준 대응','방사선종양과 호흡관리'],
   position:'ICU 산소치료의 Value Premium — 글로벌 브랜드급 성능, 합리적 가격',
   sub:{'00':'1DLRmXhiJvMcmJ-zv88F7lJNk9pMgri30','01':'1B1slvTNBaJkcu5iL64kjxwEVxZLXWoe-','02':'1623E63ONDWItqK3M6qUf3qtBP-Q5_oKf','03':'12dwL16zfDMKUe-mnq7QbkcxKlZQgyMX3','04':'1J6tfcHDCodBe0wx3eoRtcqnyG8LVeWFd','05':'1wSmUosf1-HN0rabctvHgrq4IKGfiQF3D','06':'1HMUcC1g_RDLMoQNudgJgr8f1KqLoPamg','07':'1y88LVzbInWg44N7xAmHAPplWRWklDe9b','08':'1jeffgKxHPQn6HFb_I-tBvFk7tVLYgLpK','09':'1CNCAVikNJbXr-qQYert3PqcelMUtKrxo','10':'1nQsKQJsRmGVWkySrRn8mqjpjfVKUlJ6l','18':'1_nRr27H7cIYi8FslXx1bI5U9qDdE44aJ','19':'1cuuZfFn6fiJmHEJG7j-_Bn3fRfIqGZHo'}},
@@ -384,14 +384,12 @@ products:[
  {id:'mv2000',grp:'인공호흡기',name:'MV2000',model:'인공호흡기',icon:'🫀',stage:3,folder:'1K8TCPzRymxMX3knkv6jFrrxbkmNB_7O4',usp:[],position:''},
  {id:'mtv1000',grp:'인공호흡기',name:'MTV1000',model:'이송용 인공호흡기',icon:'🚑',stage:3,folder:'1zmvn8UwdLJP15Dp7aP7xuSnD4QTksscS',usp:[],position:''},
  {id:'mv3000',grp:'인공호흡기',name:'MV3000',model:'인공호흡기',icon:'🫀',stage:1,folder:'1oTq72RFOk3SmEtLeQEXPTHjbvdutWP08',usp:[],position:''},
- {id:'lf100',grp:'산소치료',name:'LF100',model:'',icon:'💨',stage:2,folder:'1pJPyG-EX83cfNetR07vOg57iwh1uoHVs',usp:[],position:''},
- {id:'humidi',grp:'산소치료',name:'Humidi',model:'가습기',icon:'💧',stage:2,folder:'1ymyIA5xZc2AaN8wbZ-y--CMPWAZIj0Qg',usp:[],position:''},
  {id:'pms',grp:'환자감시',name:'PMS',model:'환자감시장치 (New · Old)',icon:'📈',stage:2,folder:'1rJhL8Pmb36fnavE03F8WXzkGrzXSvDrr',usp:[],position:''},
  {id:'cms',grp:'환자감시',name:'CMS',model:'중앙감시시스템',icon:'🖥',stage:2,folder:'1dzgy5aBaa_dB880EVma_GCsWh6gz90Dz',usp:[],position:''},
  {id:'mp110p',grp:'환자감시',name:'Pulse Oximeter',model:'MP110P',icon:'📟',stage:1,folder:'1L-gLCHefw53663lziT618w6Ce3iFC0sU',usp:['SpO2 · PR 측정','OLED 디스플레이','저전력'],position:'OmniOx · MV50 번들 액세서리 + 단독 보급형'},
- {id:'spo2',grp:'환자감시',name:'SpO2 Sensor',model:'',icon:'🔌',stage:2,folder:'13RPM8SHMEOCdAOK4fZpBLWJvDs5iWarE',usp:[],position:''},
  {id:'circuit',grp:'소모품 · 액세서리',name:'Circuit',model:'호흡 회로',icon:'🧷',stage:2,folder:'157uPZHXzJKys-49_uuweksHP5QX46SNZ',usp:[],position:''},
  {id:'cannula',grp:'소모품 · 액세서리',name:'Cannula',model:'비강 캐뉼라',icon:'🧷',stage:2,folder:'1My9RTLPFe1cHRehSlMfDuJgY1RYfpDyS',usp:[],position:''},
+ {id:'humidi',grp:'소모품 · 액세서리',name:'Humidi',model:'가습기',icon:'💧',stage:2,folder:'1ymyIA5xZc2AaN8wbZ-y--CMPWAZIj0Qg',usp:[],position:''},
  {id:'nebulizer',grp:'소모품 · 액세서리',name:'Nebulizer',model:'',icon:'🌫',stage:2,folder:'1qUWHZXzKdHUP0z8Ut0mFAfnWfBKWRv-R',usp:[],position:''},
  {id:'pfs001',grp:'소모품 · 액세서리',name:'PFS001',model:'',icon:'📦',stage:1,folder:'14gxrb1QQJ61skwu6HcX0Cb3SwObO5wSO',usp:[],position:''}
 ],
@@ -482,7 +480,7 @@ const typeIcon={출장:'✈️',학회:'🎪',보고:'📊',자료:'📁'},typeP
 const STAGES=[['론칭 준비','사양 → 시장평가'],['개량','특장점 재발굴 · 업그레이드'],['확산','성공사례 · 교육 · 포지셔닝']];
 const CAT={'ST':['전략 · 마케팅 포인트','🎯'],'04':['카다로그','📘'],'01':['스펙시트','📐'],'06':['PPT','📊'],'05':['리플렛 · 배너','🪧'],'07':['임상 데이터','🧪'],'19':['임상 논문','📚'],'18':['데모 Reference','🎬'],'09':['경쟁사 자료','⚔️'],'10':['제품 영상','🎞'],'08':['제품 사진','🖼'],'02':['사용자 매뉴얼','📗'],'03':['서비스 매뉴얼','🛠'],'00':['허가증','📜']};
 const CAT_ORDER=['ST','04','01','06','05','07','19','18','09','10','08','02','03','00'];
-const GRPS=['산소치료','인공호흡기','환자감시','소모품 · 액세서리'];
+const GRPS=['호흡치료','인공호흡기','환자감시','소모품 · 액세서리'];
 const fUrl=id=>'https://drive.google.com/drive/folders/'+id, dUrl=id=>'https://drive.google.com/file/d/'+id+'/view';
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),2200)}
 function stagePill(s){return`<span class="pill ${s>=3?'p-green':s===2?'p-blue':'p-amber'}">${s}단계</span>`}
