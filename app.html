@@ -217,7 +217,7 @@ html.embed .seg button:not([aria-pressed=true]),html.embed .tabs button,html.emb
 
 </style>
 <script>if(window!==window.top)document.documentElement.classList.add('embed')</script>
-<script src="js/claude-shim.js?v=20261201ia"></script>
+<script src="js/claude-shim.js?v=20261201ib"></script>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
 <div class="app">
 <aside class="side" id="side"></aside>
@@ -712,7 +712,7 @@ async function swGen(){const mid=S.pm,m=S.pmaps[mid];if(!m)return;const sample=a
   const L4=[['S','강점'],['W','약점'],['O','기회'],['T','위협']],pk=arr(m.swPick),ls=v=>String(v||'').split('\n').map(x=>x.replace(/^[-•·\s]+/,'').trim()).filter(Boolean);
   const sel=L4.map(([k,l])=>{const xs=pk.filter(x=>x.startsWith(k+'|')).map(x=>x.slice(2));return xs.length?`[${l}]\n`+xs.map(x=>'- '+x).join('\n'):''}).filter(Boolean).join('\n');
   const rest=L4.map(([k,l])=>{const xs=ls(m['swot'+k]).filter(x=>!pk.includes(k+'|'+x));return xs.length?`[${l}] `+xs.join(' / '):''}).filter(Boolean).join('\n');
-  const prompt=`당신은 의료기기 회사 MEKICS(국내 제조사, 고유량 산소치료기 OmniOx · 인공호흡기 · 환자감시장치)의 국내 영업 전략 담당자입니다.\n시장: ${m.name||''} (${GN[m.group]||''})\n${m.note?'메모: '+m.note+'\n':''}\n사용자가 전략에 쓰겠다고 고른 SWOT 항목:\n${sel}\n${rest?'\n고르지 않은 항목(참고만):\n'+rest+'\n':''}\n고른 항목들을 서로 교차(강점으로 기회를 잡고, 약점·위협은 보완·회피)해서 최종 전략을 정리하세요.\n형식:\n첫 줄: 핵심 전략 한 문장 (40자 안팎)\n그 아래: '· '로 시작하는 실행 방향 2~3줄 (각 한 문장, 누가 무엇을 하는지 구체적으로)\n규칙: 사장님 보고용이라 짧고 쉬운 한국어로. 영어는 고유명사·제품명만. 고른 항목에 없는 사실은 지어내지 말 것. 제목·머리말·마크다운 없이 본문만.`;
+  const prompt=`당신은 의료기기 회사 MEKICS(국내 제조사, 고유량 산소치료기 OmniOx · 인공호흡기 · 환자감시장치)의 국내 영업 전략 담당자입니다.\n시장: ${m.name||''} (${GN[m.group]||''})\n${m.note?'메모: '+m.note+'\n':''}\n사용자가 전략에 쓰겠다고 고른 SWOT 항목:\n${sel}\n${rest?'\n고르지 않은 항목(참고만):\n'+rest+'\n':''}\n고른 항목들을 서로 교차(강점으로 기회를 잡고, 약점·위협은 보완·회피)해서 최종 전략을 정리하세요.\n형식:\n첫 줄: 핵심 전략 한 문장 (40자 안팎)\n그 아래: '· '로 시작하는 실행 방향 2~3줄 (각 한 문장, 누가 무엇을 하는지 구체적으로)\n규칙: 사장님 보고용이라 짧고 쉬운 한국어로. 영어는 고유명사·제품명만. 고른 항목에 없는 사실은 지어내지 말 것. 특정 진료과 · 병원 · 사람 이름이 들어간 세부 전략은 쓰지 말고 제품 전체의 방향만 쓸 것(세부 과 전략은 영업팀이 따로 작성함). 제목·머리말·마크다운 없이 본문만.`;
   S.swGen={id:mid,busy:true,text:''};render();
   try{const r=await sample(prompt,{modelTier:'default',onText:({text})=>{if(S.swGen?.id===mid){S.swGen.text=text;render()}}});const t=String(r.text||'').trim();
    S.swGen=null;if(t){S.pmaps[mid]={...S.pmaps[mid],stratLine:t};render();write('pmaps/'+mid,{stratLine:t,...stamp()});toast('최종 전략을 정리했어요. 편집에서 고칠 수 있어요')}else render()}
@@ -813,7 +813,7 @@ function dirSrc(g){const maps=L('pmaps',m=>m.group===g),ls=v=>String(v||'').spli
    return `■ ${m.name||''}\n${m.xLo||m.xHi?`포지셔닝 맵 축: 가로 ${m.xLo||''}→${m.xHi||''}, 세로 ${m.yLo||''}→${m.yHi||''} (0~10)\n`:''}${it.length?'맵 위치: '+it.join(', ')+'\n':''}${sw?'SWOT:\n'+sw+'\n':''}${m.stratLine?'SWOT 최종 전략: '+m.stratLine+'\n':''}`}).join('\n')}
 async function dirGen(g){const src=dirSrc(g);if(!src.trim()){toast('Market Positioning에서 포지셔닝 · SWOT을 먼저 정리해 주세요');return}
   const sample=await claude.use('sample');if(!sample){toast('AI(Gemini)에 연결하지 못했어요');return}
-  const prompt=`당신은 의료기기 회사 MEKICS(국내 제조사)의 국내 영업 전략 담당자입니다. 아래는 ${DIRG.find(x=>x[0]===g)?.[1]||''}에 대해 정리한 포지셔닝과 SWOT 분석입니다.\n\n${src}\n이 내용을 바탕으로 '${DIRG.find(x=>x[0]===g)?.[1]||''}는 국내에서 큰 방향으로 이렇게 가겠다'를 정리하세요. 진료과별 세부 전략은 영업팀이 따로 짜므로 쓰지 말고, 제품 전체의 방향만 쓰세요.\n형식: 3~4줄, 각 줄은 '항목: 내용' (항목은 6자 이내, 예: 핵심 방향 · 타깃 · 차별화 · 가격 · 유통 · 확장). 첫 줄은 반드시 '핵심 방향: '으로 시작. 각 내용은 짧은 한 문장, 30자 이내.\n규칙: 사장님 보고용 쉬운 한국어. 영어는 제품명 · 회사명만. 자료에 없는 사실 · 병원명 · 인명은 지어내지 말 것. 다른 설명 · 마크다운 없이 줄만.`;
+  const prompt=`당신은 의료기기 회사 MEKICS(국내 제조사)의 국내 영업 전략 담당자입니다. 아래는 ${DIRG.find(x=>x[0]===g)?.[1]||''}에 대해 정리한 포지셔닝과 SWOT 분석입니다.\n\n${src}\n이 내용을 바탕으로 '${DIRG.find(x=>x[0]===g)?.[1]||''}는 국내에서 큰 방향으로 이렇게 가겠다'를 정리하세요. 진료과별 세부 전략은 영업팀이 따로 짜므로 쓰지 말고, 제품 전체의 방향만 쓰세요.\n형식: 3~4줄, 각 줄은 '항목: 내용' (항목은 6자 이내, 예: 핵심 방향 · 타깃 · 차별화 · 가격 · 유통 · 확장). 첫 줄은 반드시 '핵심 방향: '으로 시작. 각 내용은 짧은 한 문장, 30자 이내.\n규칙: 사장님 보고용 쉬운 한국어. 영어는 제품명 · 회사명만. 자료에 없는 사실은 지어내지 말고, 자료에 특정 진료과 · 병원 · 사람 이야기가 있어도 쓰지 말 것. 다른 설명 · 마크다운 없이 줄만.`;
   S.dirBusy=g;render();
   try{const r=await sample(prompt,{modelTier:'default'});const t=dirLines(String(r.text||'').replace(/\*\*/g,'')).join('\n');S.dirBusy=null;
    if(t){mset(g,{dir:t});toast('방향을 정리했어요. \'방향 수정\'에서 고칠 수 있어요')}else{render();toast('방향을 만들지 못했어요')}}
