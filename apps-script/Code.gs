@@ -447,6 +447,8 @@ function hiraSync() {
 }
 /* 키 확인용: 목록 1건 + 그 병원 시설정보 항목 이름을 로그로 */
 function hiraTest() {
+  const raw = UrlFetchApp.fetch(hiraUrl_(HIRA_.list, { clCd: '01', pageNo: 1, numOfRows: 2 }), { muteHttpExceptions: true });
+  Logger.log('목록 원문 ' + raw.getResponseCode() + ': ' + raw.getContentText().slice(0, 1500));
   const r = hiraParse_(UrlFetchApp.fetch(hiraUrl_(HIRA_.list, { clCd: '01', pageNo: 1, numOfRows: 2 }), { muteHttpExceptions: true }));
   Logger.log('상급종합 ' + r.total + '곳 · 예: ' + JSON.stringify(r.items[0]));
   const e = hiraParse_(UrlFetchApp.fetch(hiraUrl_(HIRA_.eqp, { ykiho: r.items[0].ykiho }), { muteHttpExceptions: true })).items[0];
