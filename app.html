@@ -217,7 +217,7 @@ html.embed .seg button:not([aria-pressed=true]),html.embed .tabs button,html.emb
 
 </style>
 <script>if(window!==window.top)document.documentElement.classList.add('embed')</script>
-<script src="js/claude-shim.js?v=20261201iu"></script>
+<script src="js/claude-shim.js?v=20261201iv"></script>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
 <div class="app">
 <aside class="side" id="side"></aside>
@@ -1245,7 +1245,8 @@ function hdFeePage(){if(!S.hfee)setTimeout(()=>hdFees(),0);const F=S.hfee||{load
     S.hfo=S.hfo||{};return`<div class="card" id="hd-${k}" style="margin-bottom:16px;border-left:4px solid ${c}"><h2>${l}</h2><p class="hint">행위 ${Object.keys(grp).length}종 · 세부 수가 ${xs.length}개 · 행위를 누르면 연령 · 종별 · 야간 등 세부 수가가 펼쳐져요</p><table class="tb">${feeHead}<tbody>${Object.entries(grp).map(([m,g])=>{const base=g.find(x=>!hdSplit(x.korNm)[1]||hdSplit(x.korNm)[1]==='기본')||g[0],op=S.hfo[m];return `<tr class="click" data-act="hdFo" data-v="${esc(m)}" style="cursor:pointer">${feeRow(base,g.length>1?` <b class="tB">${op?'▾ 접기':'▸ 세부 '+g.length+'개'}</b>`:'').slice(4)}${op?g.filter(x=>x!==base).map(x=>feeRow(x)).join(''):''}`}).join('')}</tbody></table></div>`}).join('');
   return search+sum+sec+`<p class="note">출처: 건강보험심사평가원 수가기준정보조회서비스 (진료수가) · 실시간 조회 · 병원급 = 병원 · 종합병원 · 상급종합병원 단가 · 분류는 행위 이름으로 자동 구분 (NIV = 양위양압호흡치료 · 간헐적 호흡치료)</p>`}
 
-function opps(){const f=S.of||{grp:'all',pj:'',st:'open',dist:''};S.of=f;const all=oppsAll().sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+async function tgOppCleanup(){if(S.tgClean||!S.perm||!S.loaded||!S.db)return;const xs=L('opps',o=>o.tgt);if(!xs.length)return;S.tgClean=1;let k=0;for(const o of xs){if(await del('opps/'+o.id)){delete S.opps[o.id];k++}}if(k){render();toast(`타깃 병원에서 만든 영업 기회 ${k}건을 지웠어요`)}}
+function opps(){setTimeout(tgOppCleanup,0);const f=S.of||{grp:'all',pj:'',st:'open',dist:''};S.of=f;const all=oppsAll().sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
   const xs=all.filter(o=>(f.grp==='all'||o.group===f.grp)&&(!f.pj||o.project===f.pj)&&(!f.dist||(f.dist==='_none'?!o.dist:o.dist===f.dist)));
   const open=xs.filter(o=>!['won','lost'].includes(o.stage)),pipe=open.reduce((a,o)=>a+(n(o.amount)||0),0),wp=open.reduce((a,o)=>a+(n(o.amount)||0)*oProb(o)/100,0),won=xs.filter(o=>o.stage==='won'),lost=xs.filter(o=>o.stage==='lost');
   const cols=OST.filter(([k])=>f.st==='all'||!['lost'].includes(k));
