@@ -442,6 +442,10 @@ svg text{font-family:Inter,"Noto Sans KR","Noto Color Emoji",sans-serif}
 .brand-mark img{width:30px;height:auto;display:block}
 .p-edit{margin-left:auto;align-self:flex-start;white-space:nowrap}
 .vent-ico{display:block}
+/* 아이콘 전체 제거 (제품 · 메뉴) */
+.pi,.nav-item .ico{display:none!important}
+.nav-item{gap:0}
+.sub-body .nav-item{padding-left:12px}
 </style>
 </head>
 <body>
@@ -484,7 +488,7 @@ svg text{font-family:Inter,"Noto Sans KR","Noto Color Emoji",sans-serif}
     <div class="topbar">
       <div><h1 id="pageTitle">전체 오버뷰</h1><div class="sub" id="pageSub">제품별 전략과 영업자료를 한곳에서</div></div>
       <div class="right">
-        <input id="gSearch" class="btn" style="min-width:220px;text-align:left" placeholder="🔎 권역 · 자료 검색">
+        <input id="gSearch" class="btn" style="min-width:220px;text-align:left" placeholder="권역 · 자료 검색">
         <div id="scopeSeg" style="display:none;background:rgba(255,255,255,.6);border:1px solid rgba(255,255,255,.85);border-radius:12px;padding:3px">${''}</div>
         <span class="sample">연결 중…</span>
       </div>
@@ -868,18 +872,18 @@ function openStrategy(pid,idx){const s=DATA.strategy[idx],p=P(pid),r=rate(s);
 function renderLibrary(){
   const q=($('#gSearch').value||'').trim().toLowerCase(),D=DATA.drive;
   const quick=[['마케팅 머티리얼 전체',D.marketing,'📂'],['제품 자료',D.products,'📦'],['전략 자료',D.strategy,'🎯'],['타사 자료',D.competitors,'⚔️'],['국내영업 폴더','1Xd2rsct4IbwfR8XoN_Ekirtn00squB1A','🏢'],['국내 주요 사업','1L0cIHL-v1bBsXZpoDEoTAAyzdsW5jGtO','🏥']];
-  let h=`<div class="sec-title"><h3>바로가기</h3><span class="sub">이관용-영업본부 › 0. 사업전략기획 › 1. MARKETING MATERIAL</span></div><div class="mat-grid">${quick.map(x=>`<a class="mat" href="${fUrl(x[1])}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit"><div class="di" style="background:linear-gradient(145deg,#3973f6,#8069e8);font-size:18px">${x[2]}</div><div class="info"><b>${x[0]}</b><small>Google Drive 폴더</small></div><span class="dl-btn">열기 ↗</span></a>`).join('')}
+  let h=`<div class="sec-title"><h3>바로가기</h3><span class="sub">이관용-영업본부 › 0. 사업전략기획 › 1. MARKETING MATERIAL</span></div><div class="mat-grid">${quick.map(x=>`<a class="mat" href="${fUrl(x[1])}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit"><div class="info"><b>${x[0]}</b><small>Google Drive 폴더</small></div><span class="dl-btn">열기 ↗</span></a>`).join('')}
    <a class="mat" href="${dUrl(D.keyMessage)}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit"><div class="di" style="background:#16a34a">XLS</div><div class="info"><b>key message.xlsx</b><small>제품별 핵심 메시지</small></div><span class="dl-btn">열기 ↗</span></a>
    <a class="mat" href="${dUrl(D.toolCheck)}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit"><div class="di" style="background:#16a34a">XLS</div><div class="info"><b>영업Tool 보유현황 체크리스트</b><small>제품별 자료 보유 현황</small></div><span class="dl-btn">열기 ↗</span></a></div>`;
   GRPS.forEach(g=>{const ps=DATA.products.filter(p=>p.grp===g&&(!q||p.name.toLowerCase().includes(q)||DATA.materials.some(m=>m.p===p.id&&m.name.toLowerCase().includes(q))));if(!ps.length)return;
-   h+=`<div class="sec-title"><h3>${g}</h3><span class="sub">${ps.length}개 제품</span></div><div class="mat-grid">${ps.map(p=>{const n=DATA.materials.filter(m=>m.p===p.id).length;return`<div class="mat" style="cursor:pointer" data-view="product" data-p="${p.id}"><div class="di" style="background:linear-gradient(145deg,#eaf1ff,#f1edff);font-size:20px">${p.icon}</div><div class="info"><b>${p.name}</b><small title="${esc((p.model||'제품 자료')+(n?' · 주요 파일 '+n+'개':''))}">${p.model||'제품 자료'}${n?' · 주요 파일 '+n+'개':''}</small></div><a class="dl-btn" href="${fUrl(p.folder)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">폴더 ↗</a></div>`}).join('')}</div>`;
+   h+=`<div class="sec-title"><h3>${g}</h3><span class="sub">${ps.length}개 제품</span></div><div class="mat-grid">${ps.map(p=>{const n=DATA.materials.filter(m=>m.p===p.id).length;return`<div class="mat" style="cursor:pointer" data-view="product" data-p="${p.id}"><div class="info"><b>${p.name}</b><small title="${esc((p.model||'제품 자료')+(n?' · 주요 파일 '+n+'개':''))}">${p.model||'제품 자료'}${n?' · 주요 파일 '+n+'개':''}</small></div><a class="dl-btn" href="${fUrl(p.folder)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">폴더 ↗</a></div>`}).join('')}</div>`;
    if(q){const ms=DATA.materials.filter(m=>ps.some(p=>p.id===m.p)&&m.name.toLowerCase().includes(q));if(ms.length)h+=`<div class="mat-grid mt">${ms.map(matCard).join('')}</div>`}});
   $('#view-library').innerHTML=h;
 }
 /* ===== activity ===== */
 function renderActivity(){
-  $('#actChips').innerHTML=['전체','출장','전시회','학회','보고','자료'].map(t=>`<button class="chip ${t===cur.act?'active':''}" onclick="cur.act='${t}';renderActivity()">${t==='전체'?t:typeIcon[t]+' '+t}</button>`).join('');
-  $('#timeline').innerHTML=DATA.activities.filter(a=>cur.act==='전체'||a.type===cur.act).sort((a,b)=>b.date.localeCompare(a.date)).map(a=>`<div class="tl"><span class="dot">${typeIcon[a.type]}</span><div class="card"><div class="row"><span class="pill ${typePill[a.type]}">${a.type}</span>${a.up?'<span class="pill p-amber">예정</span>':''}<b>${a.title}</b><span class="muted" style="font-size:12px">${P(a.p).name} · ${a.c||'공통'}</span><span class="date">${a.date}</span></div><p>${a.desc}</p>${a.res?`<div class="res">결과 · ${a.res}</div>`:''}</div></div>`).join('');
+  $('#actChips').innerHTML=['전체','출장','전시회','학회','보고','자료'].map(t=>`<button class="chip ${t===cur.act?'active':''}" onclick="cur.act='${t}';renderActivity()">${t}</button>`).join('');
+  $('#timeline').innerHTML=DATA.activities.filter(a=>cur.act==='전체'||a.type===cur.act).sort((a,b)=>b.date.localeCompare(a.date)).map(a=>`<div class="tl"><span class="dot"></span><div class="card"><div class="row"><span class="pill ${typePill[a.type]}">${a.type}</span>${a.up?'<span class="pill p-amber">예정</span>':''}<b>${a.title}</b><span class="muted" style="font-size:12px">${P(a.p).name} · ${a.c||'공통'}</span><span class="date">${a.date}</span></div><p>${a.desc}</p>${a.res?`<div class="res">결과 · ${a.res}</div>`:''}</div></div>`).join('');
 }
 
 /* ===== drawer / init ===== */
