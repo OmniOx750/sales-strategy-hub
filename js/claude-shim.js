@@ -128,8 +128,11 @@ addEventListener('hashchange',()=>{try{parent.postMessage({hub:'route',route:loc
   const hn=x=>String(x||'').replace(/\s|\(.*?\)|㈜|주식회사/g,'').replace(/^(의료법인|학교법인|재단법인|사회복지법인|의료재단|의\))/,'').replace(/^.{0,12}?(의료재단|학원|재단|법인)/,'');
   async function hosp(d){const R=d.sheets[0].rows,H={};(R[0]||[]).forEach((h,i)=>H[String(h).trim()]=i);if(H['요양기관명']==null)throw new Error('요양기관명 열이 없음');
     let inst=[];try{inst=install(await ds('install')).rows}catch(_){}
-    const im={};inst.forEach(([nm,dl,,,q])=>{const k=hn(nm);if(!k)return;const o=im[k]||(im[k]={u:0,dl:'',sv:nm});o.u+=q;if(!o.dl&&dl&&dl!=='직판')o.dl=dl});const ik=Object.keys(im),used={};
-    const rows=R.slice(1).filter(r=>r&&r[H['요양기관명']]).map(r=>{const nm=String(r[H['요양기관명']]).trim(),k=hn(nm);let m=im[k];if(m)used[k]=1;if(!m&&k.length>=4){const c=ik.find(x=>x.length>=4&&(x.includes(k)||k.includes(x))&&Math.min(x.length,k.length)>=Math.max(x.length,k.length)*0.7&&!used[x]);if(c)used[c]=1;if(c)m=im[c]}
+    const im={};inst.forEach(([nm,dl,,,q])=>{const k=hn(nm);if(!k)return;const o=im[k]||(im[k]={u:0,dl:'',sv:nm});o.u+=q;if(!o.dl&&dl&&dl!=='직판')o.dl=dl});
+    /* 설치 조사 병원 1곳 → 심평원 병원 1곳 (같은 이름 우선, 없으면 이름이 서로 포함되는 병원 중 길이가 가장 가까운 곳 · 중복 배정 없음) */
+    const HR=R.slice(1).filter(r=>r&&r[H['요양기관명']]),hk=HR.map(r=>hn(r[H['요양기관명']])),asg={};
+    Object.keys(im).forEach(k=>{let j=hk.findIndex((h,i)=>h===k&&asg[i]==null);if(j<0&&k.length>=4){let best=-1,bd=1e9;hk.forEach((h,i)=>{if(asg[i]!=null||h.length<4||!(h.includes(k)||k.includes(h)))return;const d=Math.abs(h.length-k.length);if(d<bd){bd=d;best=i}});j=best}if(j>=0)asg[j]=k});
+    const rows=HR.map((r,i)=>{const nm=String(r[H['요양기관명']]).trim(),m=asg[i]!=null?im[asg[i]]:null;
       const g=k=>H[k]!=null?+r[H[k]]||0:0;return[nm,r[H['종별']]||'G',String(r[H['시도']]||''),String(r[H['시군구']]||''),g('일반병상'),g('중환자병상'),g('응급병상'),m?m.u:0,m?m.dl:'',m?m.sv:'',g('인공호흡기'),g('고압산소치료기'),g('의사수'),String(r[H['ykiho']]||''),g('신생아중환자병상')]});
     if(!rows.length)throw new Error('병원 행 없음');
     const dens={};['S','G'].forEach(t=>{const c=rows.filter(r=>r[1]===t&&r[7]>0),b=c.reduce((a,r)=>a+r[4]+r[5],0);dens[t]=b?Math.round(c.reduce((a,r)=>a+r[7],0)/b*10000)/100:1});
