@@ -18,14 +18,15 @@
 - 해외 데이터는 별도 시트 "MEKICS 해외 영업 데이터 (Hub에서 분리 · 2026-11-30)" (ID `1YucXYqx_u_P3hNBUFiYs6Sd-Hf7qS3peS1UboDK_6PI`)로 옮김 — 해외용은 추후 별도 구축.
 
 ## 화면 구성 (2026-12-01 개편 · 아티팩트 기반)
-- 사이드바(기존 글래스 디자인 · 섹션 접기/펴기): Overview / Basic Information(Market · Distributor · 설치 현황) / Sales Strategy(Positioning · Approach · Target) / Sales Performance(Dashboard · Distributor Performance · Feedback) / 영업 관리(타깃 병원 · 과제 · 영업 기회 · 거래처 · 활동 기록) / 자료(영업자료 · 설정) / **제품**(기존 제품 페이지) / **바로가기**(전시·학회 캘린더)
-- 본문 입력값은 `Store` 탭(컬렉션 · ID · JSON)에 저장. 편집은 본문 오른쪽 아래 '편집 모드' 스위치
+- 사이드바(기존 글래스 디자인 · 섹션 접기/펴기): Overview / Basic Information(Market · Distributor · 설치 현황) / Sales Strategy(Positioning · Approach · Target) / Sales Performance(Dashboard · Distributor Performance · Feedback) / 영업 관리(타깃 병원 · 과제 · 영업 기회 · 거래처 · 활동 기록) / 자료(영업자료) / **제품**(기존 제품 페이지) / **바로가기**(전시·학회 캘린더) / 맨 아래 묶음: 설정·기준 목록(편집 모드에서만 보임) · 편집 모드 스위치 · Google 연동
+- 본문 입력값은 `Store` 탭(컬렉션 · ID · JSON)에 저장. 편집은 사이드바 아래 '편집 모드' 스위치
+- 활동 기록: 목록 / 캘린더(월 단위, 날짜를 누르면 그날 활동) 전환
 - 아티팩트에 입력돼 있던 값(과제 · 영업 기회 · 대리점 · 전략 · 시장 · 목표 등 116건)은 2026-12-01 Store 탭으로 이관 완료. 대리점 ID = 'D'+md5(이름)[:6] (아티팩트 규칙)
 - AI 문장 생성(최종 전략 만들기 · 아이디어 제안) = Apps Script `action=ai` → Google Gemini. 키는 Apps Script 스크립트 속성 `GEMINI_API_KEY`(코드·저장소에 넣지 말 것), 모델은 Settings `geminiModel`(비우면 Code.gs `GEMINI_MODELS_` 순서로 자동 시도 · 혼잡하면 다음 모델)
 - 본문 카드는 글래스 톤(app.html의 `html.embed` 스타일)
 - 활동 기록에는 `Activities` 탭(비즈메카 동기화)이 읽기 전용으로 함께 표시
 - **원본 데이터 = Google 시트** (Hub DB `Settings`의 `ds_*` = 시트ID|탭이름, 서버 `action=dataset` → `js/claude-shim.js`가 화면 형식으로 변환)
-  - `ds_sales` → "MEKICS 매출 DB (Data-STD · Hub 원본)" `10W5Mnk9OQ2ovU_4yFipXw-AmTQalyJHONKFamIau-Fk` · `Data-STD` 탭 (서버가 국내 행 + 필요한 열만 보냄). 매달 이 탭에 새 데이터를 붙여 넣으면 반영
+  - `ds_sales` → "MEKICS 매출 DB (Data-STD · Hub 원본)" `10W5Mnk9OQ2ovU_4yFipXw-AmTQalyJHONKFamIau-Fk` · `Data-STD` 탭 (서버가 국내 행 + 필요한 열만 보냄). 2026-12-01 "계획 대비 매출.xlsx"의 `2026 매출`(국내 2024.01~2026.09)로 교체, 이전 탭은 `Data-STD (이전 · ~2026-12-01)`. 매달 이 탭에 새 데이터를 붙여 넣으면 반영
   - `ds_install` · `ds_hira` → "MEKICS OmniOx 설치현황 · 서킷 청구 (Hub 원본)" `1jPy0riizaSu478SQ5BNvuR1yIybn_DVWXA-vpKEDhr0` · `2026 OmniOx 설치현황` / `서킷 치료재료 청구수량` 탭
   - 병원 목록(타깃 병원 · `ds_hosp`)은 아직 미연결
   - 데이터 자체는 저장소에 넣지 않음 (Public 저장소)

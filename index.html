@@ -463,6 +463,18 @@ svg text{font-family:Inter,"Noto Sans KR","Noto Color Emoji",sans-serif}
 .edit-sw.on .sw{background:linear-gradient(135deg,#3973f6,#8069e8)}.edit-sw.on .sw i{left:16px}
 .edit-sw .tx{min-width:0}.edit-sw b{display:block;font-size:13px;color:#192238}.edit-sw small{display:block;font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .edit-sw.on b{color:var(--primary)}
+/* 사이드바 아래 묶음: 설정(편집 모드에서만) · 편집 스위치 · Google 연동 — 폭·둥글기·간격 통일 */
+.side-tools{margin-top:auto;padding-top:12px;display:flex;flex-direction:column;gap:8px}
+.side-tools>*{margin:0!important;width:100%;box-sizing:border-box;border-radius:14px;padding:10px 12px}
+.side-tools .side-set{border:1px solid rgba(255,255,255,.85);background:rgba(255,255,255,.55);box-shadow:0 6px 18px rgba(54,49,85,.06);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.side-tools .side-set.active{background:rgba(255,255,255,.82);color:var(--primary)}
+.side-tools .side-set[hidden],.side-tools .edit-sw[hidden]{display:none}
+.side-set .st-tag{margin-left:auto;font-size:10px;font-weight:700;color:var(--primary);background:rgba(57,115,246,.1);border-radius:8px;padding:2px 7px}
+.side-tools .side-foot{border:1px solid rgba(255,255,255,.85);background:rgba(255,255,255,.55);box-shadow:0 6px 18px rgba(54,49,85,.06)}
+/* 사이드바 섹션 간격 통일 */
+.side-nav .nav-sec{padding:2px 0}
+.side-nav .nav-sec+.nav-sec{padding-top:6px;margin-top:2px}
+.side-nav .nav-body{gap:2px}
 /* 국내 영업 관리 화면(app.html)을 본문에 꽉 차게 */
 body.appmode .topbar{display:none}
 #view-app iframe{display:block;width:100%;height:calc(100vh - 36px);border:0;background:transparent;border-radius:18px}
@@ -517,7 +529,6 @@ body.appmode .main{padding-top:18px;padding-bottom:0}
       <button class="nav-head" onclick="toggleNav('res')"><span class="nh-t">자료</span><span class="nh-s">RESOURCES</span><span class="chev">▾</span></button>
       <div class="nav-body">
         <button class="nav-item" data-view="app" data-r="library"><span class="nm">영업자료</span></button>
-        <button class="nav-item" data-view="app" data-r="settings"><span class="nm">설정 · 기준 목록</span></button>
       </div>
     </div>
     <div class="nav-sec" data-sec="products">
@@ -531,8 +542,11 @@ body.appmode .main{padding-top:18px;padding-bottom:0}
       </div>
     </div>
     </nav>
+    <div class="side-tools">
+    <button class="nav-item side-set" id="setNav" hidden data-view="app" data-r="settings"><span class="nm">설정 · 기준 목록</span><span class="st-tag">편집</span></button>
     <button class="edit-sw" id="editSw" hidden onclick="toggleEditMode()"><span class="sw"><i></i></span><span class="tx"><b id="editSwT">보기 모드</b><small id="editSwS">눌러서 편집 모드로</small></span></button>
     <div class="side-foot"><b><span class="gsrc"><i></i></span> Google 연동</b>입력 = Google Sheets<br>영업자료 = Google Drive<br>누가 고쳐도 모두에게 같이 보여요.</div>
+    </div>
   </aside>
 
   <main class="main">
@@ -646,7 +660,7 @@ function goApp(r,fromChild){appR=APP_ROUTES.includes(r)?r:'home';cur.view='app';
   const f=$('#appFrame');if(!fromChild){if(!f.src||f.src==='about:blank'||!/app\.html/.test(f.src))f.src='app.html?v=20261201f#'+appR;else{try{f.contentWindow.location.hash=appR}catch(e){f.src='app.html?v=20261201f#'+appR}}}
   try{history.replaceState(null,'','#'+appR)}catch(e){}}
 function toggleEditMode(){const f=$('#appFrame');if(cur.view!=='app'){goApp(appR||'home')}try{f.contentWindow.postMessage({hub:'toggleEdit'},'*')}catch(e){}}
-function setEditSw(perm,on){const b=$('#editSw');if(!b)return;b.hidden=!perm;b.classList.toggle('on',!!on);$('#editSwT').textContent=on?'편집 모드':'보기 모드';$('#editSwS').textContent=on?'입력·수정 가능 · 칸을 벗어나면 저장':'눌러서 편집 모드로'}
+function setEditSw(perm,on){const b=$('#editSw');if(!b)return;b.hidden=!perm;const sn=$('#setNav');if(sn){sn.hidden=!(perm&&on);if(!on&&cur.view==='app'&&appR==='settings')goApp('home')}b.classList.toggle('on',!!on);$('#editSwT').textContent=on?'편집 모드':'보기 모드';$('#editSwS').textContent=on?'입력·수정 가능 · 칸을 벗어나면 저장':'눌러서 편집 모드로'}
 window.addEventListener('message',e=>{const d=e.data||{};if(d.hub==='edit')setEditSw(d.perm,d.on);if(d.hub==='route'&&cur.view==='app')goApp(d.route,true);if(d.hub==='needKey'&&!getKey())showGate()});
 function go(view,p){if(view==='app')return goApp(p);document.body.classList.remove('appmode');const prev=cur.view+'|'+cur.p;cur.view=view;if(p)cur.p=p;const moved=prev!==cur.view+'|'+cur.p||!go._done;go._done=true;if(moved)cur.cat='전체';const keepY=window.scrollY;
   $$('.view').forEach(v=>v.classList.toggle('active',v.id==='view-'+view));
