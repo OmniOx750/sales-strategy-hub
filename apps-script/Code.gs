@@ -395,11 +395,14 @@ function hiraUrl_(base, params) {
   const key = PropertiesService.getScriptProperties().getProperty('HIRA_SERVICE_KEY');
   if (!key) throw new Error('심평원 키가 없습니다 (스크립트 속성 HIRA_SERVICE_KEY)');
   const q = Object.assign({ _type: 'json' }, params);
-  return base + '?serviceKey=' + encodeURIComponent(key.trim()) + '&' + Object.keys(q).map(k => k + '=' + encodeURIComponent(q[k])).join('&');
+  const k = key.trim(); /* Encoding 키(%포함)를 넣었으면 그대로, Decoding 키면 인코딩 */
+  return base + '?serviceKey=' + (/%[0-9A-Fa-f]{2}/.test(k) ? k : encodeURIComponent(k)) + '&' + Object.keys(q).map(k => k + '=' + encodeURIComponent(q[k])).join('&');
 }
 function hiraParse_(res) {
   const t = res.getContentText();
   let j; try { j = JSON.parse(t); } catch (e) { throw new Error('심평원 응답 오류 ' + res.getResponseCode() + ': ' + t.slice(0, 300)); }
+  const oe = ((j.OpenAPI_ServiceResponse || {}).cmmMsgHeader) || null;
+  if (oe) throw new Error('공공데이터포털 ' + oe.returnReasonCode + ': ' + oe.errMsg + ' (' + (oe.returnAuthMsg || '') + ')');
   const h = (j.response || {}).header || {};
   if (h.resultCode && h.resultCode !== '00') throw new Error('심평원 ' + h.resultCode + ': ' + (h.resultMsg || ''));
   const b = (j.response || {}).body || {}, it = (b.items || {}).item;
