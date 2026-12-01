@@ -31,7 +31,9 @@
   const ACTK={미팅:'visit',데모:'demo',전시회:'show',학회:'show',출장:'trip',보고:'report',자료:'etc',메일:'etc'};
   function bzActs(rows){const o={};(rows||[]).forEach(r=>{if(!r.id||!r.date)return;o['TAB-'+r.id]={date:String(r.date).slice(0,10),type:ACTK[r.type]||'etc',hosp:r.title||'',memo:[r.type,r.desc,r.owner].filter(Boolean).join(' · '),result:r.result||'',fromSheet:true}});return o}
   function apply(d){const docs=d.docs||{};Object.keys(docs).forEach(c=>{cache[c]={...docs[c]}});cache.acts={...bzActs(d.acts),...(cache.acts||{})};window.__hubMe=d.me||''}
-  function load(){return loaded||(loaded=jsonp({action:'store'}).then(d=>{apply(d);return true}))}
+  /* 첫 연결이 잠깐 실패해도(쿠키·네트워크) 최대 4번 다시 시도, 실패를 붙잡아 두지 않음 */
+  async function loadTry(){let e;for(let i=0;i<4;i++){try{const d=await jsonp({action:'store'});apply(d);return true}catch(x){e=x;if(x.code==='permission_denied')break;await new Promise(r=>setTimeout(r,1200*(i+1)))}}throw e}
+  function load(){return loaded||(loaded=loadTry().catch(e=>{loaded=null;throw e}))}
   const snapOf=c=>({docs:Object.entries(cache[c]||{}).map(([id,v])=>({id,data:()=>({...v})})),metadata:{fromCache:false}});
   const dsnapOf=(c,id)=>{const v=cache[c]?.[id];return{exists:!!v,id,data:()=>v?{...v}:undefined,metadata:{fromCache:false}}};
   function emit(c,id){const sig=JSON.stringify(cache[c]||{});if(lastSig[c]!==sig){lastSig[c]=sig;(colSubs[c]||[]).forEach(f=>f(snapOf(c)))}
