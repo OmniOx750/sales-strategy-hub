@@ -366,6 +366,13 @@ function gemini_(prompt) {
   const parts = (((body.candidates || [])[0] || {}).content || {}).parts || [];
   return parts.map(x => x.text || '').join('').trim();
 }
+/** 이 키로 쓸 수 있는 Gemini 모델 목록 (편집기에서 실행 → 로그) */
+function listGeminiModels() {
+  const key = PropertiesService.getScriptProperties().getProperty('GEMINI_API_KEY');
+  const res = UrlFetchApp.fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200', { headers: { 'x-goog-api-key': key }, muteHttpExceptions: true });
+  const b = JSON.parse(res.getContentText() || '{}');
+  Logger.log(res.getResponseCode() + ' ' + (b.models || []).filter(m => (m.supportedGenerationMethods || []).indexOf('generateContent') >= 0).map(m => m.name.replace('models/', '')).join(', '));
+}
 /** 편집기에서 1회 실행 → 외부 서비스(Gemini) 호출 권한 승인 + 키 확인 */
 function testGemini() { Logger.log(gemini_('한 문장으로 인사해 주세요.')); }
 
