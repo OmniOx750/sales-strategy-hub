@@ -7,7 +7,7 @@
  * 드라이브에 자료를 올리면 refreshDriveIndex()가 (매일 자동, 또는 수동 실행) 목록을 갱신합니다.
  */
 const HUB = Object.freeze({
-  VERSION: '2.3.0',
+  VERSION: '2.3.1',
   TITLE: 'MEKICS Sales Strategy Hub DB',
   TZ: 'Asia/Seoul',
   TABS: {
@@ -351,11 +351,16 @@ function gemini_(prompt) {
   if (!key) throw new Error('AI 키가 아직 설정되지 않았습니다 (GEMINI_API_KEY)');
   if (!prompt) throw new Error('빈 요청');
   const model = String(getSetting_('geminiModel') || 'gemini-3.8-flash');
-  const res = UrlFetchApp.fetch('https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent', {
-    method: 'post', contentType: 'application/json', muteHttpExceptions: true, headers: { 'x-goog-api-key': key },
-    payload: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: prompt }] }], generationConfig: { temperature: 0.6, maxOutputTokens: 2048 } })
-  });
-  const code = res.getResponseCode(), body = JSON.parse(res.getContentText() || '{}');
+  let res, code = 0, body = {};
+  for (let i = 0; i < 4; i++) { /* 503(일시적 혼잡) · 500은 잠시 뒤 다시 시도 */
+    res = UrlFetchApp.fetch('https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent', {
+      method: 'post', contentType: 'application/json', muteHttpExceptions: true, headers: { 'x-goog-api-key': key },
+      payload: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: prompt }] }], generationConfig: { temperature: 0.6, maxOutputTokens: 2048 } })
+    });
+    code = res.getResponseCode(); try { body = JSON.parse(res.getContentText() || '{}'); } catch (e) { body = {}; }
+    if (code !== 503 && code !== 500) break;
+    Utilities.sleep(1500 * (i + 1));
+  }
   if (code === 429) throw new Error('rate_limited');
   if (code >= 300) throw new Error('Gemini 오류 ' + code + ': ' + ((body.error && body.error.message) || ''));
   const parts = (((body.candidates || [])[0] || {}).content || {}).parts || [];
