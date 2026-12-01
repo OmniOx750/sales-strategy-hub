@@ -345,12 +345,12 @@ function readTab_(name) {
 /* ===================== AI (Google Gemini) =====================
  * 사이트의 '최종 전략 만들기' · '아이디어 제안 받기'가 쓰는 문장 생성.
  * API 키는 코드에 넣지 않고 프로젝트 설정 → 스크립트 속성 GEMINI_API_KEY 에 저장 (저장소 Public).
- * 모델은 Settings 탭 geminiModel 로 바꿀 수 있음 (기본 gemini-2.5-flash). */
+ * 모델은 Settings 탭 geminiModel 로 바꿀 수 있음 (기본 gemini-3.8-flash). */
 function gemini_(prompt) {
   const key = PropertiesService.getScriptProperties().getProperty('GEMINI_API_KEY');
   if (!key) throw new Error('AI 키가 아직 설정되지 않았습니다 (GEMINI_API_KEY)');
   if (!prompt) throw new Error('빈 요청');
-  const model = String(getSetting_('geminiModel') || 'gemini-2.5-flash');
+  const model = String(getSetting_('geminiModel') || 'gemini-3.8-flash');
   const res = UrlFetchApp.fetch('https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent', {
     method: 'post', contentType: 'application/json', muteHttpExceptions: true, headers: { 'x-goog-api-key': key },
     payload: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: prompt }] }], generationConfig: { temperature: 0.6, maxOutputTokens: 2048 } })
