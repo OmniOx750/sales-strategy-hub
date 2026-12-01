@@ -217,7 +217,7 @@ html.embed .seg button:not([aria-pressed=true]),html.embed .tabs button,html.emb
 
 </style>
 <script>if(window!==window.top)document.documentElement.classList.add('embed')</script>
-<script src="js/claude-shim.js?v=20261201jf"></script>
+<script src="js/claude-shim.js?v=20261201id"></script>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
 <div class="app">
 <aside class="side" id="side"></aside>
@@ -1338,7 +1338,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]
   else if(act==='open'){const og=b.dataset.g||'';S.open[c]=S.open[c]===id&&(S.openG||'')===og?null:id;S.openG=og;S.confirmDel=null;render()}
   else if(act==='new'){const nid=newId(c==='dists'?'D':c==='prods'?'P':c==='comps'?'C':c==='strats'?'G':'X');const base={dists:{start:TODAY,groups:S.df.grp!=='all'?[S.df.grp]:[]},prods:{group:S.pf.grp!=='all'?S.pf.grp:'OX'},comps:{},cprods:S.cell&&route()==='market'?{group:S.cell.g,depts:S.cell.d!=='ALL'?[S.cell.d]:[]}:{},strats:{year:S.year,status:'plan',group:S.af.grp!=='all'?S.af.grp:'OX',actions:[]}}[c]||{};
     if(await write(`${c}/${nid}`,{name:'',...base,createdAt:Date.now(),...stamp()})){S[c][nid]=S[c][nid]||{id:nid,name:'',...base};S.open[c]=nid;render();setTimeout(()=>document.querySelector(`[data-w="${c}:${nid}:name"]`)?.focus(),60)}}
-  else if(act==='tog'){const d=S[c][id];if(!d)return;const a=arr(d[b.dataset.f]);const v=b.dataset.v;const nv=a.includes(v)?a.filter(x=>x!==v):[...a,v];S[c][id]={...d,[b.dataset.f]:nv};render();write(`${c}/${id}`,{[b.dataset.f]:nv,...stamp()})}
+  else if(act==='tog'){const d=S[c][id];if(!d)return;const a=arr(d[b.dataset.f]);const v=b.dataset.v;const nv=a.includes(v)?a.filter(x=>x!==v):[...a,v];S[c][id]={...d,[b.dataset.f]:nv};if(c==='dists'&&b.dataset.f==='groups'&&S.open.dists===id&&S.df.grp==='all'){const nd=S[c][id];S.openG=isFull(nd)?'FULL':isPart(nd)?'PART':(G.find(([g])=>arr(nd.groups).includes(g))||['NONE'])[0]}render();if(c==='dists'&&b.dataset.f==='groups')setTimeout(()=>document.querySelector('tr.on')?.scrollIntoView({block:'nearest'}),0);write(`${c}/${id}`,{[b.dataset.f]:nv,...stamp()})}
   else if(act==='pick'){const d=S[c][id];if(!d)return;const ch={[b.dataset.f]:b.dataset.v};if(c==='opps'&&b.dataset.f==='stage'&&b.dataset.v==='lost'&&d.stage!=='lost')ch.lostAt=d.stage||'find';if(c==='dists'&&b.dataset.f==='status'){if(b.dataset.v==='active'&&!d.start&&!d.fromDB)ch.start=TODAY;if(b.dataset.v==='end'&&!d.endedAt)ch.endedAt=TODAY}S[c][id]={...d,...ch};render();write(`${c}/${id}`,{...ch,...stamp()});if(ch.start||ch.endedAt)toast(ch.start?'계약 시작일을 오늘로 넣었어요. 필요하면 고쳐 주세요':'계약 종료일을 오늘로 넣었어요. 필요하면 고쳐 주세요')}
   else if(act==='delAsk'){S.confirmDel=c+':'+id;render()}
   else if(act==='delNo'){S.confirmDel=null;render()}
