@@ -39,7 +39,7 @@
 - 샘플 데이터는 2026-12-01 전부 삭제함(백업: 시트 ID `12u8xJav67pG_C2-6soF4wB4w5PSf14jwpZj68DBXmdg`). 화면 코드에도 샘플(전략·경쟁사·활동)을 다시 넣지 말 것 — 비어 있으면 빈 상태 안내가 보임.
 
 ## 사이트에서 입력
-- Basic Information(과별 기초 정보)·프로젝트·영업 기회·거래처·담당자·활동 기록은 사이트 화면에서 추가/수정/삭제 가능 (API `action=save|delete`, 쓰기 가능 탭: Strategy·MarketDept·MarketComp·MarketEnv·Projects·Opportunities·Accounts·Contacts·Activities·Demos)
+- Basic Information(과별 기초 정보)·프로젝트·영업 기회·거래처·담당자·활동 기록은 사이트 화면에서 추가/수정/삭제 가능 (API `action=save|delete`, 쓰기 가능 탭: Products(제품명·모델·포지셔닝·특장점, 삭제 불가)·Strategy·MarketDept·MarketComp·MarketEnv·Projects·Opportunities·Accounts·Contacts·Activities·Demos)
 - 수정자(updatedBy)는 회사 계정 이메일로 자동 기록
 
 ## 수정 규칙

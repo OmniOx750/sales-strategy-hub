@@ -7,7 +7,7 @@
  * 드라이브에 자료를 올리면 refreshDriveIndex()가 (매일 자동, 또는 수동 실행) 목록을 갱신합니다.
  */
 const HUB = Object.freeze({
-  VERSION: '1.5.0',
+  VERSION: '1.6.0',
   TITLE: 'MEKICS Sales Strategy Hub DB',
   TZ: 'Asia/Seoul',
   TABS: {
@@ -123,7 +123,7 @@ function readAll_() {
 }
 
 /* ===================== 저장 / 삭제 (사이트에서 입력) ===================== */
-const WRITABLE_ = ['Strategy','MarketDept','MarketComp','MarketEnv','Projects','Opportunities','Accounts','Contacts','Activities','Demos'];
+const WRITABLE_ = ['Products','Strategy','MarketDept','MarketComp','MarketEnv','Projects','Opportunities','Accounts','Contacts','Activities','Demos'];
 function saveRow_(tab, obj) {
   if (WRITABLE_.indexOf(tab) < 0) throw new Error('저장할 수 없는 탭입니다: ' + tab);
   const keys = HUB.TABS[tab], sh = ensureSheet_(getSpreadsheet_(), tab), lock = LockService.getScriptLock();

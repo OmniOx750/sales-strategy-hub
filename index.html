@@ -440,6 +440,7 @@ svg text{font-family:Inter,"Noto Sans KR","Noto Color Emoji",sans-serif}
 @media (max-width:860px){.nav-head,.sub-head{display:none}.side-nav,.nav-body,.sub-body,.prod-nav{flex-direction:row;flex-wrap:wrap}.nav-sec.folded .nav-body,.nav-sub.folded .sub-body{display:flex}.sub-body{margin:0;padding:0;border:0}}
 .p-teal{background:#e0f5f2;color:#0f8a7a}
 .brand-mark img{width:30px;height:auto;display:block}
+.p-edit{margin-left:auto;align-self:flex-start;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -805,8 +806,8 @@ function renderProduct(){
   const t=ss.reduce((a,s)=>a+s.target,0),a=ss.reduce((a,s)=>a+s.actual,0);
   $('#view-product').innerHTML=`
   <div class="p-hero">
-   <div class="card"><div class="p-title"><div class="pi">${p.icon}</div><div><h2>${p.name}</h2><div class="model">${p.model}</div></div></div>
-    <div class="env" style="margin-top:14px"><div class="k">POSITIONING</div><div class="v">${p.position||'<span class=muted>포지셔닝 문장 미등록 · 시트 Products 탭에서 입력</span>'}</div></div>
+   <div class="card"><div class="p-title"><div class="pi">${p.icon}</div><div style="flex:1;min-width:0"><h2>${p.name}</h2><div class="model">${p.model}</div></div><button class="btn sm p-edit" onclick="editProduct('${p.id}')" title="제품명 · 모델 · 포지셔닝 · 특장점 수정">✎ 수정</button></div>
+    <div class="env" style="margin-top:14px"><div class="k">POSITIONING</div><div class="v">${p.position||'<span class=muted>포지셔닝 문장 미등록 · 오른쪽 위 ✎ 수정에서 입력</span>'}</div></div>
     <div class="usp">${p.usp.map(u=>`<span>✦ ${u}</span>`).join('')}</div></div>
    <div class="card"><h3>제품 라이프사이클</h3><div class="card-sub">론칭 준비 → 개량 → 확산</div>
     <div class="lc-track" style="margin-top:12px">${STAGES.map((s,i)=>`<div class="lc-step ${i+1===p.stage?'on':i+1<p.stage?'done':''}"><b>${i+1<p.stage?'✓ ':i+1===p.stage?'● ':''}${s[0]}</b><small>${s[1]}</small></div>`).join('')}</div>
@@ -923,7 +924,7 @@ function field(f,v){const [k,label,type,opts,wide]=f;v=v==null?'':String(v);
 function formDrawer(title,tab,fields,obj,after){if(!needLive())return;obj=obj||{};
   openDrawer(`<h2>${title}</h2><div class="muted" style="font-size:12px">저장하면 Google 시트 <b>${tab}</b> 탭에 바로 반영돼요.</div>
    <form class="form" id="crmForm"><div class="two">${fields.map(f=>field(f,obj[f[0]])).join('')}</div>
-   <div style="display:flex;gap:8px"><button class="btn primary" type="submit">저장</button>${obj.id?`<button class="btn" type="button" id="delBtn" style="margin-left:auto;color:var(--red)">삭제</button>`:''}</div></form>`);
+   <div style="display:flex;gap:8px"><button class="btn primary" type="submit">저장</button>${obj.id&&tab!=='Products'?`<button class="btn" type="button" id="delBtn" style="margin-left:auto;color:var(--red)">삭제</button>`:''}</div></form>`);
   $('#crmForm').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target),o={...(obj._set||{}),...(obj.id?{id:obj.id}:{})};fields.forEach(([k])=>o[k]=f.get(k));const r=await saveRow(tab,o);if(r){closeDrawer();after&&after(r)}};
   const del=$('#delBtn');if(del){let armed=false;del.onclick=()=>{if(!armed){armed=true;del.textContent='한 번 더 누르면 삭제';return}deleteRow(tab,obj.id)}}}
 const prodOpts=()=>[['','(선택)'],...DATA.products.map(p=>[p.id,p.name])];
@@ -1050,7 +1051,7 @@ function ftype(name,mime){const n=String(name).toLowerCase(),m=String(mime);
   if(/\.(mp4|mov|avi)$/.test(n)||m.startsWith('video'))return'MP4';if(/\.(jpe?g|png|gif|tif|psd)$/.test(n)||m.startsWith('image'))return'IMG';if(/\.(zip|rar|7z)$/.test(n))return'ZIP';if(/\.ai$/.test(n))return'AI';return'DOC'}
 function applyLive(d){
   const st=DATA.materials.filter(m=>m.cat==='ST');
-  DATA.products=d.Products.filter(p=>String(p.active).toUpperCase()!=='FALSE').sort((a,b)=>(+a.order||99)-(+b.order||99)).map(p=>({id:String(p.id),grp:p.group||'기타',name:p.name,model:p.model||'',icon:p.icon||'📦',stage:+p.stage||1,folder:p.driveFolderId,position:p.position||'',usp:String(p.usp||'').split('|').map(x=>x.trim()).filter(Boolean),sub:{}}));
+  DATA.products=d.Products.filter(p=>String(p.active).toUpperCase()!=='FALSE').sort((a,b)=>(+a.order||99)-(+b.order||99)).map(p=>({id:String(p.id),grp:p.group||'기타',name:p.name,model:p.model||'',icon:p.icon||'📦',stage:+p.stage||1,folder:p.driveFolderId,position:p.position||'',usp:String(p.usp||'').split('|').map(x=>x.trim()).filter(Boolean),sub:{},raw:p}));
   [...new Set(DATA.products.map(p=>p.grp))].forEach(g=>{if(!GRPS.includes(g))GRPS.push(g)});
   const mats=[];
   (d.driveIndex||[]).forEach(r=>{const p=DATA.products.find(x=>x.id===String(r.product));if(!p)return;const code=String(r.folderCode).padStart(2,'0');
@@ -1073,6 +1074,9 @@ function applyLive(d){
   META={sheetUrl:d.sheetUrl,indexUpdated:d.indexUpdated,hasSample:DATA.strategy.some(s=>s.sample)};LIVE=true;
 }
 /* 소모품 묶음: Circuit + Cannula → 한 제품으로 표시 (드라이브 폴더 · 자료는 둘 다 모아서 보여줌) */
+/* 제품 정보(이름 · 모델 · 포지셔닝 · 특장점) 사이트에서 수정 → Products 탭 */
+const F_PROD=()=>[['name','제품명'],['model','모델 · 한 줄 설명',null,null,1],['icon','아이콘(이모지)'],['stage','라이프사이클','select',[['1','1 론칭 준비'],['2','2 개량'],['3','3 확산']]],['position','POSITIONING (포지셔닝 문장)','textarea',null,1],['usp','특장점 — | 로 구분 (예: 2~60 L/min 유량 | Bi-Flow | Masimo SpO2)','textarea',null,1]];
+function editProduct(id){const p=DATA.products.find(x=>x.id===id);if(!p)return;if(!p.raw)return toast('Google 시트 연결 후 수정할 수 있어요');formDrawer(p.name+' · 제품 정보 수정','Products',F_PROD(),{...p.raw,id:p.raw.id})}
 function productMerge(){return[{into:'circuit',from:['cannula'],name:'Circuit · Cannula',model:'호흡 회로 · 비강 캐뉼라'}]}
 function mergeProducts(){productMerge().forEach(m=>{const base=DATA.products.find(p=>p.id===m.into);if(!base)return;const others=DATA.products.filter(p=>m.from.includes(p.id));if(!others.length&&base.name===m.name)return;
   base.name=m.name;base.model=m.model;base.folders=[base.folder,...others.map(o=>o.folder)].filter(Boolean);
