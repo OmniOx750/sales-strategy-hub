@@ -44,7 +44,7 @@
       say(`일정 ${rows.length}건을 Hub로 넘기는 중… (이 탭이 Hub로 바뀌어요)`);
       const gz = await new Response(new Blob([JSON.stringify({ rows, range: [d2(from), d2(to)] })]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer();
       let bin = ''; const u8 = new Uint8Array(gz); for (let i = 0; i < u8.length; i += 8192) bin += String.fromCharCode.apply(null, u8.subarray(i, i + 8192));
-      location.href = 'https://omniox750.github.io/sales-strategy-hub/#bzdata=' + btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+      location.href = 'https://omniox750.github.io/sales-strategy-hub/?t=' + Date.now() + '#bzdata=' + btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
     };
     if (window.__bzNav) return viaNav();
     say(`일정 ${rows.length}건을 Hub로 보내는 중… (새 창이 열려요)`);
