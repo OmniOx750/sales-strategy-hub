@@ -217,7 +217,7 @@ html.embed .seg button:not([aria-pressed=true]),html.embed .tabs button,html.emb
 
 </style>
 <script>if(window!==window.top)document.documentElement.classList.add('embed')</script>
-<script src="js/claude-shim.js?v=20261201io"></script>
+<script src="js/claude-shim.js?v=20261201ip"></script>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
 <div class="app">
 <aside class="side" id="side"></aside>
@@ -948,13 +948,14 @@ function dimRowsOf(dim,y){const sy=salesY(y),py=salesY(y-1);
   return []}
 const MDL_ALIAS={OMNIOX서킷:'HCIRCUIT',HFT서킷:'HCIRCUIT',VENT서킷:'VCIRCUIT',VENTILATOR서킷:'VCIRCUIT',벤트서킷:'VCIRCUIT'};
 const mdlKey=(v,g)=>{let k=String(v||'').toUpperCase().replace(/[\s\-_·]/g,'').replace(/공통$/,'');if(k==='CIRCUIT'||k==='서킷')k=g==='VT'?'VCIRCUIT':'HCIRCUIT';if(k==='PATIENTMONITOR')k='PMS';return MDL_ALIAS[k]||k};
+const labelCat=l=>{l=String(l||'');return /네뷸|nebul/i.test(l)?'NEBULIZER':/가습|humidif/i.test(l)?'HUMIDIFIER':/컴프레서|compressor/i.test(l)?'COMPRESSOR':''};
 const saleMdl=s=>[s.model,S.prods[s.prod]?.model,S.prods[s.prod]?.name].filter(Boolean).map(mdlKey);
 function pvaCard(y,tg,k){const sy=salesY(y).filter(s=>monOf(s)<=k),pl=tg.plan,rows=arr(pl?.rows),fr=ytdFrac(y),by=tg.by?.group||{},GS=['OX','VT','MN','ETC'];
   const cumOf=r=>{if(r.ma){let v=0;for(let i=1;i<=k;i++)v+=n(r.ma[i])||0;return v}return (n(r.amt)||0)*fr};
   const keyOf=r=>r.key||(r.g+'|'+r.kind+'|'+r.model);
   const gs=GS.map(g=>{const pr=rows.filter(r=>r.g===g),yr=pr.length?pr.reduce((a,r)=>a+(n(r.amt)||0),0):n(by[g]),cum=pr.length?pr.reduce((a,r)=>a+cumOf(r),0):(yr!=null?yr*fr:null),act=sum(sy.filter(s=>grpOf(s)===g));
-   const md={};pr.forEach(r=>{const kk=keyOf(r);(md[kk]=md[kk]||{k:kk,kind:r.kind,label:r.label||r.model,ms:[],yq:0,ya:0,cq:0,ca:0}).ya+=n(r.amt)||0;md[kk].ms.push(r.model);md[kk].yq+=n(r.qty)||0;md[kk].ca+=cumOf(r);md[kk].cq+=r.mq?Object.entries(r.mq).filter(([m])=>+m<=k).reduce((a,[,v])=>a+(n(v)||0),0):(n(r.qty)||0)*fr});
-   const models=Object.values(md).map(x=>{const [,kind,name]=x.k.split('|');const want=new Set([name,x.label,...arr(x.ms)].filter(Boolean).map(v=>mdlKey(v,g))),xs=sy.filter(s=>grpOf(s)===g&&saleKind(s)===kind&&saleMdl(s).some(m=>want.has(m)));return{...x,aq:xs.reduce((a,s)=>a+(n(s.qty)||0),0),aa:sum(xs)}}).sort((a,b)=>b.ya-a.ya);
+   const md={};pr.forEach(r=>{const kk=keyOf(r);(md[kk]=md[kk]||{k:kk,kind:kk.split('|')[1]||r.kind,label:r.label||r.model,ms:[],yq:0,ya:0,cq:0,ca:0}).ya+=n(r.amt)||0;md[kk].ms.push(r.model);md[kk].yq+=n(r.qty)||0;md[kk].ca+=cumOf(r);md[kk].cq+=r.mq?Object.entries(r.mq).filter(([m])=>+m<=k).reduce((a,[,v])=>a+(n(v)||0),0):(n(r.qty)||0)*fr});
+   const models=Object.values(md).map(x=>{const [,kind,name]=x.k.split('|');const lc=labelCat(x.label),gen=kind!=='svc'&&/공통$|^공용$|^기타$/.test(String(name||'').trim()),want=new Set([...(lc?[lc]:gen?[]:[name]),x.label,...arr(x.ms)].filter(Boolean).map(v=>mdlKey(v,g))),xs=sy.filter(s=>grpOf(s)===g&&saleKind(s)===kind&&saleMdl(s).some(m=>want.has(m)));return{...x,aq:xs.reduce((a,s)=>a+(n(s.qty)||0),0),aa:sum(xs)}}).sort((a,b)=>b.ya-a.ya);
    return{g,yr,cum,act,models}}).filter(x=>x.yr||x.act);
   if(!gs.length)return '';
   const T={g:'ALL',yr:gs.reduce((a,x)=>a+(x.yr||0),0)||null,cum:gs.reduce((a,x)=>a+(x.cum||0),0)||null,act:gs.reduce((a,x)=>a+x.act,0)};
