@@ -7,7 +7,7 @@
  * 드라이브에 자료를 올리면 refreshDriveIndex()가 (매일 자동, 또는 수동 실행) 목록을 갱신합니다.
  */
 const HUB = Object.freeze({
-  VERSION: '2.0.0',
+  VERSION: '2.1.0',
   TITLE: 'MEKICS Sales Strategy Hub DB',
   TZ: 'Asia/Seoul',
   TABS: {
@@ -340,11 +340,19 @@ function readDataset_(name) {
   const parts = conf.split('|'), ss = SpreadsheetApp.openById(parts[0].trim());
   let tabs = parts.length > 1 ? parts.slice(1).map(x => x.trim()).filter(String) : [ss.getSheets()[0].getName()];
   if (tabs.indexOf('*') >= 0) tabs = ss.getSheets().map(sh => sh.getName());
-  return { name: name, src: ss.getName(), sheets: tabs.map(t => {
+  return { name: name, src: ss.getName(), url: ss.getUrl(), sheets: tabs.map(t => {
     const sh = ss.getSheetByName(t); if (!sh) return { name: t, rows: [] };
-    const v = sh.getDataRange().getValues();
-    return { name: t, rows: v.map(r => r.map(x => x instanceof Date ? Utilities.formatDate(x, HUB.TZ, 'yyyy-MM-dd') : x)) };
+    let v = sh.getDataRange().getValues().map(r => r.map(x => x instanceof Date ? Utilities.formatDate(x, HUB.TZ, 'yyyy-MM-dd') : x));
+    if (name === 'sales') v = salesSlim_(v);
+    return { name: t, rows: v };
   }) };
+}
+/* 매출 DB는 크기가 커서 사이트에 필요한 열 + 국내 행만 보낸다 */
+function salesSlim_(v) {
+  const hi = v.slice(0, 10).findIndex(r => r.indexOf('매출일') >= 0 && r.indexOf('부서구분') >= 0); if (hi < 0) return v;
+  const need = ['부서구분','매출일','거래처명-국가제외','거래처구분','품목','품목명','매출량','매출액(자사)','영업담당','품목구분','품목세부구분','품목주제구분'];
+  const ix = need.map(k => v[hi].indexOf(k)), dom = ix[0];
+  return [need].concat(v.slice(hi + 1).filter(r => r[dom] === '국내').map(r => ix.map(i => i >= 0 ? r[i] : '')));
 }
 
 /* ===================== 유틸 ===================== */

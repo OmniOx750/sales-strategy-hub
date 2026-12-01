@@ -61,3 +61,55 @@
 })();
 /* Hub 사이드바가 현재 메뉴를 표시하도록 알림 */
 addEventListener('hashchange',()=>{try{parent.postMessage({hub:'route',route:location.hash.slice(1)||'home'},'*')}catch(_){}});
+
+/* ---------- 원본 데이터 = Google 시트 (Hub DB Settings: ds_sales · ds_install · ds_hira) ----------
+   app.html이 'data/*.json'을 읽으면 Apps Script로 시트를 읽어 아티팩트가 쓰던 형식으로 바꿔 준다. */
+(function(){
+  const API='https://script.google.com/a/macros/mekics.com/s/AKfycbxRDN_CAD0KHfEWiQeBpgGCV0HKFtTtD9xtgjAbP1CbqkLJcGLwmu4IMvhwo7p9w1Lo/exec';
+  const key=()=>{try{return localStorage.getItem('mekics_hub_key')||''}catch(_){return ''}};
+  window.__dsInfo=window.__dsInfo||{};
+  function jsonp(params){return new Promise((res,rej)=>{const cb='__ds'+Date.now()+Math.random().toString(36).slice(2,6);const sc=document.createElement('script');
+    const t=setTimeout(()=>{done();rej(new Error('timeout'))},180000);function done(){clearTimeout(t);delete window[cb];sc.remove()}
+    window[cb]=d=>{done();d&&d.ok?res(d):rej(new Error(d&&d.error||'오류'))};sc.onerror=()=>{done();rej(new Error('연결 실패'))};
+    sc.src=API+'?'+Object.entries({...params,key:key(),callback:cb}).map(([k,v])=>k+'='+encodeURIComponent(v)).join('&');document.body.appendChild(sc)})}
+  async function ds(name){const d=await jsonp({action:'dataset',name});if(!d.dataset)throw new Error('미연결');window.__dsInfo[name]={url:d.dataset.url,src:d.dataset.src};return d.dataset}
+  const fnv=s=>{let h=2166136261;for(const c of String(s)){h^=c.codePointAt(0);h=Math.imul(h,16777619)}return (h>>>0).toString(36)};
+  const ymd=v=>{if(v==null||v==='')return '';const x=String(v).trim();if(/^\d{8}$/.test(x))return `${x.slice(0,4)}-${x.slice(4,6)}-${x.slice(6,8)}`;const m=x.match(/^(\d{4})[-./년\s]+(\d{1,2})[-./월\s]+(\d{1,2})/);return m?`${m[1]}-${m[2].padStart(2,'0')}-${m[3].padStart(2,'0')}`:''};
+  const famOf=v=>{const x=String(v||'').trim().toUpperCase();return x==='OMNIOX'?'OX':/^(VENT|VENTILATOR)$/.test(x)?'VT':/^(PMS|PATIENT MONITOR|CMS|OXIMETER)$/.test(x)?'MN':''};
+  const KND={'Product':'equip','Consumable':'acc','Option':'acc'};
+  /* 매출 DB (Data-STD) → 국내만, 품목(OmniOx·Vent·Monitor) · 장비/액세서리/서비스 · 거래처 구분 */
+  function sales(d){let rows=null,hi=-1;for(const sh of d.sheets){const i=sh.rows.slice(0,10).findIndex(r=>r&&r.includes('매출일')&&r.includes('부서구분'));if(i>=0){rows=sh.rows;hi=i;break}}
+    if(!rows)throw new Error('매출일 · 부서구분 열이 없음');const H={};rows[hi].forEach((h,i)=>{if(h!==''&&h!=null&&H[String(h).trim()]==null)H[String(h).trim()]=i});
+    const P={},I={},C={},R={},out=[],items=[],custs=[],reps=[],newP=[],newD=[];
+    for(const r of rows.slice(hi+1)){if(!r||r[H['부서구분']]!=='국내')continue;const dt=ymd(r[H['매출일']]);if(!dt)continue;
+      const a=String(r[H['품목세부구분']]??'').trim(),b=String(r[H['품목주제구분']]??'').trim();let g=famOf(a),fam=a,model=b;if(!g&&famOf(b)){g=famOf(b);fam=b;model=a}if(!g)g='ETC';
+      const k=KND[r[H['품목구분']]]||'svc';if(!model||model==='공용')model=fam||'기타';
+      const key=`${g}|${k}|${model}`;if(!P[key]){const id='F'+g+k[0].toUpperCase()+(model.replace(/[^A-Za-z0-9]/g,'').slice(0,16)||fnv(model));newP.push({id,name:model===fam&&!['공용','기타'].includes(fam)?fam+' 공통':model,group:g,kind:k,model});P[key]=id}
+      const code=r[H['품목']];if(I[code]==null){I[code]=items.length;items.push([code,r[H['품목명']],P[key]])}
+      const cn=String(r[H['거래처명-국가제외']]||'').trim(),ck=r[H['거래처구분']];if(C[cn]==null){let did='';if(ck==='대리점'){did='D'+fnv(cn);newD.push({id:did,name:cn,ctype:ck,groups:[]})}C[cn]=custs.length;custs.push([cn,ck,did])}
+      const rp=H['영업담당']!=null?String(r[H['영업담당']]||''):'';if(R[rp]==null){R[rp]=reps.length;reps.push(rp)}
+      out.push([+dt.replace(/-/g,''),I[code],C[cn],Number(r[H['매출량']])||0,Math.round(Number(r[H['매출액(자사)']])||0),R[rp]])}
+    if(!out.length)throw new Error('국내 매출 없음');
+    const dg={};out.forEach(o=>{const c=custs[o[2]];if(c[2]){const g=newP.find(p=>p.id===items[o[1]][2])?.group;if(['OX','VT','MN'].includes(g))(dg[c[2]]=dg[c[2]]||new Set).add(g)}});newD.forEach(x=>x.groups=[...(dg[x.id]||[])]);
+    let mn=Infinity,mx=0;out.forEach(o=>{if(o[0]<mn)mn=o[0];if(o[0]>mx)mx=o[0]});
+    return{v:1,src:d.src,n:out.length,minDate:mn,maxDate:mx,items,custs,reps,rows:out,prods:newP,dists:newD}}
+  /* OmniOx 설치현황 (병원명 · DB 병원명 · 설치과 · 모델 · 수량 · 담당 대리점) */
+  const UN=['중환자실','일반병동','응급센터','수술실/회복실','신속대응팀'];
+  const norm=m=>{if(m==null)return '';let x=String(m).toUpperCase().replace(/FHT/g,'HFT').replace(/\s/g,'');if(/^\d+(\.0)?$/.test(x))x='HFT'+x.split('.')[0];if(x==='750S')x='HFT750S';return x};
+  function install(d){const sh=d.sheets[0],R=sh.rows,hi=R.findIndex(r=>r&&r.includes('설치과')&&r.includes('수량'));if(hi<0)throw new Error('설치과 · 수량 열이 없음');const H={};R[hi].forEach((h,i)=>H[String(h).trim()]=i);
+    const rows=[];let label='';for(const r of R.slice(hi+1)){const q=Number(r[H['수량']]);const nmx=String(r[H['DB 병원명']]||r[H['병원명']]||'').trim();
+      if(!nmx||nmx==='합계'||!q){const m=String(r[0]||'').match(/(\d{4})년\s*(\d{1,2})월\s*기준/);if(m)label=m[1]+'-'+m[2].padStart(2,'0');continue}
+      const u=String(r[H['설치과']]||'').trim();rows.push([nmx,String(r[H['담당 대리점']]||'직판').trim(),UN.includes(u)?u:'임대 · 기타',norm(r[H['모델']]),q])}
+    if(!rows.length)throw new Error('설치 행 없음');const ym=label||new Date().toISOString().slice(0,7);
+    return{v:1,asOf:new Date(+ym.slice(0,4),+ym.slice(5,7),0).toISOString().slice(0,10),label:`${+ym.slice(0,4)}년 ${+ym.slice(5,7)}월 기준`,src:d.src,rows}}
+  /* 심평원 서킷 청구 (기간 · 청구량 · 청구금액) */
+  function hira(d){const R=d.sheets[0].rows,hi=R.findIndex(r=>r&&r.some(x=>String(x)==='청구량'));if(hi<0)throw new Error('청구량 열이 없음');
+    const qi=[],ai=[];R[hi].forEach((x,i)=>{if(String(x)==='청구량')qi.push(i);if(String(x)==='청구금액')ai.push(i)});const m={};
+    for(const r of R.slice(hi+1)){const t=String(r[0]??'').match(/(\d{4})\D+(\d{1,2})/);if(!t)continue;m[`${t[1]}-${t[2].padStart(2,'0')}`]=[qi.reduce((a,i)=>a+(+r[i]||0),0),ai.reduce((a,i)=>a+(+r[i]||0),0)]}
+    if(!Object.keys(m).length)throw new Error('월별 행 없음');return{v:1,src:d.src,m}}
+  const MAP={'data/sales-db.json':['sales',sales],'data/install.json':['install',install],'data/hira.json':['hira',hira]};
+  const prev=window.fetch;
+  window.fetch=async(url,opt)=>{const u=String(url&&url.url||url),m=MAP[u];if(!m)return prev(url,opt);
+    try{const out=m[1](await ds(m[0]));return new Response(JSON.stringify(out),{status:200,headers:{'Content-Type':'application/json'}})}
+    catch(e){console.warn('[Hub 데이터] '+m[0]+': '+e.message);return new Response('',{status:404})}};
+})();
