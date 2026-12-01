@@ -46,6 +46,7 @@
       set:data=>save(c,id,data),update:data=>save(c,id,data),
       async delete(){if(String(id).startsWith('TAB-'))throw err('permission_denied','비즈메카·시트 일정은 시트에서 지워 주세요');pending++;const before=cache[c]?.[id];if(cache[c])delete cache[c][id];emit(c,id);try{await jsonp({action:'sdel',coll:c,id})}catch(e){if(before)cache[c][id]=before;emit(c,id);throw e}finally{pending--}},
       onSnapshot(cb,onErr){const k=c+'/'+id;(docSubs[k]=docSubs[k]||[]).push(cb);load().then(()=>cb(dsnapOf(c,id)),e=>onErr&&onErr(e));return()=>{docSubs[k]=docSubs[k].filter(f=>f!==cb)}}}}};
+  window.__hubStore={cache,load};
   const user={async id(){await load().catch(()=>{});return window.__hubMe||''},async can(){return !!key()}};
   const assets={async upload(blob){const text=await blob.text();const r=await post({action:'fileSave',name:'hub-'+new Date().toISOString().slice(0,10)+'-'+rid()+'.json',data:text});return{id:r.id}}};
   window.claude={use:async k=>{if(!key()){try{parent.postMessage({hub:'needKey'},'*')}catch(_){}return null}
@@ -73,24 +74,33 @@ addEventListener('hashchange',()=>{try{parent.postMessage({hub:'route',route:loc
     window[cb]=d=>{done();d&&d.ok?res(d):rej(new Error(d&&d.error||'오류'))};sc.onerror=()=>{done();rej(new Error('연결 실패'))};
     sc.src=API+'?'+Object.entries({...params,key:key(),callback:cb}).map(([k,v])=>k+'='+encodeURIComponent(v)).join('&');document.body.appendChild(sc)})}
   async function ds(name){const d=await jsonp({action:'dataset',name});if(!d.dataset)throw new Error('미연결');window.__dsInfo[name]={url:d.dataset.url,src:d.dataset.src};return d.dataset}
-  const fnv=s=>{let h=2166136261;for(const c of String(s)){h^=c.codePointAt(0);h=Math.imul(h,16777619)}return (h>>>0).toString(36)};
+  /* MD5 (아티팩트 원본 데이터의 ID 규칙: 대리점 'D'+md5(이름)[:6]) */
+  function md5(str){const b=new TextEncoder().encode(str),n=((b.length+8>>6)+1)*16,w=new Array(n).fill(0);for(let i=0;i<b.length;i++)w[i>>2]|=b[i]<<(i%4*8);w[b.length>>2]|=0x80<<(b.length%4*8);w[n-2]=b.length*8;
+    const K=[],R=[7,12,17,22,5,9,14,20,4,11,16,23,6,10,15,21];for(let i=0;i<64;i++)K[i]=Math.floor(Math.abs(Math.sin(i+1))*4294967296)|0;
+    let a0=0x67452301,b0=0xefcdab89|0,c0=0x98badcfe|0,d0=0x10325476;
+    for(let o=0;o<n;o+=16){let A=a0,B=b0,C=c0,D=d0;for(let i=0;i<64;i++){let F,g;if(i<16){F=(B&C)|(~B&D);g=i}else if(i<32){F=(D&B)|(~D&C);g=(5*i+1)%16}else if(i<48){F=B^C^D;g=(3*i+5)%16}else{F=C^(B|~D);g=7*i%16}
+      const t=D;D=C;C=B;const x=(A+F+K[i]+w[o+g])|0,r=R[(i>>4)*4+i%4];B=(B+((x<<r)|(x>>>(32-r))))|0;A=t}a0=(a0+A)|0;b0=(b0+B)|0;c0=(c0+C)|0;d0=(d0+D)|0}
+    return [a0,b0,c0,d0].map(v=>{let h='';for(let i=0;i<4;i++)h+=((v>>>(i*8))&255).toString(16).padStart(2,'0');return h}).join('')}
   const ymd=v=>{if(v==null||v==='')return '';const x=String(v).trim();if(/^\d{8}$/.test(x))return `${x.slice(0,4)}-${x.slice(4,6)}-${x.slice(6,8)}`;const m=x.match(/^(\d{4})[-./년\s]+(\d{1,2})[-./월\s]+(\d{1,2})/);return m?`${m[1]}-${m[2].padStart(2,'0')}-${m[3].padStart(2,'0')}`:''};
   const famOf=v=>{const x=String(v||'').trim().toUpperCase();return x==='OMNIOX'?'OX':/^(VENT|VENTILATOR)$/.test(x)?'VT':/^(PMS|PATIENT MONITOR|CMS|OXIMETER)$/.test(x)?'MN':''};
   const KND={'Product':'equip','Consumable':'acc','Option':'acc'};
   /* 매출 DB (Data-STD) → 국내만, 품목(OmniOx·Vent·Monitor) · 장비/액세서리/서비스 · 거래처 구분 */
   function sales(d){let rows=null,hi=-1;for(const sh of d.sheets){const i=sh.rows.slice(0,10).findIndex(r=>r&&r.includes('매출일')&&r.includes('부서구분'));if(i>=0){rows=sh.rows;hi=i;break}}
     if(!rows)throw new Error('매출일 · 부서구분 열이 없음');const H={};rows[hi].forEach((h,i)=>{if(h!==''&&h!=null&&H[String(h).trim()]==null)H[String(h).trim()]=i});
+    const st=(window.__hubStore&&window.__hubStore.cache)||{},byKey={},distBy={};
+    Object.entries(st.prods||{}).forEach(([id,p])=>{if(p&&p.model){const k=`${p.group}|${p.kind==='acc'||p.kind==='svc'?p.kind:'equip'}|${p.model}`;if(!byKey[k]||!/^F/.test(id))byKey[k]=byKey[k]||id}});
+    Object.entries(st.dists||{}).forEach(([id,d])=>{if(d&&d.name&&/^D[0-9a-f]{6}$/.test(id))distBy[String(d.name).trim()]=id});
     const P={},I={},C={},R={},out=[],items=[],custs=[],reps=[],newP=[],newD=[];
     for(const r of rows.slice(hi+1)){if(!r||r[H['부서구분']]!=='국내')continue;const dt=ymd(r[H['매출일']]);if(!dt)continue;
       const a=String(r[H['품목세부구분']]??'').trim(),b=String(r[H['품목주제구분']]??'').trim();let g=famOf(a),fam=a,model=b;if(!g&&famOf(b)){g=famOf(b);fam=b;model=a}if(!g)g='ETC';
       const k=KND[r[H['품목구분']]]||'svc';if(!model||model==='공용')model=fam||'기타';
-      const key=`${g}|${k}|${model}`;if(!P[key]){const id='F'+g+k[0].toUpperCase()+(model.replace(/[^A-Za-z0-9]/g,'').slice(0,16)||fnv(model));newP.push({id,name:model===fam&&!['공용','기타'].includes(fam)?fam+' 공통':model,group:g,kind:k,model});P[key]=id}
+      const key=`${g}|${k}|${model}`;if(!P[key]){let id=byKey[key];if(!id){id='F'+g+k[0].toUpperCase()+(model.replace(/[^A-Za-z0-9]/g,'').slice(0,16)||md5(model).slice(0,6));newP.push({id,name:model===fam&&!['공용','기타'].includes(fam)?fam+' 공통':model,group:g,kind:k,model})}P[key]=id}
       const code=r[H['품목']];if(I[code]==null){I[code]=items.length;items.push([code,r[H['품목명']],P[key]])}
-      const cn=String(r[H['거래처명-국가제외']]||'').trim(),ck=r[H['거래처구분']];if(C[cn]==null){let did='';if(ck==='대리점'){did='D'+fnv(cn);newD.push({id:did,name:cn,ctype:ck,groups:[]})}C[cn]=custs.length;custs.push([cn,ck,did])}
+      const cn=String(r[H['거래처명-국가제외']]||'').trim(),ck=r[H['거래처구분']];if(C[cn]==null){let did='';if(ck==='대리점'){did=distBy[cn]||'D'+md5(cn).slice(0,6);if(!distBy[cn]){distBy[cn]=did;newD.push({id:did,name:cn,ctype:ck,groups:[]})}}C[cn]=custs.length;custs.push([cn,ck,did])}
       const rp=H['영업담당']!=null?String(r[H['영업담당']]||''):'';if(R[rp]==null){R[rp]=reps.length;reps.push(rp)}
       out.push([+dt.replace(/-/g,''),I[code],C[cn],Number(r[H['매출량']])||0,Math.round(Number(r[H['매출액(자사)']])||0),R[rp]])}
     if(!out.length)throw new Error('국내 매출 없음');
-    const dg={};out.forEach(o=>{const c=custs[o[2]];if(c[2]){const g=newP.find(p=>p.id===items[o[1]][2])?.group;if(['OX','VT','MN'].includes(g))(dg[c[2]]=dg[c[2]]||new Set).add(g)}});newD.forEach(x=>x.groups=[...(dg[x.id]||[])]);
+    const dg={};out.forEach(o=>{const c=custs[o[2]];if(c[2]){const pid=items[o[1]][2],g=(newP.find(p=>p.id===pid)||(st.prods||{})[pid]||{}).group;if(['OX','VT','MN'].includes(g))(dg[c[2]]=dg[c[2]]||new Set).add(g)}});newD.forEach(x=>x.groups=[...(dg[x.id]||[])]);
     let mn=Infinity,mx=0;out.forEach(o=>{if(o[0]<mn)mn=o[0];if(o[0]>mx)mx=o[0]});
     return{v:1,src:d.src,n:out.length,minDate:mn,maxDate:mx,items,custs,reps,rows:out,prods:newP,dists:newD}}
   /* OmniOx 설치현황 (병원명 · DB 병원명 · 설치과 · 모델 · 수량 · 담당 대리점) */
@@ -110,6 +120,6 @@ addEventListener('hashchange',()=>{try{parent.postMessage({hub:'route',route:loc
   const MAP={'data/sales-db.json':['sales',sales],'data/install.json':['install',install],'data/hira.json':['hira',hira]};
   const prev=window.fetch;
   window.fetch=async(url,opt)=>{const u=String(url&&url.url||url),m=MAP[u];if(!m)return prev(url,opt);
-    try{const out=m[1](await ds(m[0]));return new Response(JSON.stringify(out),{status:200,headers:{'Content-Type':'application/json'}})}
+    try{if(window.__hubStore)await window.__hubStore.load().catch(()=>{});const out=m[1](await ds(m[0]));return new Response(JSON.stringify(out),{status:200,headers:{'Content-Type':'application/json'}})}
     catch(e){console.warn('[Hub 데이터] '+m[0]+': '+e.message);return new Response('',{status:404})}};
 })();
