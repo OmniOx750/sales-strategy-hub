@@ -7,7 +7,7 @@
  * 드라이브에 자료를 올리면 refreshDriveIndex()가 (매일 자동, 또는 수동 실행) 목록을 갱신합니다.
  */
 const HUB = Object.freeze({
-  VERSION: '1.6.1',
+  VERSION: '2.0.0',
   TITLE: 'MEKICS Sales Strategy Hub DB',
   TZ: 'Asia/Seoul',
   TABS: {
@@ -24,6 +24,7 @@ const HUB = Object.freeze({
     MarketEnv: ['id','group','category','title','detail','impact','source','memo','updatedAt','updatedBy'],
     Contacts: ['id','account','name','dept','role','email','phone','memo','updatedAt','updatedBy'],
     Settings: ['key','value','note'],
+    Store: ['coll','id','data','updatedAt','updatedBy'],
     _DriveIndex: ['product','folderCode','folderName','folderId','fileName','fileId','mimeType','updated','size']
   },
   HEADER_KO: {
@@ -40,6 +41,7 @@ const HUB = Object.freeze({
     MarketEnv: ['ID','품목(omniox/vent/monitor)','구분(보험·수가/조달·입찰/인허가·규제/시장 트렌드)','항목','내용','영향(기회/위협/중립)','출처','메모','업데이트','수정자'],
     Contacts: ['ID','거래처ID','이름','부서','직책','이메일','전화','메모','업데이트','수정자'],
     Settings: ['키','값','설명'],
+    Store: ['컬렉션','ID','데이터(JSON · 사이트가 관리)','업데이트','수정자'],
     _DriveIndex: ['제품ID','폴더코드','폴더명','폴더ID','파일명','파일ID','형식','수정일','크기']
   },
   MAX_FILES_PER_FOLDER: 40,
@@ -94,11 +96,32 @@ function doGet(e) {
     else if (action === 'convertLead') out = { ok: true, result: convertLead_(String(p.leadId || ''), JSON.parse(p.data || '{}')) };
     else if (action === 'saveLead') out = { ok: true, lead: saveLead_(String(p.leadId || ''), JSON.parse(p.data || '{}')) };
     else if (action === 'importLeads') out = { ok: true, result: importLeads_(JSON.parse(p.data || '[]')) };
+    else if (action === 'store') out = { ok: true, version: HUB.VERSION, me: me_(), docs: storeAll_(), acts: readTab_('Activities') };
+    else if (action === 'sset') out = { ok: true, doc: storeSet_(String(p.coll || ''), String(p.id || ''), JSON.parse(p.data || '{}'), p.mode === 'set') };
+    else if (action === 'sdel') out = { ok: true, deleted: storeDel_(String(p.coll || ''), String(p.id || '')) };
+    else if (action === 'ack') out = { ok: true, result: JSON.parse(CacheService.getScriptCache().get('ack_' + String(p.nonce || '')) || 'null') };
+    else if (action === 'fileGet') out = { ok: true, text: fileGet_(String(p.id || '')) };
+    else if (action === 'dataset') out = { ok: true, dataset: readDataset_(String(p.name || '')) };
     else if (action === 'delete') out = { ok: true, deleted: deleteRow_(String(p.tab || ''), String(p.id || '')) };
     else throw new Error('알 수 없는 요청');
   } catch (err) { out = { ok: false, error: err.message }; }
   const body = cb ? cb + '(' + JSON.stringify(out) + ')' : JSON.stringify(out);
   return ContentService.createTextOutput(body).setMimeType(cb ? ContentService.MimeType.JAVASCRIPT : ContentService.MimeType.JSON);
+}
+
+/* 큰 데이터 쓰기: 사이트가 숨은 form으로 POST → 결과는 nonce로 CacheService에 남기고 사이트가 ack로 확인 */
+function doPost(e) {
+  const p = (e && e.parameter) || {};
+  let out;
+  try {
+    if (String(p.key || '') !== String(getSetting_('accessCode'))) throw new Error('접속 코드가 올바르지 않습니다.');
+    if (p.action === 'sset') out = { ok: true, doc: storeSet_(String(p.coll || ''), String(p.id || ''), JSON.parse(p.data || '{}'), p.mode === 'set') };
+    else if (p.action === 'sdel') out = { ok: true, deleted: storeDel_(String(p.coll || ''), String(p.id || '')) };
+    else if (p.action === 'fileSave') out = { ok: true, id: fileSave_(String(p.name || 'data.json'), String(p.data || '')) };
+    else throw new Error('알 수 없는 요청');
+  } catch (err) { out = { ok: false, error: err.message }; }
+  if (p.nonce) CacheService.getScriptCache().put('ack_' + String(p.nonce), JSON.stringify(out.ok ? { ok: true, id: out.id || '' } : out), 600);
+  return HtmlService.createHtmlOutput('ok');
 }
 
 function readAll_() {
@@ -241,6 +264,87 @@ function pushFiles_(rows, pid, code, folderName, folder) {
   }
   list.sort((a, b) => b.getLastUpdated() - a.getLastUpdated());
   list.slice(0, HUB.MAX_FILES_PER_FOLDER).forEach(f => rows.push([pid, code, folderName, folder.getId(), f.getName(), f.getId(), f.getMimeType(), Utilities.formatDate(f.getLastUpdated(), HUB.TZ, 'yyyy-MM-dd'), f.getSize()]));
+}
+
+/* ===================== 범용 저장 (Store 탭: 컬렉션 · ID · JSON) =====================
+ * 사이트의 Basic Information · Strategy · Performance · 영업 관리 화면이 쓰는 데이터.
+ * data 칸은 사이트가 관리하는 JSON이라 시트에서 직접 고치지 않는다. */
+const STORE_COLLS_ = ['config','depts','prods','dists','comps','cprods','mcells','sales','projects','pmaps','strats','targets','installs','acts','reviews','opps','accts','links','ideas'];
+function me_() { try { return Session.getActiveUser().getEmail() || ''; } catch (e) { return ''; } }
+function storeSheet_() { return ensureSheetSoft_(getSpreadsheet_(), 'Store'); }
+function ensureSheetSoft_(ss, name) { const sh = ss.getSheetByName(name); return sh || ensureSheet_(ss, name); }
+function storeAll_() {
+  const sh = storeSheet_(), out = {}; STORE_COLLS_.forEach(c => out[c] = {});
+  if (sh.getLastRow() < 3) return out;
+  sh.getRange(3, 1, sh.getLastRow() - 2, 5).getValues().forEach(r => {
+    const c = String(r[0]), id = String(r[1]); if (!c || !id) return;
+    let d = {}; try { d = JSON.parse(r[2] || '{}'); } catch (e) {}
+    (out[c] = out[c] || {})[id] = d;
+  });
+  return out;
+}
+function deepMerge_(a, b) {
+  if (!a || typeof a !== 'object' || Array.isArray(a)) a = {};
+  const o = Object.assign({}, a);
+  Object.keys(b || {}).forEach(k => {
+    const v = b[k];
+    o[k] = (v && typeof v === 'object' && !Array.isArray(v) && o[k] && typeof o[k] === 'object' && !Array.isArray(o[k])) ? deepMerge_(o[k], v) : v;
+  });
+  return o;
+}
+function storeSet_(coll, id, data, replace) {
+  if (STORE_COLLS_.indexOf(coll) < 0 || !id) throw new Error('저장할 수 없는 항목입니다: ' + coll);
+  const sh = storeSheet_(), lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    const last = sh.getLastRow(); let rowNo = -1, cur = {};
+    if (last >= 3) {
+      const keys = sh.getRange(3, 1, last - 2, 2).getValues();
+      const k = keys.findIndex(r => String(r[0]) === coll && String(r[1]) === id);
+      if (k >= 0) { rowNo = k + 3; try { cur = JSON.parse(sh.getRange(rowNo, 3).getValue() || '{}'); } catch (e) {} }
+    }
+    const doc = replace ? data : deepMerge_(cur, data);
+    const json = JSON.stringify(doc); if (json.length > 49000) throw new Error('한 항목이 너무 큽니다 (' + json.length + '자)');
+    const row = [coll, id, json, Utilities.formatDate(new Date(), HUB.TZ, 'yyyy-MM-dd HH:mm'), me_()];
+    if (rowNo > 0) sh.getRange(rowNo, 1, 1, 5).setValues([row]); else sh.appendRow(row);
+    return doc;
+  } finally { lock.releaseLock(); }
+}
+function storeDel_(coll, id) {
+  const sh = storeSheet_(); if (sh.getLastRow() < 3) return false;
+  const keys = sh.getRange(3, 1, sh.getLastRow() - 2, 2).getValues();
+  const k = keys.findIndex(r => String(r[0]) === coll && String(r[1]) === id); if (k < 0) return false;
+  sh.deleteRow(k + 3); return true;
+}
+function readTab_(name) {
+  const sh = getSpreadsheet_().getSheetByName(name), keys = HUB.TABS[name];
+  if (!sh || sh.getLastRow() < 3) return [];
+  return sh.getRange(3, 1, sh.getLastRow() - 2, keys.length).getValues().filter(r => r.some(v => v !== '' && v !== null)).map(r => {
+    const o = {}; keys.forEach((k, i) => { let v = r[i]; if (v instanceof Date) v = Utilities.formatDate(v, HUB.TZ, 'yyyy-MM-dd'); o[k] = v; }); return o;
+  });
+}
+/* 사이트에서 올린 데이터 파일 (매출 DB · 설치 조사표 · 심평원 청구를 변환한 JSON) → mek03 드라이브의 비공개 폴더 */
+function dataFolder_() {
+  const props = PropertiesService.getScriptProperties(); let id = props.getProperty('DATA_FOLDER');
+  if (id) { try { return DriveApp.getFolderById(id); } catch (e) {} }
+  const f = DriveApp.createFolder('MEKICS Hub 데이터 파일 (사이트 업로드 · 비공개)'); props.setProperty('DATA_FOLDER', f.getId()); return f;
+}
+function fileSave_(name, text) { if (!text) throw new Error('빈 파일'); return dataFolder_().createFile(name, text, 'application/json').getId(); }
+function fileGet_(id) {
+  const f = DriveApp.getFileById(id);
+  if (f.getParents().hasNext() && f.getParents().next().getId() !== dataFolder_().getId()) throw new Error('허용되지 않은 파일');
+  return f.getBlob().getDataAsString();
+}
+/* 데이터셋 (매출 DB · 설치 조사표 · 심평원 청구 · 병원 목록): Settings의 ds_<이름> = 시트ID|탭이름 → 표 그대로(2차원 배열) 반환 */
+function readDataset_(name) {
+  const conf = String(getSetting_('ds_' + name) || ''); if (!conf) return null;
+  const parts = conf.split('|'), ss = SpreadsheetApp.openById(parts[0].trim());
+  let tabs = parts.length > 1 ? parts.slice(1).map(x => x.trim()).filter(String) : [ss.getSheets()[0].getName()];
+  if (tabs.indexOf('*') >= 0) tabs = ss.getSheets().map(sh => sh.getName());
+  return { name: name, src: ss.getName(), sheets: tabs.map(t => {
+    const sh = ss.getSheetByName(t); if (!sh) return { name: t, rows: [] };
+    const v = sh.getDataRange().getValues();
+    return { name: t, rows: v.map(r => r.map(x => x instanceof Date ? Utilities.formatDate(x, HUB.TZ, 'yyyy-MM-dd') : x)) };
+  }) };
 }
 
 /* ===================== 유틸 ===================== */

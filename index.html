@@ -454,6 +454,10 @@ svg text{font-family:Inter,"Noto Sans KR","Noto Color Emoji",sans-serif}
 .act-month{font-weight:800;font-size:13px;color:#192238;margin:16px 0 8px -26px}
 .tl .card.click{cursor:pointer}.tl .card.click:hover{border-color:rgba(57,115,246,.3)}
 .tl .card p{margin:6px 0 0;font-size:12.5px;color:var(--muted)}
+/* 국내 영업 관리 화면(app.html)을 본문에 꽉 차게 */
+body.appmode .topbar{display:none}
+#view-app iframe{display:block;width:100%;height:calc(100vh - 36px);border:0;background:transparent;border-radius:18px}
+body.appmode .main{padding-top:18px;padding-bottom:0}
 </style>
 </head>
 <body>
@@ -461,35 +465,64 @@ svg text{font-family:Inter,"Noto Sans KR","Noto Color Emoji",sans-serif}
   <aside class="sidebar">
     <div class="brand"><div class="brand-mark"><img src="assets/mek-logo-w.png" alt="MEKICS"></div><div><b>Sales Strategy Hub</b><small>MEKICS 마케팅 · 영업</small></div></div>
     <nav class="side-nav">
-    <div class="nav-sec" data-sec="strategy">
-      <button class="nav-head" onclick="toggleNav('strategy')"><span class="nh-t">전략</span><span class="nh-s">STRATEGY</span><span class="chev">▾</span></button>
+    <div class="nav-sec" data-sec="ov">
+      <div class="nav-body" style="padding-top:6px">
+        <button class="nav-item" data-view="app" data-r="home"><span class="nm">Overview</span></button>
+      </div>
+    </div>
+    <div class="nav-sec" data-sec="basic">
+      <button class="nav-head" onclick="toggleNav('basic')"><span class="nh-t">Basic Information</span><span class="nh-s">BASIC</span><span class="chev">▾</span></button>
       <div class="nav-body">
-        <button class="nav-item" data-view="home"><span class="ico">◎</span><span class="nm">Over View</span></button>
-        <button class="nav-item" data-view="basic"><span class="ico">📋</span><span class="nm">Basic Information</span></button>
+        <button class="nav-item" data-view="app" data-r="market"><span class="nm">Market Information</span></button>
+        <button class="nav-item" data-view="app" data-r="dist"><span class="nm">Distributor Information</span></button>
+        <button class="nav-item" data-view="app" data-r="install"><span class="nm">설치 현황</span></button>
+      </div>
+    </div>
+    <div class="nav-sec" data-sec="strat">
+      <button class="nav-head" onclick="toggleNav('strat')"><span class="nh-t">Sales Strategy</span><span class="nh-s">STRATEGY</span><span class="chev">▾</span></button>
+      <div class="nav-body">
+        <button class="nav-item" data-view="app" data-r="positioning"><span class="nm">Market Positioning</span></button>
+        <button class="nav-item" data-view="app" data-r="approach"><span class="nm">Sales Approach</span></button>
+        <button class="nav-item" data-view="app" data-r="target"><span class="nm">Sales Target</span></button>
+      </div>
+    </div>
+    <div class="nav-sec" data-sec="perf">
+      <button class="nav-head" onclick="toggleNav('perf')"><span class="nh-t">Sales Performance</span><span class="nh-s">PERFORMANCE</span><span class="chev">▾</span></button>
+      <div class="nav-body">
+        <button class="nav-item" data-view="app" data-r="dashboard"><span class="nm">Sales Dashboard</span></button>
+        <button class="nav-item" data-view="app" data-r="distperf"><span class="nm">Distributor Performance</span></button>
+        <button class="nav-item" data-view="app" data-r="feedback"><span class="nm">Feedback & Analysis</span></button>
       </div>
     </div>
     <div class="nav-sec" data-sec="sales">
       <button class="nav-head" onclick="toggleNav('sales')"><span class="nh-t">영업 관리</span><span class="nh-s">SALES</span><span class="chev">▾</span></button>
       <div class="nav-body">
-        <button class="nav-item" data-view="projects"><span class="ico">🎯</span><span class="nm">프로젝트</span><span class="tag" id="navPjt"></span></button>
-        <button class="nav-item" data-view="pipeline"><span class="ico">📈</span><span class="nm">영업 기회</span><span class="tag" id="navOpp"></span></button>
-        <button class="nav-item" data-view="accounts"><span class="ico">🏥</span><span class="nm">거래처</span><span class="tag" id="navAcc"></span></button>
-        <button class="nav-item" data-view="activity"><span class="ico">🗂</span><span class="nm">활동 기록</span><span class="tag">전시·학회</span></button>
+        <button class="nav-item" data-view="app" data-r="targets"><span class="nm">타깃 병원</span></button>
+        <button class="nav-item" data-view="app" data-r="projects"><span class="nm">과제</span></button>
+        <button class="nav-item" data-view="app" data-r="opps"><span class="nm">영업 기회</span></button>
+        <button class="nav-item" data-view="app" data-r="accounts"><span class="nm">거래처</span></button>
+        <button class="nav-item" data-view="app" data-r="activity"><span class="nm">활동 기록</span></button>
+      </div>
+    </div>
+    <div class="nav-sec" data-sec="res">
+      <button class="nav-head" onclick="toggleNav('res')"><span class="nh-t">자료</span><span class="nh-s">RESOURCES</span><span class="chev">▾</span></button>
+      <div class="nav-body">
+        <button class="nav-item" data-view="app" data-r="library"><span class="nm">영업자료</span></button>
+        <button class="nav-item" data-view="app" data-r="settings"><span class="nm">설정 · 기준 목록</span></button>
       </div>
     </div>
     <div class="nav-sec" data-sec="products">
       <button class="nav-head" onclick="toggleNav('products')"><span class="nh-t">제품</span><span class="nh-s">PRODUCTS</span><span class="chev">▾</span></button>
       <div class="nav-body"><div class="prod-nav" id="prodNav"></div></div>
     </div>
-    <div class="nav-sec" data-sec="res">
-      <button class="nav-head" onclick="toggleNav('res')"><span class="nh-t">자료 · 바로가기</span><span class="nh-s">RESOURCES</span><span class="chev">▾</span></button>
+    <div class="nav-sec" data-sec="links">
+      <button class="nav-head" onclick="toggleNav('links')"><span class="nh-t">바로가기</span><span class="nh-s">LINKS</span><span class="chev">▾</span></button>
       <div class="nav-body">
-        <button class="nav-item" data-view="library"><span class="ico">📂</span><span class="nm">전체 영업자료</span></button>
-        <a class="nav-item" style="text-decoration:none" href="https://omniox750.github.io/exhibition-conference-calendar/" target="_blank" rel="noopener"><span class="ico">📅</span><span class="nm">전시·학회 캘린더</span><span class="tag">↗</span></a>
+        <a class="nav-item" style="text-decoration:none" href="https://omniox750.github.io/exhibition-conference-calendar/" target="_blank" rel="noopener"><span class="nm">전시 · 학회 캘린더</span><span class="tag">↗</span></a>
       </div>
     </div>
     </nav>
-    <div class="side-foot"><b><span class="gsrc"><i></i></span> Google 연동</b>전략 = Google Sheets<br>영업자료 = Google Drive<br>시트를 고치면 페이지에 바로 반영돼요.</div>
+    <div class="side-foot"><b><span class="gsrc"><i></i></span> Google 연동</b>입력 = Google Sheets<br>영업자료 = Google Drive<br>누가 고쳐도 모두에게 같이 보여요.</div>
   </aside>
 
   <main class="main">
@@ -501,7 +534,8 @@ svg text{font-family:Inter,"Noto Sans KR","Noto Color Emoji",sans-serif}
         <span class="sample">연결 중…</span>
       </div>
     </div>
-    <section class="view active" id="view-home"></section>
+    <section class="view" id="view-app"><iframe id="appFrame" title="국내 영업 관리" src="about:blank"></iframe></section>
+    <section class="view" id="view-home"></section>
     <section class="view" id="view-basic"></section>
     <section class="view" id="view-product"></section>
     <section class="view" id="view-library"></section>
@@ -594,7 +628,15 @@ function matCard(m){return`<a class="mat" href="${dUrl(m.id)}" target="_blank" r
 const cmpTab={};
 let cur={view:'home',p:'omniox',cat:'전체',act:'전체',scope:'국내'}; /* 국내 기준 CRM — 해외는 화면에서 제외 (시트 데이터는 보존) */
 mergeProducts();unifyIcons();domOnly(); /* 샘플 데이터에도 국내만 */
-function go(view,p){const prev=cur.view+'|'+cur.p;cur.view=view;if(p)cur.p=p;const moved=prev!==cur.view+'|'+cur.p||!go._done;go._done=true;if(moved)cur.cat='전체';const keepY=window.scrollY;
+const APP_ROUTES=['home','market','dist','install','positioning','approach','target','dashboard','distperf','feedback','targets','projects','opps','accounts','activity','library','settings','ledger','product'];
+let appR='home';
+function goApp(r,fromChild){appR=APP_ROUTES.includes(r)?r:'home';cur.view='app';document.body.classList.add('appmode');
+  $$('.view').forEach(v=>v.classList.toggle('active',v.id==='view-app'));
+  $$('.nav-item').forEach(b=>b.classList.toggle('active',b.dataset.view==='app'&&b.dataset.r===appR));if(typeof markNav==='function')markNav();
+  const f=$('#appFrame');if(!fromChild){if(!f.src||f.src==='about:blank'||!/app\.html/.test(f.src))f.src='app.html#'+appR;else{try{f.contentWindow.location.hash=appR}catch(e){f.src='app.html#'+appR}}}
+  try{history.replaceState(null,'','#'+appR)}catch(e){}}
+window.addEventListener('message',e=>{const d=e.data||{};if(d.hub==='route'&&cur.view==='app')goApp(d.route,true);if(d.hub==='needKey'&&!getKey())showGate()});
+function go(view,p){if(view==='app')return goApp(p);document.body.classList.remove('appmode');const prev=cur.view+'|'+cur.p;cur.view=view;if(p)cur.p=p;const moved=prev!==cur.view+'|'+cur.p||!go._done;go._done=true;if(moved)cur.cat='전체';const keepY=window.scrollY;
   $$('.view').forEach(v=>v.classList.toggle('active',v.id==='view-'+view));
   $$('.nav-item').forEach(b=>b.classList.toggle('active',(b.dataset.view===view&&view!=='product')||(view==='product'&&b.dataset.p===cur.p)));if(typeof markNav==='function')markNav();
   const T={projects:['프로젝트','2027 국내 6대 프로젝트 — 목표 · 진행 · 다음 할 일'],pipeline:['영업 기회','전시·학회 리드 → 발굴 → 제안 → Demo → 견적 → 입찰·협상 → 수주'],accounts:['거래처','병원 · 대리점 · 파트너 — 담당자 · 영업 기회 · 활동 이력'],home:['Over View','최종 매출 · 대리점 활동 현황 · 영업 PJT 성공/실패 요인'],basic:['Basic Information','국내 · 품목별 → 과별 시장환경 · 내부현황 → 목표 → 금액'],library:['전체 영업자료','Google Drive · 제품별 · 카테고리별'],activity:['활동 기록','비즈메카 국내영업 일정 · 미팅 · 출장 · 데모 · 전시회 · 학회 · 보고']};
@@ -603,7 +645,7 @@ function go(view,p){const prev=cur.view+'|'+cur.p;cur.view=view;if(p)cur.p=p;con
   if(view==='projects')renderProjects();if(view==='pipeline')renderPipeline();if(view==='accounts')renderAccounts();if(view==='home')renderHome();if(view==='basic')renderBasic();if(view==='library')renderLibrary();if(view==='activity')renderActivity();
   try{history.replaceState(null,'','#'+(view==='product'?cur.p:view))}catch(e){}
   if(moved)window.scrollTo({top:0,behavior:'smooth'});else window.scrollTo(0,keepY)}
-document.addEventListener('click',e=>{const n=e.target.closest('[data-view]');if(n)go(n.dataset.view,n.dataset.p)});
+document.addEventListener('click',e=>{const n=e.target.closest('[data-view]');if(n)go(n.dataset.view,n.dataset.view==='app'?n.dataset.r:n.dataset.p)});
 
 /* ===== home ===== */
 /* ===== 오버뷰 그래프 ===== */
@@ -1132,7 +1174,7 @@ function setKey(k){try{localStorage.setItem(CONFIG.KEY_STORAGE,k)}catch(e){}}
 function showGate(msg){openDrawer(`<h2>🔐 접속 코드</h2><div class="muted">MEKICS Sales Strategy Hub는 사내 전용입니다.<br>전략기획팀에서 받은 접속 코드를 입력해 주세요.</div>
   <form class="form" id="gateForm"><label>접속 코드<input name="k" inputmode="numeric" autocomplete="off" required></label>${msg?`<div class="pill p-red" style="justify-self:start">${msg}</div>`:''}<button class="btn primary">입장</button></form>`);
   $('#drawerX').style.display='none';$('#overlay').onclick=null;
-  $('#gateForm').onsubmit=e=>{e.preventDefault();const k=new FormData(e.target).get('k').trim();setKey(k);closeDrawer();$('#drawerX').style.display='';$('#overlay').onclick=closeDrawer;loadLive()}}
+  $('#gateForm').onsubmit=e=>{e.preventDefault();const k=new FormData(e.target).get('k').trim();setKey(k);window.__needAppReload=1;closeDrawer();$('#drawerX').style.display='';$('#overlay').onclick=closeDrawer;loadLive()}}
 async function loadLive(silent){
   if(!CONFIG.API_URL)return;
   const k=getKey();if(!k){showGate();return}
@@ -1141,7 +1183,7 @@ async function loadLive(silent){
     if(!d.ok){if(/접속 코드/.test(d.error)){setKey('');showGate('접속 코드가 맞지 않아요')}else toast(d.error);$('.sample').textContent='연결 오류';return}
     applyLive(d);renderNav();setNavCounts();
     const sp=$('.sample');sp.textContent=META.hasSample?'Google 연결 · 샘플 포함':'Google 연결됨';sp.style.background=META.hasSample?'':'var(--green-soft)';sp.style.color=META.hasSample?'':'var(--green)';
-    sp.title='드라이브 목록 갱신: '+(META.indexUpdated||'-');go(cur.view==='product'&&!P(cur.p)?'home':cur.view);
+    sp.title='드라이브 목록 갱신: '+(META.indexUpdated||'-');if(cur.view==='product')go(P(cur.p)?'product':'app',P(cur.p)?cur.p:'home');if(cur.view==='app'&&window.__needAppReload){window.__needAppReload=0;$('#appFrame').src='app.html#'+appR}
   }catch(e){toast(e.message+' · 회사 계정 로그인 확인');$('.sample').textContent='오프라인'}
 }
 document.addEventListener('click',e=>{const a=e.target.closest('[data-sheet]');if(a&&META.sheetUrl){e.preventDefault();window.open(META.sheetUrl,'_blank')}});
@@ -1171,7 +1213,7 @@ function makeFoldable(){
   });
 }
 let _foldT;new MutationObserver(()=>{clearTimeout(_foldT);_foldT=setTimeout(makeFoldable,30)}).observe(document.querySelector('.main'),{childList:true,subtree:true});
-function fromHash(){let h=(location.hash||'').slice(1);if(h==='cannula')h='circuit';if(P(h))go('product',h);else if(['home','basic','library','activity','projects','pipeline','accounts'].includes(h))go(h);else go('home')}
+function fromHash(){let h=(location.hash||'').slice(1);if(h==='cannula')h='circuit';if(P(h))go('product',h);else if(cur.view==='app'&&h===appR)return;else goApp(APP_ROUTES.includes(h)?h:'home')}
 window.addEventListener('hashchange',fromHash);fromHash();loadLive();
 </script>
 </body>

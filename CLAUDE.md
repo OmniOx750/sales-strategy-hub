@@ -6,7 +6,9 @@
 ## 구조
 | 구성 | 위치 |
 |---|---|
-| 화면 | `index.html` (단일 파일, GitHub Pages: https://omniox750.github.io/sales-strategy-hub/) |
+| 화면 | `index.html` = 셸(사이드바 · 제품 페이지) + `app.html` = 국내 영업 관리 본문(iframe). GitHub Pages: https://omniox750.github.io/sales-strategy-hub/ |
+| 본문 원본 | `app.html`은 OmniOx750/domestic-sales-management `web/index.html`(구 Claude 아티팩트)을 옮긴 것. **이제 Hub의 app.html이 원본** — 수정은 여기서 |
+| 연결부 | `js/claude-shim.js`: 아티팩트의 claude.use('db'/'user'/'assets')를 Apps Script로 대신 (Store 탭 · 드라이브 비공개 폴더) |
 | 서버 | `apps-script/Code.gs` → mek03@mekics.com 의 Apps Script 프로젝트 "Sales Strategy Hub API" (standalone) |
 | 데이터 | Google 시트 "MEKICS Sales Strategy Hub DB" (mek03 소유) |
 | 영업자료 원본 | Google Drive `이관용-영업본부 › 0. 사업전략기획 › 1. MARKETING MATERIAL › 02 제품 자료` |
@@ -15,12 +17,11 @@
 - **국내 기준 CRM** (2026-11-30~). 국내/해외 토글 없음, 화면은 `scope=국내`만 표시(`domOnly()`).
 - 해외 데이터는 별도 시트 "MEKICS 해외 영업 데이터 (Hub에서 분리 · 2026-11-30)" (ID `1YucXYqx_u_P3hNBUFiYs6Sd-Hf7qS3peS1UboDK_6PI`)로 옮김 — 해외용은 추후 별도 구축.
 
-## 화면 구성 (칠판 기준, 국내)
-- **Over View**(첫 화면, 칠판의 Feedback): ① 최종 매출(품목별·과별 목표 대비 실적) ② 대리점 활동 현황(데모 건수·퍼널 분석·전시 참석 현황) ③ 영업 PJT 성공/실패 요인
-- **Basic Information**: OmniOx · Vent · Monitor 카드 → KPI(시장 규모·보급률·자사 점유율·대리점) → 3단 전환
-  - ① 시장환경: 과별 시장(`MarketDept`) · 경쟁사 점유율/현황(`MarketComp`) · 시장 환경 기회/위협(`MarketEnv`)
-  - ② 내부현황: 권역별 대리점 커버리지 · 대리점 Setting 표(`Accounts` 유형=대리점, 계약 상태·담당 과·데모 장비) · 과별 자사 설치 · 수주
-  - 목표 · 금액: `Strategy` 과별 Positioning · Sales Approach 1~3 · 목표/실적
+## 화면 구성 (2026-12-01 개편 · 아티팩트 기반)
+- 사이드바(기존 글래스 디자인 · 섹션 접기/펴기): Overview / Basic Information(Market · Distributor · 설치 현황) / Sales Strategy(Positioning · Approach · Target) / Sales Performance(Dashboard · Distributor Performance · Feedback) / 영업 관리(타깃 병원 · 과제 · 영업 기회 · 거래처 · 활동 기록) / 자료(영업자료 · 설정) / **제품**(기존 제품 페이지) / **바로가기**(전시·학회 캘린더)
+- 본문 입력값은 `Store` 탭(컬렉션 · ID · JSON)에 저장. 편집은 본문 오른쪽 아래 '편집 모드' 스위치
+- 활동 기록에는 `Activities` 탭(비즈메카 동기화)이 읽기 전용으로 함께 표시
+- 원본 데이터(매출 DB · 설치 조사표 · 심평원 청구 · 병원 목록)는 **아직 미연결** — 원본 받으면 Google 시트로 연결 예정. 매출 DB 등은 화면에서 엑셀 업로드 시 mek03 드라이브 비공개 폴더에 JSON으로 저장됨
 
 ## 시트 탭
 - `Products` 제품 · 그룹 · 라이프사이클 단계 · 드라이브 폴더 ID · 포지셔닝 · 특장점(`|` 구분)
@@ -35,6 +36,7 @@
 - `Accounts` 거래처(병원·대리점·파트너·조달기관, 대리점은 계약 상태·담당 과·데모 장비·계약 시작) / `Contacts` 거래처 담당자
 - `MarketDept` / `MarketComp` / `MarketEnv` Basic Information 시장환경 (품목 키: omniox · vent · monitor)
 - `Settings` 접속 코드(accessCode) 등
+- `Store` 국내 영업 관리 본문 데이터 (data 칸은 사이트가 관리하는 JSON — 직접 고치지 말 것)
 - `_DriveIndex` 자동 생성 (손대지 않음). 매일 06시 `refreshDriveIndex()`가 제품 폴더를 스캔
 
 1행 = 한글 제목, 2행 = API 키(영문, 수정 금지), 3행부터 데이터.
