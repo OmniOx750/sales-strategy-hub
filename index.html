@@ -446,6 +446,14 @@ svg text{font-family:Inter,"Noto Sans KR","Noto Color Emoji",sans-serif}
 .pi,.nav-item .ico{display:none!important}
 .nav-item{gap:0}
 .sub-body .nav-item{padding-left:12px}
+.act-bar{display:flex;flex-direction:column;gap:8px;width:100%}
+.act-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.act-sep{width:1px;height:18px;background:rgba(25,34,56,.12);margin:0 4px}
+.act-q{margin-left:auto;border:1px solid rgba(69,79,112,.14);background:rgba(255,255,255,.8);border-radius:20px;padding:7px 14px;font:inherit;font-size:12.5px;min-width:220px}
+.act-meta{margin-left:auto;font-size:11.5px;color:var(--muted)}
+.act-month{font-weight:800;font-size:13px;color:#192238;margin:16px 0 8px -26px}
+.tl .card.click{cursor:pointer}.tl .card.click:hover{border-color:rgba(57,115,246,.3)}
+.tl .card p{margin:6px 0 0;font-size:12.5px;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -589,7 +597,7 @@ mergeProducts();unifyIcons();domOnly(); /* 샘플 데이터에도 국내만 */
 function go(view,p){const prev=cur.view+'|'+cur.p;cur.view=view;if(p)cur.p=p;const moved=prev!==cur.view+'|'+cur.p||!go._done;go._done=true;if(moved)cur.cat='전체';const keepY=window.scrollY;
   $$('.view').forEach(v=>v.classList.toggle('active',v.id==='view-'+view));
   $$('.nav-item').forEach(b=>b.classList.toggle('active',(b.dataset.view===view&&view!=='product')||(view==='product'&&b.dataset.p===cur.p)));if(typeof markNav==='function')markNav();
-  const T={projects:['프로젝트','2027 국내 6대 프로젝트 — 목표 · 진행 · 다음 할 일'],pipeline:['영업 기회','전시·학회 리드 → 발굴 → 제안 → Demo → 견적 → 입찰·협상 → 수주'],accounts:['거래처','병원 · 대리점 · 파트너 — 담당자 · 영업 기회 · 활동 이력'],home:['Over View','최종 매출 · 대리점 활동 현황 · 영업 PJT 성공/실패 요인'],basic:['Basic Information','국내 · 품목별 → 과별 시장환경 · 내부현황 → 목표 → 금액'],library:['전체 영업자료','Google Drive · 제품별 · 카테고리별'],activity:['활동 기록','출장 · 전시회 · 학회 · 보고 · 자료']};
+  const T={projects:['프로젝트','2027 국내 6대 프로젝트 — 목표 · 진행 · 다음 할 일'],pipeline:['영업 기회','전시·학회 리드 → 발굴 → 제안 → Demo → 견적 → 입찰·협상 → 수주'],accounts:['거래처','병원 · 대리점 · 파트너 — 담당자 · 영업 기회 · 활동 이력'],home:['Over View','최종 매출 · 대리점 활동 현황 · 영업 PJT 성공/실패 요인'],basic:['Basic Information','국내 · 품목별 → 과별 시장환경 · 내부현황 → 목표 → 금액'],library:['전체 영업자료','Google Drive · 제품별 · 카테고리별'],activity:['활동 기록','비즈메카 국내영업 일정 · 미팅 · 출장 · 데모 · 전시회 · 학회 · 보고']};
   if(view==='product'){const pr=P(cur.p);$('#pageTitle').textContent=pr.name+' 전략';$('#pageSub').textContent=pr.model;renderProduct()}
   else{$('#pageTitle').textContent=T[view][0];$('#pageSub').textContent=T[view][1]}
   if(view==='projects')renderProjects();if(view==='pipeline')renderPipeline();if(view==='accounts')renderAccounts();if(view==='home')renderHome();if(view==='basic')renderBasic();if(view==='library')renderLibrary();if(view==='activity')renderActivity();
@@ -694,7 +702,7 @@ function renderHome(){
     <div style="margin-top:12px;display:flex;gap:6px;flex-wrap:wrap">${ss.length?ss.map(s=>`<span class="pill p-gray">${s.c}</span>`).join(''):'<span class="pill p-gray">Basic Information에서 과 추가</span>'}</div></div>`}).join('')}</div>
   <div class="grid g2 mt">
    <div class="card"><div class="card-head"><div><h3>최신 카다로그 · 전략자료</h3><div class="card-sub">Google Drive에서 바로 열기</div></div><button class="btn sm" data-view="library">전체 →</button></div><div class="mat-grid" style="grid-template-columns:1fr">${[...DATA.materials].sort((a,b)=>b.ver.localeCompare(a.ver)).slice(0,4).map(matCard).join('')}</div></div>
-   <div class="card"><div class="card-head"><div><h3>다가오는 일정</h3></div><button class="btn sm" data-view="activity">전체 →</button></div><div class="upcoming">${DATA.activities.filter(a=>a.up).map(a=>{const d=new Date(a.date);return`<div class="u"><div class="d"><small>${d.getMonth()+1}월</small><b>${d.getDate()}</b></div><div class="info"><b>${a.title}</b><small>${P(a.p)?P(a.p).name+' · ':''}${a.c||'공통'} · ${a.desc}</small></div><span class="pill ${typePill[a.type]}">${a.type}</span></div>`}).join('')||'<div class="muted" style="font-size:12px">예정된 일정이 없어요</div>'}</div></div>
+   <div class="card"><div class="card-head"><div><h3>다가오는 일정</h3></div><button class="btn sm" data-view="activity">전체 →</button></div><div class="upcoming">${DATA.activities.filter(a=>a.up).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,6).map(a=>{const d=new Date(a.date);return`<div class="u"><div class="d"><small>${d.getMonth()+1}월</small><b>${d.getDate()}</b></div><div class="info"><b>${a.title}</b><small>${P(a.p)?P(a.p).name+' · ':''}${a.c||'공통'} · ${a.desc}</small></div><span class="pill ${typePill[a.type]}">${a.type}</span></div>`}).join('')||'<div class="muted" style="font-size:12px">예정된 일정이 없어요</div>'}</div></div>
   </div>`;
 }
 
@@ -881,9 +889,28 @@ function renderLibrary(){
   $('#view-library').innerHTML=h;
 }
 /* ===== activity ===== */
+let actTeam='전체',actPer='3m',actQ='',actLimit=80;
 function renderActivity(){
-  $('#actChips').innerHTML=['전체','출장','전시회','학회','보고','자료'].map(t=>`<button class="chip ${t===cur.act?'active':''}" onclick="cur.act='${t}';renderActivity()">${t}</button>`).join('');
-  $('#timeline').innerHTML=DATA.activities.filter(a=>cur.act==='전체'||a.type===cur.act).sort((a,b)=>b.date.localeCompare(a.date)).map(a=>`<div class="tl"><span class="dot"></span><div class="card"><div class="row"><span class="pill ${typePill[a.type]}">${a.type}</span>${a.up?'<span class="pill p-amber">예정</span>':''}<b>${a.title}</b><span class="muted" style="font-size:12px">${P(a.p).name} · ${a.c||'공통'}</span><span class="date">${a.date}</span></div><p>${a.desc}</p>${a.res?`<div class="res">결과 · ${a.res}</div>`:''}</div></div>`).join('');
+  const today=new Date().toISOString().slice(0,10),d=n=>{const x=new Date();x.setMonth(x.getMonth()-n);return x.toISOString().slice(0,10)};
+  const all=DATA.activities,teamOf=a=>/2팀/.test(a.owner)?'국내영업2팀':/1팀/.test(a.owner)?'국내영업1팀':/국내영업그룹/.test(a.owner)?'국내영업그룹':'기타';
+  const PER=[['up','예정',a=>a.date>=today],['1m','최근 1개월',a=>a.date>=d(1)&&a.date<=today],['3m','최근 3개월',a=>a.date>=d(3)&&a.date<=today],['all','전체',()=>true]];
+  const perF=(PER.find(x=>x[0]===actPer)||PER[2])[2];
+  const base=all.filter(perF).filter(a=>actTeam==='전체'||teamOf(a)===actTeam).filter(a=>!actQ||(a.title+' '+a.owner+' '+a.desc).toLowerCase().includes(actQ.toLowerCase()));
+  const TYPES=['전체','미팅','출장','데모','전시회','학회','보고','자료'],cnt=t=>t==='전체'?base.length:base.filter(a=>a.type===t).length;
+  const teams=['전체','국내영업그룹','국내영업1팀','국내영업2팀'];
+  $('#actChips').innerHTML=`<div class="act-bar">
+    <div class="act-row">${PER.map(x=>`<button class="chip ${x[0]===actPer?'active':''}" onclick="actPer='${x[0]}';actLimit=80;renderActivity()">${x[1]}</button>`).join('')}<span class="act-sep"></span>${teams.map(t=>`<button class="chip ${t===actTeam?'active':''}" onclick="actTeam='${t}';actLimit=80;renderActivity()">${t==='전체'?'전체 팀':t}</button>`).join('')}
+      <input class="act-q" placeholder="병원 · 대리점 · 담당자 검색" value="${esc(actQ)}" oninput="actQ=this.value;actLimit=80;clearTimeout(window.__aq);window.__aq=setTimeout(()=>{renderActivity();const i=document.querySelector('.act-q');i.focus();i.setSelectionRange(i.value.length,i.value.length)},250)"></div>
+    <div class="act-row">${TYPES.map(t=>`<button class="chip ${t===cur.act?'active':''}" onclick="cur.act='${t}';actLimit=80;renderActivity()">${t} <span class="muted">${cnt(t)}</span></button>`).join('')}
+      <span class="act-meta">비즈메카 국내영업 일정 ${all.filter(a=>a.id.startsWith('BZ-')).length}건 반영</span><button class="btn sm primary" style="margin-left:8px" onclick="formDrawer('활동 기록 추가','Activities',F_ACT(),{status:'완료'})">＋ 기록</button></div></div>`;
+  const L=base.filter(a=>cur.act==='전체'||a.type===cur.act).sort((a,b)=>actPer==='up'?a.date.localeCompare(b.date):b.date.localeCompare(a.date));
+  let h='',lastM='';
+  L.slice(0,actLimit).forEach(a=>{const m=a.date.slice(0,7);if(m!==lastM){h+=`<div class="act-month">${m.replace('-','년 ')}월</div>`;lastM=m}
+    const pn=P(a.p)?P(a.p).name:'';
+    h+=`<div class="tl"><span class="dot"></span><div class="card click" onclick="${a.raw?`formDrawer('활동 기록 수정','Activities',F_ACT(),DATA.activities.find(x=>x.id==='${a.id}').raw)`:''}"><div class="row"><span class="pill ${typePill[a.type]||'p-gray'}">${esc(a.type)}</span>${a.up?'<span class="pill p-amber">예정</span>':''}<b class="ell" style="max-width:520px" title="${esc(a.title)}">${esc(a.title)}</b>${pn?`<span class="pill p-gray">${pn}</span>`:''}<span class="muted ell" style="font-size:12px;max-width:240px" title="${esc(a.owner)}">${esc(a.owner||a.c||'')}</span><span class="date">${a.date}</span></div>${a.desc&&!/^비즈메카 일정$/.test(a.desc)?`<p class="ell" title="${esc(a.desc)}">${esc(a.desc.replace(/ · 비즈메카 일정$/,''))}</p>`:''}${a.res?`<div class="res">결과 · ${esc(a.res)}</div>`:''}</div></div>`});
+  if(!L.length)h='<div class="empty">조건에 맞는 활동이 없어요</div>';
+  if(L.length>actLimit)h+=`<div style="text-align:center;margin:10px 0"><button class="btn" onclick="actLimit+=120;renderActivity()">더 보기 (${L.length-actLimit}건 남음)</button></div>`;
+  $('#timeline').innerHTML=h;
 }
 
 /* ===== drawer / init ===== */
