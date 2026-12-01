@@ -78,6 +78,8 @@ addEventListener('hashchange',()=>{try{parent.postMessage({hub:'route',route:loc
     const t=setTimeout(()=>{done();rej(new Error('timeout'))},180000);function done(){clearTimeout(t);delete window[cb];sc.remove()}
     window[cb]=d=>{done();d&&d.ok?res(d):rej(new Error(d&&d.error||'오류'))};sc.onerror=()=>{done();rej(new Error('연결 실패'))};
     sc.src=API+'?'+Object.entries({...params,key:key(),callback:cb}).map(([k,v])=>k+'='+encodeURIComponent(v)).join('&');document.body.appendChild(sc)})}
+  /* 심평원 실시간 조회 (app.html '심평원 자료' 화면) — 키는 서버에만 */
+  window.__hira=(op,params)=>jsonp({action:'hiraq',op,...(params||{})}).then(d=>d.result);
   async function ds(name){const d=await jsonp({action:'dataset',name});if(!d.dataset)throw new Error('미연결');window.__dsInfo[name]={url:d.dataset.url,src:d.dataset.src};return d.dataset}
   /* MD5 (아티팩트 원본 데이터의 ID 규칙: 대리점 'D'+md5(이름)[:6]) */
   function md5(str){const b=new TextEncoder().encode(str),n=((b.length+8>>6)+1)*16,w=new Array(n).fill(0);for(let i=0;i<b.length;i++)w[i>>2]|=b[i]<<(i%4*8);w[b.length>>2]|=0x80<<(b.length%4*8);w[n-2]=b.length*8;
@@ -122,13 +124,13 @@ addEventListener('hashchange',()=>{try{parent.postMessage({hub:'route',route:loc
     const qi=[],ai=[];R[hi].forEach((x,i)=>{if(String(x)==='청구량')qi.push(i);if(String(x)==='청구금액')ai.push(i)});const m={};
     for(const r of R.slice(hi+1)){const t=String(r[0]??'').match(/(\d{4})\D+(\d{1,2})/);if(!t)continue;m[`${t[1]}-${t[2].padStart(2,'0')}`]=[qi.reduce((a,i)=>a+(+r[i]||0),0),ai.reduce((a,i)=>a+(+r[i]||0),0)]}
     if(!Object.keys(m).length)throw new Error('월별 행 없음');return{v:1,src:d.src,m}}
-  /* 타깃 병원 = 심평원 상급종합·종합병원(_HiraHosp, 서버 hiraSync) × 설치현황 → [병원, 종별 S/G, 시도, 시군구, 일반병상, 중환자병상, 응급병상, 설치 대수, 담당 대리점, 설치 조사 병원명] */
+  /* 타깃 병원 = 심평원 상급종합·종합병원(_HiraHosp, 서버 hiraSync) × 설치현황 → [병원, 종별 S/G, 시도, 시군구, 일반병상, 중환자병상(신생아 제외), 응급병상, 설치 대수, 담당 대리점, 설치 조사 병원명, 인공호흡기, 고압산소, 의사수, ykiho, 신생아중환자병상] */
   const hn=x=>String(x||'').replace(/\s|\(.*?\)|㈜|주식회사/g,'').replace(/^(의료법인|학교법인|재단법인|사회복지법인|의료재단|의\))/,'').replace(/^.{0,12}?(의료재단|학원|재단|법인)/,'');
   async function hosp(d){const R=d.sheets[0].rows,H={};(R[0]||[]).forEach((h,i)=>H[String(h).trim()]=i);if(H['요양기관명']==null)throw new Error('요양기관명 열이 없음');
     let inst=[];try{inst=install(await ds('install')).rows}catch(_){}
-    const im={};inst.forEach(([nm,dl,,,q])=>{const k=hn(nm);if(!k)return;const o=im[k]||(im[k]={u:0,dl:'',sv:nm});o.u+=q;if(!o.dl&&dl&&dl!=='직판')o.dl=dl});const ik=Object.keys(im);
-    const rows=R.slice(1).filter(r=>r&&r[H['요양기관명']]).map(r=>{const nm=String(r[H['요양기관명']]).trim(),k=hn(nm);let m=im[k];if(!m&&k.length>=4){const c=ik.find(x=>x.length>=4&&(x.includes(k)||k.includes(x)));if(c)m=im[c]}
-      return[nm,r[H['종별']]||'G',String(r[H['시도']]||''),String(r[H['시군구']]||''),+r[H['일반병상']]||0,+r[H['중환자병상']]||0,+r[H['응급병상']]||0,m?m.u:0,m?m.dl:'',m?m.sv:'']});
+    const im={};inst.forEach(([nm,dl,,,q])=>{const k=hn(nm);if(!k)return;const o=im[k]||(im[k]={u:0,dl:'',sv:nm});o.u+=q;if(!o.dl&&dl&&dl!=='직판')o.dl=dl});const ik=Object.keys(im),used={};
+    const rows=R.slice(1).filter(r=>r&&r[H['요양기관명']]).map(r=>{const nm=String(r[H['요양기관명']]).trim(),k=hn(nm);let m=im[k];if(m)used[k]=1;if(!m&&k.length>=4){const c=ik.find(x=>x.length>=4&&(x.includes(k)||k.includes(x))&&Math.min(x.length,k.length)>=Math.max(x.length,k.length)*0.7&&!used[x]);if(c)used[c]=1;if(c)m=im[c]}
+      const g=k=>H[k]!=null?+r[H[k]]||0:0;return[nm,r[H['종별']]||'G',String(r[H['시도']]||''),String(r[H['시군구']]||''),g('일반병상'),g('중환자병상'),g('응급병상'),m?m.u:0,m?m.dl:'',m?m.sv:'',g('인공호흡기'),g('고압산소치료기'),g('의사수'),String(r[H['ykiho']]||''),g('신생아중환자병상')]});
     if(!rows.length)throw new Error('병원 행 없음');
     const dens={};['S','G'].forEach(t=>{const c=rows.filter(r=>r[1]===t&&r[7]>0),b=c.reduce((a,r)=>a+r[4]+r[5],0);dens[t]=b?Math.round(c.reduce((a,r)=>a+r[7],0)/b*10000)/100:1});
     const up=R[1]&&H['갱신']!=null?String(R[1][H['갱신']]||''):'';return{v:1,src:'심평원 병원정보 · 의료기관별상세정보'+(up?' ('+up.slice(0,10)+')':''),dens,rows}}

@@ -437,10 +437,18 @@ function hiraSync() {
     const rs = UrlFetchApp.fetchAll(chunk.map(x => ({ url: hiraUrl_(HIRA_.eqp, { ykiho: x.ykiho }), muteHttpExceptions: true })));
     rs.forEach((res, j) => { try { eqp[chunk[j].ykiho] = hiraParse_(res).items[0] || {}; } catch (e) { eqp[chunk[j].ykiho] = { _err: e.message }; } });
   }
+  /* 의료장비 (인공호흡기 D202 · 고압산소치료기 D203 등) */
+  const med = {};
+  for (let i = 0; i < list.length; i += 40) {
+    const chunk = list.slice(i, i + 40);
+    const rs = UrlFetchApp.fetchAll(chunk.map(x => ({ url: hiraUrl_(HIRA_Q_.equip, { ykiho: x.ykiho, numOfRows: 100 }), muteHttpExceptions: true })));
+    rs.forEach((res, j) => { const o = {}; try { hiraParse_(res).items.forEach(it => { o[it.oftCdNm] = (o[it.oftCdNm] || 0) + (+it.oftCnt || 0); }); } catch (e) { o._err = 1; } med[chunk[j].ykiho] = o; });
+  }
   const now = Utilities.formatDate(new Date(), HUB.TZ, 'yyyy-MM-dd HH:mm');
-  const head = ['ykiho', '요양기관명', '종별코드', '종별', '시도', '시군구', '주소', '일반병상', '중환자병상', '응급병상', '의사수', '시설정보(원본)', '갱신'];
-  const rows = list.map(x => { const e = eqp[x.ykiho] || {}, b = hiraBeds_(e);
-    return [x.ykiho, x.yadmNm, x.clCd, HIRA_.types[String(x.clCd)] || '', x.sidoCdNm || '', x.sgguCdNm || '', x.addr || '', b.bed, b.icu, b.er, +x.drTotCnt || 0, JSON.stringify(e).slice(0, 2000), now]; });
+  const head = ['ykiho', '요양기관명', '종별코드', '종별', '시도', '시군구', '주소', '일반병상', '중환자병상', '응급병상', '의사수', '시설정보(원본)', '갱신', '인공호흡기', '고압산소치료기', '신생아중환자병상', '의료장비(원본)'];
+  const rows = list.map(x => { const e = eqp[x.ykiho] || {}, b = hiraBeds_(e), m = med[x.ykiho] || {};
+    return [x.ykiho, x.yadmNm, x.clCd, HIRA_.types[String(x.clCd)] || '', x.sidoCdNm || '', x.sgguCdNm || '', x.addr || '', b.bed, b.icu, b.er, +x.drTotCnt || 0, JSON.stringify(e).slice(0, 2000), now,
+      m['인공호흡기'] || 0, m['고압산소치료기'] || 0, +e.nbySprmCnt || 0, JSON.stringify(m).slice(0, 2000)]; });
   const ss = getSpreadsheet_(); let sh = ss.getSheetByName('_HiraHosp'); if (!sh) sh = ss.insertSheet('_HiraHosp');
   sh.clearContents(); sh.getRange(1, 1, 1, head.length).setValues([head]).setFontWeight('bold');
   sh.getRange(2, 1, rows.length, head.length).setValues(rows); sh.setFrozenRows(1); sh.setTabColor('#9aa2b5');
@@ -466,15 +474,20 @@ const HIRA_Q_ = {
   fee: 'https://apis.data.go.kr/B551182/mdfeeCrtrInfoService/getDiagnossMdfeeList'
 };
 function hiraQuery_(op, p) {
+  if (op === 'fees') { /* 여러 검색어를 한 번에 (호흡치료 수가 분류용) */
+    const qs = String(p.qs || '').split(',').map(x => x.trim()).filter(String).slice(0, 12), seen = {}, items = [];
+    qs.forEach(q => { try { hiraQuery_('fee', { q: q }).items.forEach(it => { if (!seen[it.mdfeeCd]) { seen[it.mdfeeCd] = 1; it._q = q; items.push(it); } }); } catch (e) {} });
+    return { total: items.length, items: items };
+  }
   const base = HIRA_Q_[op]; if (!base) throw new Error('알 수 없는 조회');
   let params;
   if (op === 'fee') { const q = String(p.q || '').trim(); if (!q) throw new Error('검색어를 넣어 주세요');
-    params = /^[A-Z]{1,2}\d{3,}/i.test(q) ? { mdfeeCd: q.toUpperCase() } : { korNm: q }; params.pageNo = 1; params.numOfRows = 100; }
+    params = /^[A-Z]{1,2}\d{3,}/i.test(q) ? { mdfeeCd: q.toUpperCase() } : { korNm: q }; params.pageNo = 1; params.numOfRows = 300; }
   else { const y = String(p.ykiho || ''); if (!y) throw new Error('병원을 골라 주세요'); params = { ykiho: y, pageNo: 1, numOfRows: 200 }; }
   const ck = 'hq_' + Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, op + JSON.stringify(params)));
   const c = CacheService.getScriptCache(), hit = c.get(ck); if (hit) return JSON.parse(hit);
   const r = hiraParse_(UrlFetchApp.fetch(hiraUrl_(base, params), { muteHttpExceptions: true }));
-  const out = { total: r.total, items: r.items.slice(0, 200) };
+  const out = { total: r.total, items: r.items.slice(0, 300) };
   try { c.put(ck, JSON.stringify(out), 21600); } catch (e) {}
   return out;
 }
