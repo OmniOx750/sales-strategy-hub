@@ -7,7 +7,7 @@
  * 드라이브에 자료를 올리면 refreshDriveIndex()가 (매일 자동, 또는 수동 실행) 목록을 갱신합니다.
  */
 const HUB = Object.freeze({
-  VERSION: '2.5.0',
+  VERSION: '2.6.0',
   TITLE: 'MEKICS Sales Strategy Hub DB',
   TZ: 'Asia/Seoul',
   TABS: {
@@ -96,7 +96,7 @@ function doGet(e) {
     else if (action === 'convertLead') out = { ok: true, result: convertLead_(String(p.leadId || ''), JSON.parse(p.data || '{}')) };
     else if (action === 'saveLead') out = { ok: true, lead: saveLead_(String(p.leadId || ''), JSON.parse(p.data || '{}')) };
     else if (action === 'importLeads') out = { ok: true, result: importLeads_(JSON.parse(p.data || '[]')) };
-    else if (action === 'store') out = { ok: true, version: HUB.VERSION, me: me_(), docs: storeAll_(), acts: readTab_('Activities') };
+    else if (action === 'store') out = { ok: true, version: HUB.VERSION, me: me_(), docs: storeAll_(), acts: readTab_('Activities'), bz: bzInfo_() };
     else if (action === 'sset') out = { ok: true, doc: storeSet_(String(p.coll || ''), String(p.id || ''), JSON.parse(p.data || '{}'), p.mode === 'set') };
     else if (action === 'sdel') out = { ok: true, deleted: storeDel_(String(p.coll || ''), String(p.id || '')) };
     else if (action === 'ack') out = { ok: true, result: JSON.parse(CacheService.getScriptCache().get('ack_' + String(p.nonce || '')) || 'null') };
@@ -120,6 +120,7 @@ function doPost(e) {
     else if (p.action === 'sdel') out = { ok: true, deleted: storeDel_(String(p.coll || ''), String(p.id || '')) };
     else if (p.action === 'ai') out = { ok: true, text: gemini_(String(p.prompt || '')) };
     else if (p.action === 'sbulk') out = { ok: true, n: storeBulk_(JSON.parse(p.data || '[]')) };
+    else if (p.action === 'bzSync') { const r = bzSync_(String(p.data || '')); out = { ok: true, text: String(r.n) }; }
     else if (p.action === 'fileSave') out = { ok: true, id: fileSave_(String(p.name || 'data.json'), String(p.data || '')) };
     else throw new Error('알 수 없는 요청');
   } catch (err) { out = { ok: false, error: err.message }; }
@@ -343,6 +344,26 @@ function readTab_(name) {
     const o = {}; keys.forEach((k, i) => { let v = r[i]; if (v instanceof Date) v = Utilities.formatDate(v, HUB.TZ, 'yyyy-MM-dd'); o[k] = v; }); return o;
   });
 }
+/* 비즈메카 → Activities: 북마크 버튼(js/bizmeka-sync.js)이 Hub를 거쳐 보낸 일정으로 BZ- 행만 통째로 교체 (수동 행 유지) */
+function bzSync_(payload) {
+  const d = JSON.parse(payload || '{}'), rows = Array.isArray(d.rows) ? d.rows : [];
+  if (!rows.length) throw new Error('보낼 일정이 없습니다');
+  if (rows.length > 5000) throw new Error('일정이 너무 많습니다');
+  const keys = HUB.TABS.Activities, sh = getSpreadsheet_().getSheetByName('Activities'); if (!sh) throw new Error('Activities 탭 없음');
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    const old = sh.getLastRow() >= 3 ? sh.getRange(3, 1, sh.getLastRow() - 2, keys.length).getValues() : [];
+    const idI = keys.indexOf('id'), keep = old.filter(r => r.some(v => v !== '' && v !== null) && !String(r[idI]).startsWith('BZ-'));
+    const add = rows.filter(r => /^BZ-\d+$/.test(String(r.id || ''))).map(r => keys.map(k => String(r[k] == null ? '' : r[k]).slice(0, 500)));
+    const all = keep.concat(add).sort((a, b) => String(a[0]).localeCompare(String(b[0])));
+    if (old.length) sh.getRange(3, 1, old.length, keys.length).clearContent();
+    if (all.length) sh.getRange(3, 1, all.length, keys.length).setValues(all);
+    const info = { at: Utilities.formatDate(new Date(), HUB.TZ, 'yyyy-MM-dd HH:mm'), n: add.length, by: me_() || '', range: (d.range || []).join(' ~ ') };
+    PropertiesService.getScriptProperties().setProperty('BZ_SYNC', JSON.stringify(info));
+    return info;
+  } finally { lock.releaseLock(); }
+}
+function bzInfo_() { try { return JSON.parse(PropertiesService.getScriptProperties().getProperty('BZ_SYNC') || 'null'); } catch (e) { return null; } }
 /* ===================== AI (Google Gemini) =====================
  * 사이트의 '최종 전략 만들기' · '아이디어 제안 받기'가 쓰는 문장 생성.
  * API 키는 코드에 넣지 않고 프로젝트 설정 → 스크립트 속성 GEMINI_API_KEY 에 저장 (저장소 Public).

@@ -24,13 +24,14 @@
     Object.entries({...params,key:key(),nonce}).forEach(([k,v])=>{const i=document.createElement('textarea');i.name=k;i.value=v;f.appendChild(i)});document.body.appendChild(f);f.submit();f.remove();
     for(let i=0;i<40;i++){await new Promise(r=>setTimeout(r,i<3?900:1500));try{const d=await jsonp({action:'ack',nonce},20000);if(d.result){d.result.ok?res(d.result):rej(err('internal',d.result.error||'저장 실패'));return}}catch(_){}}
     rej(err('unavailable','저장 확인 시간 초과'))})}
+  window.__hubPost=post; /* 비즈메카 동기화(셸 index.html)에서 사용 */
   const send=p=>{const len=Object.values(p).reduce((a,v)=>a+encodeURIComponent(v).length,0);return len<1500?jsonp(p):post(p)};
 
   /* ---------- 문서형 DB 흉내 ---------- */
   const cache={},colSubs={},docSubs={};let loaded=null,pending=0,lastSig={};
   const ACTK={미팅:'visit',데모:'demo',전시회:'show',학회:'show',출장:'trip',보고:'report',자료:'etc',메일:'etc'};
   function bzActs(rows){const o={};(rows||[]).forEach(r=>{if(!r.id||!r.date)return;o['TAB-'+r.id]={date:String(r.date).slice(0,10),type:ACTK[r.type]||'etc',hosp:r.title||'',memo:[r.type,r.desc,r.owner].filter(Boolean).join(' · '),result:r.result||'',fromSheet:true}});return o}
-  function apply(d){const docs=d.docs||{};Object.keys(docs).forEach(c=>{cache[c]={...docs[c]}});cache.acts={...bzActs(d.acts),...(cache.acts||{})};window.__hubMe=d.me||''}
+  function apply(d){const docs=d.docs||{};Object.keys(docs).forEach(c=>{cache[c]={...docs[c]}});cache.acts={...bzActs(d.acts),...(cache.acts||{})};window.__hubMe=d.me||'';window.__hubBz=d.bz||null}
   /* 첫 연결이 잠깐 실패해도(쿠키·네트워크) 최대 4번 다시 시도, 실패를 붙잡아 두지 않음 */
   async function loadTry(){let e;for(let i=0;i<4;i++){try{const d=await jsonp({action:'store'});apply(d);return true}catch(x){e=x;if(x.code==='permission_denied')break;await new Promise(r=>setTimeout(r,1200*(i+1)))}}throw e}
   function load(){return loaded||(loaded=loadTry().catch(e=>{loaded=null;throw e}))}

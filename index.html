@@ -660,7 +660,7 @@ let appR='home';
 function goApp(r,fromChild){appR=APP_ROUTES.includes(r)?r:'home';cur.view='app';document.body.classList.add('appmode');
   $$('.view').forEach(v=>v.classList.toggle('active',v.id==='view-app'));
   $$('.nav-item').forEach(b=>b.classList.toggle('active',b.dataset.view==='app'&&b.dataset.r===appR));if(typeof markNav==='function')markNav();
-  const f=$('#appFrame');if(!fromChild){if(!f.src||f.src==='about:blank'||!/app\.html/.test(f.src))f.src='app.html?v=20261201ic#'+appR;else{try{f.contentWindow.location.hash=appR}catch(e){f.src='app.html?v=20261201ic#'+appR}}}
+  const f=$('#appFrame');if(!fromChild){if(!f.src||f.src==='about:blank'||!/app\.html/.test(f.src))f.src='app.html?v=20261201jf#'+appR;else{try{f.contentWindow.location.hash=appR}catch(e){f.src='app.html?v=20261201jf#'+appR}}}
   try{history.replaceState(null,'','#'+appR)}catch(e){}}
 function toggleEditMode(){const f=$('#appFrame');if(cur.view!=='app'){goApp(appR||'home')}try{f.contentWindow.postMessage({hub:'toggleEdit'},'*')}catch(e){}}
 function setEditSw(perm,on){const b=$('#editSw');if(!b)return;b.hidden=!perm;const sn=$('#setNav');if(sn){sn.hidden=!(perm&&on);if(!on&&cur.view==='app'&&appR==='settings')goApp('home')}b.classList.toggle('on',!!on);$('#editSwT').textContent=on?'편집 모드':'보기 모드';$('#editSwS').textContent=on?'입력·수정 가능 · 칸을 벗어나면 저장':'눌러서 편집 모드로'}
@@ -1212,7 +1212,7 @@ async function loadLive(silent){
     if(!d.ok){if(/접속 코드/.test(d.error)){setKey('');showGate('접속 코드가 맞지 않아요')}else toast(d.error);$('.sample').textContent='연결 오류';return}
     applyLive(d);renderNav();setNavCounts();
     const sp=$('.sample');sp.textContent=META.hasSample?'Google 연결 · 샘플 포함':'Google 연결됨';sp.style.background=META.hasSample?'':'var(--green-soft)';sp.style.color=META.hasSample?'':'var(--green)';
-    sp.title='드라이브 목록 갱신: '+(META.indexUpdated||'-');if(cur.view==='product')go(P(cur.p)?'product':'app',P(cur.p)?cur.p:'home');if(cur.view==='app'&&window.__needAppReload){window.__needAppReload=0;$('#appFrame').src='app.html?v=20261201ic#'+appR}
+    sp.title='드라이브 목록 갱신: '+(META.indexUpdated||'-');if(cur.view==='product')go(P(cur.p)?'product':'app',P(cur.p)?cur.p:'home');if(cur.view==='app'&&window.__needAppReload){window.__needAppReload=0;$('#appFrame').src='app.html?v=20261201jf#'+appR}
   }catch(e){toast(e.message+' · 회사 계정 로그인 확인');$('.sample').textContent='오프라인'}
 }
 document.addEventListener('click',e=>{const a=e.target.closest('[data-sheet]');if(a&&META.sheetUrl){e.preventDefault();window.open(META.sheetUrl,'_blank')}});
@@ -1244,6 +1244,23 @@ function makeFoldable(){
 let _foldT;new MutationObserver(()=>{clearTimeout(_foldT);_foldT=setTimeout(makeFoldable,30)}).observe(document.querySelector('.main'),{childList:true,subtree:true});
 function fromHash(){let h=(location.hash||'').slice(1);if(h==='cannula')h='circuit';if(P(h))go('product',h);else if(cur.view==='app'&&h===appR)return;else goApp(APP_ROUTES.includes(h)?h:'home')}
 window.addEventListener('hashchange',fromHash);fromHash();loadLive();
+
+/* 비즈메카 북마크 버튼(js/bizmeka-sync.js)이 연 창: 일정을 받아 Activities BZ- 행 교체 */
+(function(){
+  const BZ_ORIGIN='https://ezgroupware.bizmeka.com';
+  if(!/[?&]bz=1/.test(location.search)||!window.opener)return;
+  let ready=false,busy=false;
+  const app=()=>{const f=$('#appFrame');try{return f&&f.contentWindow&&f.contentWindow.__hubPost?f.contentWindow:null}catch(e){return null}};
+  const tick=setInterval(()=>{if(ready)return clearInterval(tick);if(getKey()&&app()){ready=true;try{window.opener.postMessage({hub:'bzReady'},BZ_ORIGIN)}catch(e){}}},500);
+  window.addEventListener('message',async e=>{
+    if(e.origin!==BZ_ORIGIN||!e.data||e.data.hub!=='bzData'||busy)return;busy=true;
+    const rows=Array.isArray(e.data.rows)?e.data.rows:[];toast(`비즈메카 일정 ${rows.length}건 저장 중…`);
+    try{const r=await app().__hubPost({action:'bzSync',data:JSON.stringify({rows,range:e.data.range||[]})});
+      e.source.postMessage({hub:'bzDone',ok:true,n:+r.text||rows.length},BZ_ORIGIN);toast(`활동 기록 ${r.text||rows.length}건을 반영했어요`);
+      try{history.replaceState(null,'',location.pathname+'#activity')}catch(_){}setTimeout(()=>{$('#appFrame').src='app.html?v='+Date.now()+'#activity'},800)}
+    catch(err){e.source.postMessage({hub:'bzDone',ok:false,error:err.message||String(err)},BZ_ORIGIN);toast('저장 실패: '+(err.message||err))}
+  });
+})();
 </script>
 </body>
 </html>

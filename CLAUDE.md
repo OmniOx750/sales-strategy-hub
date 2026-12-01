@@ -39,7 +39,8 @@
 - `Demos` 데모 1건 = 1줄 → 화면의 Demo 수는 이 탭을 제품+과·타깃으로 세어서 표시
 - `Competitors` 타사 비교 (긴 형식: 제품 · 비교대상 · 자사여부 · 항목 · 값). 한 제품에 표가 여러 개면 제품ID를 `pms:MP10`처럼 적으면 탭으로 나뉨
 - `Activities` 출장 · 전시회 · 학회 · 보고 · 자료 · 미팅 · 데모 · 메일 (거래처/프로젝트/영업기회 ID로 연결)
-  - **비즈메카 동기화**: KT 비즈메카 EZ 일정의 국내영업그룹(G227196)·1팀(G235482)·2팀(G235483) 일정을 `id=BZ-<scheduleId>` 행으로 넣음. 다시 동기화하면 BZ- 행만 통째로 교체(수동 입력 행은 유지). 휴가·품질회의·마감·회식 등은 제외. 비즈메카는 로그인 세션이 필요해서 서버 자동화 불가 — 사용자가 로그인한 브라우저에서 `calFeedTargetGroupSchedule.do`로 읽어 옮김
+  - **비즈메카 동기화**: KT 비즈메카 EZ 일정의 국내영업그룹(G227196)·1팀(G235482)·2팀(G235483) 일정만 `id=BZ-<scheduleId>` 행으로 넣음. 다시 동기화하면 BZ- 행만 통째로 교체. 휴가·품질회의·마감·회식 등은 제외. 방법 = **북마크 버튼 "Hub로 보내기"**(활동 기록 화면 '동기화 방법'에서 즐겨찾기 막대로 끌어다 놓기): 비즈메카 일정 화면에서 누르면 `js/bizmeka-sync.js`가 로그인 세션으로 `/groupware/planner/calendar/calFeedTargetGroupSchedule.do?targetId=G…&targetType=group`(+ `getUserInfo.do`의 이름만)을 읽고 → Hub 창(`?bz=1`)을 열어 postMessage로 넘김 → 서버 `doPost action=bzSync`가 교체, 마지막 동기화 정보는 스크립트 속성 `BZ_SYNC`(store 응답 `bz`)
+  - 활동 기록은 **뷰어 전용**(Hub에서 입력·삭제 칸 없음). 입력은 비즈메카에서
   - ⚠️ Apps Script 편집기에서 `setup()`을 실행하지 말 것 (초기 설정용)
 - `Projects` 2027 국내 6대(D1~D6) 프로젝트 — 목표·KPI·목표값/실적·상태·다음 할 일·결과(진행/성공/실패)·성공·실패 요인
 - `Opportunities` 영업 기회(딜) — 프로젝트·거래처 연결, 단계(발굴/제안/Demo/견적/입찰·협상/수주/실패) → 칸반·Funnel
