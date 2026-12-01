@@ -39,9 +39,17 @@
       const x = o.x, t = String(x.title || '').trim();
       return { id: 'BZ-' + x.scheduleId, date: d2(x.startDate), type: typeOf(t), product: prodOf(t), region: '', title: t, desc: '비즈메카 일정' + (x.place ? ' · ' + x.place : ''), result: '', status: x.endDate < Date.now() ? '완료' : '예정', account: '', project: '', opportunity: '', owner: [names[x.registerId], o.g.join('/')].filter(Boolean).join(' · ') };
     }).sort((a, b) => a.date.localeCompare(b.date));
+    /* 같은 탭으로 넘기기 (예약 동기화 · 팝업이 막힌 경우): gzip + base64 로 주소 # 뒤에 실어 Hub로 이동 */
+    const viaNav = async () => {
+      say(`일정 ${rows.length}건을 Hub로 넘기는 중… (이 탭이 Hub로 바뀌어요)`);
+      const gz = await new Response(new Blob([JSON.stringify({ rows, range: [d2(from), d2(to)] })]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer();
+      let bin = ''; const u8 = new Uint8Array(gz); for (let i = 0; i < u8.length; i += 8192) bin += String.fromCharCode.apply(null, u8.subarray(i, i + 8192));
+      location.href = 'https://omniox750.github.io/sales-strategy-hub/#bzdata=' + btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    };
+    if (window.__bzNav) return viaNav();
     say(`일정 ${rows.length}건을 Hub로 보내는 중… (새 창이 열려요)`);
     const w = window.open(HUB, 'mekics_hub_bz');
-    if (!w) throw new Error('팝업이 막혔어요 · 주소창 오른쪽에서 팝업을 허용하고 다시 눌러 주세요');
+    if (!w) return viaNav();
     let sent = false;
     const onMsg = e => {
       if (e.origin !== 'https://omniox750.github.io' || !e.data) return;
