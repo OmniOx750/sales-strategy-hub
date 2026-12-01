@@ -208,7 +208,7 @@ html.embed .kcol{border-top:3px solid var(--kc)}
 html.embed .wfcard,html.embed .kc,html.embed .cn{background:rgba(255,255,255,.72);border:1px solid rgba(255,255,255,.9);box-shadow:0 4px 14px rgba(54,49,85,.05)}
 html.embed .pcard:hover,html.embed .pjc:hover,html.embed .lib:hover{box-shadow:0 16px 38px rgba(57,115,246,.14);border-color:rgba(57,115,246,.35)}
 html.embed .seg{background:rgba(255,255,255,.5);border:1px solid rgba(255,255,255,.8);border-radius:12px;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
-html.embed .seg button[aria-pressed=true]{background:rgba(255,255,255,.95);color:#3973f6;box-shadow:0 4px 12px rgba(57,115,246,.15)}
+html.embed .steps button[aria-pressed=true]{background:#3973f6!important;border-color:#3973f6;color:#fff}html.embed .mchips button[aria-pressed=true]{background:#3973f6!important;border-color:#3973f6;color:#fff}html.embed .seg button[aria-pressed=true]{background:rgba(255,255,255,.95);color:#3973f6;box-shadow:0 4px 12px rgba(57,115,246,.15)}
 html.embed .empty{background:rgba(255,255,255,.45);border:1px dashed rgba(25,34,56,.14);border-radius:14px}
 html.embed .bt td:first-child,html.embed .bt th:first-child,html.embed .bt thead th{background:rgba(255,255,255,.85)}
 html.embed .mdl{background:rgba(255,255,255,.94);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.9);border-radius:20px}
@@ -217,7 +217,7 @@ html.embed .seg button:not([aria-pressed=true]),html.embed .tabs button,html.emb
 
 </style>
 <script>if(window!==window.top)document.documentElement.classList.add('embed')</script>
-<script src="js/claude-shim.js?v=20261201id"></script>
+<script src="js/claude-shim.js?v=20261201ic"></script>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
 <div class="app">
 <aside class="side" id="side"></aside>
