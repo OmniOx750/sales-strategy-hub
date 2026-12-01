@@ -217,7 +217,7 @@ html.embed .seg button:not([aria-pressed=true]),html.embed .tabs button,html.emb
 
 </style>
 <script>if(window!==window.top)document.documentElement.classList.add('embed')</script>
-<script src="js/claude-shim.js?v=20261201is"></script>
+<script src="js/claude-shim.js?v=20261201it"></script>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
 <div class="app">
 <aside class="side" id="side"></aside>
@@ -1165,11 +1165,11 @@ function targets(){loadHosp();if(!S.hosp)return topbar('타깃 병원',S.hospErr
   const list=`<div class="card"><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px"><div class="seg"><button data-act="tgF" data-k="tab" data-v="new" aria-pressed="${tab==='new'}">미설치 병원 (신규)</button><button data-act="tgF" data-k="tab" data-v="up" aria-pressed="${tab==='up'}">고객 병원 (추가 설치)</button></div>
     ${tab==='new'?chips('grade',[['A','A등급'],['AB','A+B'],['ALL','전체']]):''}${chips('type',[['','전체'],['S','상급종합'],['G','종합병원']])}
     ${f.sido?`<button class="ghost" data-act="tgSido" data-v="">${esc(f.sido)} ✕</button>`:''}<input id="tgq" data-tgq="1" placeholder="병원 검색" value="${esc(f.q||'')}" style="max-width:200px;margin-inline-start:auto"></div>
-   <table class="tb stack"><thead><tr><th>병원</th><th>종별 · 지역</th><th class="n">중환자 · 일반 병상</th>${tab==='new'?'<th class="n">예상 대수</th><th>등급</th>':'<th class="n">지금 · 적정</th><th class="n">추가 여지</th>'}<th>담당 대리점</th><th></th></tr></thead><tbody>
+   <table class="tb stack"><thead><tr><th>병원</th><th>종별 · 지역</th><th class="n">중환자 · 일반 병상</th>${tab==='new'?'<th class="n">예상 대수</th><th>등급</th>':'<th class="n">지금 · 적정</th><th class="n">추가 여지</th>'}<th>담당 대리점</th></tr></thead><tbody>
    ${xs.slice(0,150).map(h=>{const o=tgOpp(h.key);return `<tr><td><b>${esc(h.name)}</b>${h.sv&&h.sv!==h.name?`<div class="meta">설치 조사: ${esc(h.sv)}</div>`:''}</td><td>${TN[h.type]}<div class="meta">${esc(h.sido)} ${esc(h.sgg)}</div></td><td class="n">${fmt(h.icu)} · ${fmt(h.bed)}</td>
      ${tab==='new'?`<td class="n"><b>${fmt(h.est)}</b>대</td><td><span class="pill" style="background:${h.grade==='A'?'var(--red)':h.grade==='B'?'var(--orange)':'#9aa0b4'}">${h.grade}</span></td>`:`<td class="n">${fmt(h.u)} · ${fmt(h.fit)}대</td><td class="n"><b class="tB">+${fmt(h.add)}</b>대</td>`}
      <td>${h.reg?esc(tab==='up'&&h.dl?h.dl:h.reg):'<span class="tR">없음</span>'}</td>
-     <td>${o?`<button class="lk" data-act="oOpen" data-id="${esc(o.id)}">${esc((OST.find(x=>x[0]===(o.stage||'find'))||[])[1]||'')} ›</button>`:S.canWrite?`<button class="ghost" data-act="tgOpp" data-i="${h.i}" data-k="${tab}">영업 기회로</button>`:''}</td></tr>`}).join('')||`<tr><td colspan="7" class="empty">조건에 맞는 병원이 없어요</td></tr>`}</tbody></table>
+     </tr>`}).join('')||`<tr><td colspan="6" class="empty">조건에 맞는 병원이 없어요</td></tr>`}</tbody></table>
    ${xs.length>150?`<p class="note">상위 150곳만 보여요 · 지역이나 검색으로 좁혀 주세요</p>`:''}
    <p class="note" style="margin-top:8px">예상 대수 = 병상 수 × 우리 고객 병원의 병상당 설치 대수 (상급종합 100병상당 ${S.hosp.dens.S}대, 종합병원 ${S.hosp.dens.G}대) · 등급: 중환자 병상 A 50개 이상, B 20개 이상 · 출처: ${esc(S.hosp.src)}</p></div>`;
   return topbar('타깃 병원',`상급종합 · 종합병원 ${fmt(all.length)}곳 기준 · 어디에 더 깔 수 있는지`)+kc+regT+list+(S.oedit&&S.opps[S.oedit]?oppModal(S.opps[S.oedit]):'')}
@@ -1231,7 +1231,7 @@ function hdDet(h){const d=(S.hdet||{})[h.yk];if(!d||d.load)return'<div class="no
   const o=tgOpp(h.key);
   return`<div class="grid" style="gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));padding:6px 0"><div><b>의료장비</b><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">${eq.map(x=>`<span class="tag" style="${/인공호흡기/.test(x.oftCdNm)?'background:#fde8e7;color:#c2382f;font-weight:700':''}">${esc(x.oftCdNm)} ${fmt(x.oftCnt)}</span>`).join('')||'<span class="note">신고된 장비 없음</span>'}</div></div>
    <div><b>전문과목별 전문의</b><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">${sp.filter(x=>x.dtlSdrCnt>0).map(x=>`<span class="tag" style="${SP.test(x.dgsbjtCdNm)?'font-weight:700':''}">${esc(x.dgsbjtCdNm)} ${fmt(x.dtlSdrCnt)}</span>`).join('')||'<span class="note">–</span>'}</div></div>
-   <div><b>영업</b><div style="margin-top:6px">${o?`<button class="lk" data-act="oOpen" data-id="${esc(o.id)}">영업 기회 보기 ›</button>`:S.canWrite?`<button class="ghost" data-act="tgOpp" data-i="${h.i}" data-k="${h.cust?'up':'new'}">영업 기회로 등록</button>`:'<span class="note">편집 모드에서 영업 기회로 등록할 수 있어요</span>'}</div></div></div>`}
+</div>`}
 function hdFeePage(){if(!S.hfee)setTimeout(()=>hdFees(),0);const F=S.hfee||{load:1};const fq=S.hfq;
   const search=`<div class="card" style="margin-bottom:16px"><h2>수가 검색</h2><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><input id="hfq" placeholder="행위명 또는 수가코드 (예: 고유량, M0046)" value="${esc(fq?fq.q:'')}" style="max-width:320px"><button class="pri" data-act="hdFeeQ">검색</button>${['인공호흡','양위양압','고유량','산소흡입','고압산소','재택관리'].map(x=>`<button class="ghost" data-act="hdFeeQ" data-v="${x}">${x}</button>`).join('')}</div>
    ${fq?(fq.load?'<div class="note" style="margin-top:10px">검색 중…</div>':fq.err?`<div class="note" style="margin-top:10px">${esc(fq.err)}</div>`:`<div class="note" style="margin:10px 0 4px">'${esc(fq.q)}' ${fmt(fq.items.length)}건</div><table class="tb">${feeHead}<tbody>${fq.items.map(feeRow).join('')||'<tr><td colspan="7" class="empty">결과가 없어요</td></tr>'}</tbody></table>`):''}</div>`;
