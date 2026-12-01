@@ -484,10 +484,12 @@ function hiraQuery_(op, p) {
   if (op === 'fee') { const q = String(p.q || '').trim(); if (!q) throw new Error('검색어를 넣어 주세요');
     params = /^[A-Z]{1,2}\d{3,}/i.test(q) ? { mdfeeCd: q.toUpperCase() } : { korNm: q }; params.pageNo = 1; params.numOfRows = 300; }
   else { const y = String(p.ykiho || ''); if (!y) throw new Error('병원을 골라 주세요'); params = { ykiho: y, pageNo: 1, numOfRows: 200 }; }
-  const ck = 'hq_' + Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, op + JSON.stringify(params)));
+  const ck = 'hq2_' + Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, op + JSON.stringify(params), Utilities.Charset.UTF_8)); /* 한글 검색어 구분 위해 UTF-8 */
   const c = CacheService.getScriptCache(), hit = c.get(ck); if (hit) return JSON.parse(hit);
-  const r = hiraParse_(UrlFetchApp.fetch(hiraUrl_(base, params), { muteHttpExceptions: true }));
-  const out = { total: r.total, items: r.items.slice(0, 300) };
+  let r = hiraParse_(UrlFetchApp.fetch(hiraUrl_(base, params), { muteHttpExceptions: true })), items = r.items;
+  if (op === 'fee') for (let pg = 2; pg <= 4 && items.length < r.total; pg++) { params.pageNo = pg; items = items.concat(hiraParse_(UrlFetchApp.fetch(hiraUrl_(base, params), { muteHttpExceptions: true })).items); }
+  if (op === 'fee') items = items.map(x => ({ mdfeeCd: x.mdfeeCd, korNm: x.korNm, mdfeeDivNo: x.mdfeeDivNo, cvalPnt: x.cvalPnt, unprc1: x.unprc1, unprc2: x.unprc2, payTpCd: x.payTpCd || x.payTpNm, adtStaDd: x.adtStaDd }));
+  const out = { total: r.total, items: items.slice(0, 1200) };
   try { c.put(ck, JSON.stringify(out), 21600); } catch (e) {}
   return out;
 }
