@@ -217,7 +217,7 @@ html.embed .seg button:not([aria-pressed=true]),html.embed .tabs button,html.emb
 
 </style>
 <script>if(window!==window.top)document.documentElement.classList.add('embed')</script>
-<script src="js/claude-shim.js?v=20261201hf"></script>
+<script src="js/claude-shim.js?v=20261201hg"></script>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
 <div class="app">
 <aside class="side" id="side"></aside>
@@ -1139,7 +1139,8 @@ const hdSplit=nm=>{const s=String(nm||''),i=s.indexOf('/');return i<0?[s,'']:[s.
 async function hdFees(force){if(S.hfee&&!force)return;S.hfee={load:1};render();try{const r=await window.__hira('fees',{qs:HD_Q});S.hfee={items:r.items||[]}}catch(e){S.hfee={err:e.message||'조회 실패'}}render()}
 async function hdFeeQ(q){q=(q||'').trim();if(!q)return;S.hfq={q,load:1};render();try{const r=await window.__hira('fee',{q});S.hfq={q,items:r.items||[]}}catch(e){S.hfq={q,err:e.message||'조회 실패'}}render()}
 async function hdDetail(y){S.hdet=S.hdet||{};if(S.hdet[y])return;S.hdet[y]={load:1};render();try{const [eq,sp]=await Promise.all([window.__hira('equip',{ykiho:y}),window.__hira('spec',{ykiho:y})]);S.hdet[y]={eq:eq.items||[],sp:sp.items||[]}}catch(e){S.hdet[y]={err:e.message||'조회 실패'}}render()}
-const feeRow=f=>{const [m,d]=hdSplit(f.korNm);return`<tr><td class="note" style="white-space:nowrap">${esc(f.mdfeeCd)}</td><td><b>${esc(m)}</b>${d?`<div class="note" title="${esc(d)}">${esc(d)}</div>`:''}</td><td class="note">${esc(f.mdfeeDivNo||'')}</td><td class="n">${fmt(+f.cvalPnt||0)}</td><td class="n"><b>${f.unprc2?fmt(f.unprc2)+'원':'–'}</b></td><td class="n">${f.unprc1?fmt(f.unprc1)+'원':'–'}</td><td><span class="tag">${esc(f.payTpCd||f.payTpNm||'')}</span></td></tr>`};
+const ell='display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:min(46vw,560px)';
+const feeRow=(f,more)=>{const [m,d]=hdSplit(f.korNm);return`<tr><td class="note" style="white-space:nowrap">${esc(f.mdfeeCd)}</td><td><b style="${ell}" title="${esc(m)}">${esc(m)}</b>${d||more?`<span class="note" style="${ell}" title="${esc(d)}">${esc(d)}${more||''}</span>`:''}</td><td class="note" style="white-space:nowrap">${esc(f.mdfeeDivNo||'')}</td><td class="n">${fmt(+f.cvalPnt||0)}</td><td class="n" style="white-space:nowrap"><b>${f.unprc2?fmt(f.unprc2)+'원':'–'}</b></td><td class="n" style="white-space:nowrap">${f.unprc1?fmt(f.unprc1)+'원':'–'}</td><td><span class="tag">${esc(f.payTpCd||f.payTpNm||'')}</span></td></tr>`};
 const feeHead='<thead><tr><th>수가코드</th><th>행위 · 세부 구분</th><th>분류</th><th class="n">상대가치점수</th><th class="n">병원급 단가</th><th class="n">의원 단가</th><th>급여</th></tr></thead>';
 function hiradata(){loadHosp();loadHira();const f=S.hd=S.hd||{tab:'over',sido:'',type:'',q:'',sort:'icu'};
   const tabs=seg('hd','tab',[['over','시장 개요'],['list','병원 찾기'],['fee','호흡치료 수가']]);
@@ -1193,7 +1194,7 @@ function hdFeePage(){if(!S.hfee)setTimeout(()=>hdFees(),0);const F=S.hfee||{load
   const sum=`<div class="grid" style="gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));margin-bottom:16px">${HD_CATS.map(([k,l,c])=>`<a href="#hd-${k}" class="card kpi" style="padding:14px;text-decoration:none;color:inherit;border-left:4px solid ${c}"><div class="l" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="${l}">${l}</div><div class="v" style="font-size:22px">${fmt((by[k]||[]).length)}<small style="font-size:13px;font-weight:500"> 개 수가</small></div></a>`).join('')}</div>`;
   const sec=HD_CATS.map(([k,l,c])=>{const xs=(by[k]||[]).sort((a,b)=>String(a.mdfeeCd).localeCompare(String(b.mdfeeCd)));if(!xs.length)return'';
     const grp={};xs.forEach(x=>{const m=hdSplit(x.korNm)[0];(grp[m]=grp[m]||[]).push(x)});
-    return`<div class="card" id="hd-${k}" style="margin-bottom:16px;border-left:4px solid ${c}"><h2>${l}</h2><p class="hint">행위 ${Object.keys(grp).length}종 · 세부 수가 ${xs.length}개</p><table class="tb">${feeHead}<tbody>${Object.values(grp).map(g=>g.map(feeRow).join('')).join('')}</tbody></table></div>`}).join('');
+    S.hfo=S.hfo||{};return`<div class="card" id="hd-${k}" style="margin-bottom:16px;border-left:4px solid ${c}"><h2>${l}</h2><p class="hint">행위 ${Object.keys(grp).length}종 · 세부 수가 ${xs.length}개 · 행위를 누르면 연령 · 종별 · 야간 등 세부 수가가 펼쳐져요</p><table class="tb">${feeHead}<tbody>${Object.entries(grp).map(([m,g])=>{const base=g.find(x=>!hdSplit(x.korNm)[1]||hdSplit(x.korNm)[1]==='기본')||g[0],op=S.hfo[m];return `<tr class="click" data-act="hdFo" data-v="${esc(m)}" style="cursor:pointer">${feeRow(base,g.length>1?` <b class="tB">${op?'▾ 접기':'▸ 세부 '+g.length+'개'}</b>`:'').slice(4)}${op?g.filter(x=>x!==base).map(x=>feeRow(x)).join(''):''}`}).join('')}</tbody></table></div>`}).join('');
   return search+sum+sec+`<p class="note">출처: 건강보험심사평가원 수가기준정보조회서비스 (진료수가) · 실시간 조회 · 병원급 = 병원 · 종합병원 · 상급종합병원 단가 · 분류는 행위 이름으로 자동 구분 (NIV = 양위양압호흡치료 · 간헐적 호흡치료)</p>`}
 
 function opps(){const f=S.of||{grp:'all',pj:'',st:'open'};S.of=f;const all=oppsAll().sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
@@ -1374,6 +1375,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]
   else if(act==='hdSido'){S.hd.tab='list';S.hd.sido=b.dataset.v;render()}
   else if(act==='hdFeeQ'){const v=b.dataset.v||document.getElementById('hfq')?.value||'';hdFeeQ(v)}
   else if(act==='hdFeeRe'){hdFees(true)}
+  else if(act==='hdFo'){S.hfo=S.hfo||{};S.hfo[b.dataset.v]=!S.hfo[b.dataset.v];render()}
   else if(act==='calM'){const f=S.atf,v=+b.dataset.v;if(!v){f.m=TODAY.slice(0,7);f.day=TODAY}else{const [y,m]=(f.m||TODAY.slice(0,7)).split('-').map(Number),d=new Date(y,m-1+v,1);f.m=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')}render()}
   else if(act==='calDay'){S.atf.day=S.atf.day===b.dataset.v?'':b.dataset.v;render()}
   else if(act==='naAdd'){const g=x=>(document.getElementById('na-'+x)?.value||'').trim();const hosp=g('hosp'),ac=acctList().find(a=>a.name===hosp);const d={date:g('date')||TODAY,type:g('type')||'visit',hosp,dist:g('dist'),memo:g('memo'),result:g('result'),acct:ac?.id||'',createdAt:Date.now(),...stamp()};if(!d.hosp&&!d.memo){toast('거래처나 내용을 적어 주세요');return}const nid=newId('A');if(await write('acts/'+nid,d)){S.acts[nid]={id:nid,...d};['date','type','hosp','dist','memo','result'].forEach(x=>delete S.draft['na-'+x]);toast('활동을 기록했어요');render()}}
