@@ -217,7 +217,7 @@ html.embed .seg button:not([aria-pressed=true]),html.embed .tabs button,html.emb
 
 </style>
 <script>if(window!==window.top)document.documentElement.classList.add('embed')</script>
-<script src="js/claude-shim.js?v=20261201he"></script>
+<script src="js/claude-shim.js?v=20261201hf"></script>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
 <div class="app">
 <aside class="side" id="side"></aside>
@@ -1132,9 +1132,9 @@ async function tgMakeOpp(i,tab){const h=hospRows()[+i];if(!h)return;const ex=tgO
   if(await write('opps/'+nid,d)){S.opps[nid]={id:nid,...d};S.oedit=nid;S.open.opps=nid;render();toast('영업 기회로 등록했어요')}}
 
 /* ===== 심평원 자료 (Open API: 병원정보 · 시설 · 의료장비 · 전문의 · 진료수가) ===== */
-const HD_CATS=[['vent','인공호흡기 (침습)','#e5534b'],['niv','NIV (비침습)','#8b5cf6'],['hfnc','고유량 (HFNC)','#2f7de1'],['o2','산소요법','#16a37b'],['etc','기타 호흡치료','#94a3b8']];
-const HD_Q='인공호흡,기계환기,비침습,양압,고유량,산소흡입,산소요법,산소치료,흡입치료,호흡치료,호흡재활';
-const hdCat=nm=>{const x=String(nm||'').replace(/\s/g,'');return /비침습|양압환기|양압호흡|NIV|CPAP|BiPAP/i.test(x)?'niv':/고유량/.test(x)?'hfnc':/인공호흡|기계환기/.test(x)?'vent':/산소/.test(x)?'o2':'etc'};
+const HD_CATS=[['vent','인공호흡 (침습)','#e5534b'],['niv','NIV · 양압호흡','#8b5cf6'],['hfnc','고유량 (HFNC)','#2f7de1'],['home','가정용 인공호흡기','#f2a531'],['o2','산소 · 고압산소','#16a37b'],['etc','기타','#94a3b8']];
+const HD_Q='인공호흡,양위양압,간헐적호흡치료,고유량,산소흡입,고압산소요법';
+const hdCat=nm=>{const x=String(nm||'').replace(/\s/g,'');return /재택관리|가정용인공호흡기/.test(x)?'home':/재활의료기관|경련/.test(x)?'etc':/양위양압|간헐적호흡치료|비침습적인공호흡|양압환기/.test(x)?'niv':/고유량/.test(x)?'hfnc':/인공호흡/.test(x)?'vent':/산소흡입|산소요법/.test(x)?'o2':'etc'};
 const hdSplit=nm=>{const s=String(nm||''),i=s.indexOf('/');return i<0?[s,'']:[s.slice(0,i),s.slice(i+1)||'기본']};
 async function hdFees(force){if(S.hfee&&!force)return;S.hfee={load:1};render();try{const r=await window.__hira('fees',{qs:HD_Q});S.hfee={items:r.items||[]}}catch(e){S.hfee={err:e.message||'조회 실패'}}render()}
 async function hdFeeQ(q){q=(q||'').trim();if(!q)return;S.hfq={q,load:1};render();try{const r=await window.__hira('fee',{q});S.hfq={q,items:r.items||[]}}catch(e){S.hfq={q,err:e.message||'조회 실패'}}render()}
@@ -1185,16 +1185,16 @@ function hdDet(h){const d=(S.hdet||{})[h.yk];if(!d||d.load)return'<div class="no
    <div><b>전문과목별 전문의</b><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">${sp.filter(x=>x.dtlSdrCnt>0).map(x=>`<span class="tag" style="${SP.test(x.dgsbjtCdNm)?'font-weight:700':''}">${esc(x.dgsbjtCdNm)} ${fmt(x.dtlSdrCnt)}</span>`).join('')||'<span class="note">–</span>'}</div></div>
    <div><b>영업</b><div style="margin-top:6px">${o?`<button class="lk" data-act="oOpen" data-id="${esc(o.id)}">영업 기회 보기 ›</button>`:S.canWrite?`<button class="ghost" data-act="tgOpp" data-i="${h.i}" data-k="${h.cust?'up':'new'}">영업 기회로 등록</button>`:'<span class="note">편집 모드에서 영업 기회로 등록할 수 있어요</span>'}</div></div></div>`}
 function hdFeePage(){if(!S.hfee)setTimeout(()=>hdFees(),0);const F=S.hfee||{load:1};const fq=S.hfq;
-  const search=`<div class="card" style="margin-bottom:16px"><h2>수가 검색</h2><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><input id="hfq" placeholder="행위명 또는 수가코드 (예: 고유량, M0046)" value="${esc(fq?fq.q:'')}" style="max-width:320px"><button class="pri" data-act="hdFeeQ">검색</button>${['인공호흡','비침습','고유량','산소흡입','네뷸라이저','흡인'].map(x=>`<button class="ghost" data-act="hdFeeQ" data-v="${x}">${x}</button>`).join('')}</div>
+  const search=`<div class="card" style="margin-bottom:16px"><h2>수가 검색</h2><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><input id="hfq" placeholder="행위명 또는 수가코드 (예: 고유량, M0046)" value="${esc(fq?fq.q:'')}" style="max-width:320px"><button class="pri" data-act="hdFeeQ">검색</button>${['인공호흡','양위양압','고유량','산소흡입','고압산소','재택관리'].map(x=>`<button class="ghost" data-act="hdFeeQ" data-v="${x}">${x}</button>`).join('')}</div>
    ${fq?(fq.load?'<div class="note" style="margin-top:10px">검색 중…</div>':fq.err?`<div class="note" style="margin-top:10px">${esc(fq.err)}</div>`:`<div class="note" style="margin:10px 0 4px">'${esc(fq.q)}' ${fmt(fq.items.length)}건</div><table class="tb">${feeHead}<tbody>${fq.items.map(feeRow).join('')||'<tr><td colspan="7" class="empty">결과가 없어요</td></tr>'}</tbody></table>`):''}</div>`;
   if(F.load)return search+'<div class="card"><div class="empty">심평원 수가를 불러오는 중이에요</div></div>';
   if(F.err)return search+`<div class="card"><div class="empty">수가를 불러오지 못했어요 · ${esc(F.err)} <button class="ghost" data-act="hdFeeRe">다시</button></div></div>`;
   const by={};F.items.forEach(x=>{(by[hdCat(x.korNm)]=by[hdCat(x.korNm)]||[]).push(x)});
-  const sum=`<div class="grid" style="gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));margin-bottom:16px">${HD_CATS.map(([k,l,c])=>`<a href="#hd-${k}" class="card kpi" style="padding:14px;text-decoration:none;color:inherit;border-left:4px solid ${c}"><div class="l">${l}</div><div class="v" style="font-size:22px">${fmt((by[k]||[]).length)}<small style="font-size:13px;font-weight:500"> 개 수가</small></div></a>`).join('')}</div>`;
+  const sum=`<div class="grid" style="gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));margin-bottom:16px">${HD_CATS.map(([k,l,c])=>`<a href="#hd-${k}" class="card kpi" style="padding:14px;text-decoration:none;color:inherit;border-left:4px solid ${c}"><div class="l" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="${l}">${l}</div><div class="v" style="font-size:22px">${fmt((by[k]||[]).length)}<small style="font-size:13px;font-weight:500"> 개 수가</small></div></a>`).join('')}</div>`;
   const sec=HD_CATS.map(([k,l,c])=>{const xs=(by[k]||[]).sort((a,b)=>String(a.mdfeeCd).localeCompare(String(b.mdfeeCd)));if(!xs.length)return'';
     const grp={};xs.forEach(x=>{const m=hdSplit(x.korNm)[0];(grp[m]=grp[m]||[]).push(x)});
     return`<div class="card" id="hd-${k}" style="margin-bottom:16px;border-left:4px solid ${c}"><h2>${l}</h2><p class="hint">행위 ${Object.keys(grp).length}종 · 세부 수가 ${xs.length}개</p><table class="tb">${feeHead}<tbody>${Object.values(grp).map(g=>g.map(feeRow).join('')).join('')}</tbody></table></div>`}).join('');
-  return search+sum+sec+`<p class="note">출처: 건강보험심사평가원 수가기준정보조회서비스 (진료수가) · 실시간 조회 · 병원급 = 병원 · 종합병원 · 상급종합병원 단가 · 분류는 행위 이름으로 자동 구분</p>`}
+  return search+sum+sec+`<p class="note">출처: 건강보험심사평가원 수가기준정보조회서비스 (진료수가) · 실시간 조회 · 병원급 = 병원 · 종합병원 · 상급종합병원 단가 · 분류는 행위 이름으로 자동 구분 (NIV = 양위양압호흡치료 · 간헐적 호흡치료)</p>`}
 
 function opps(){const f=S.of||{grp:'all',pj:'',st:'open'};S.of=f;const all=oppsAll().sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
   const xs=all.filter(o=>(f.grp==='all'||o.group===f.grp)&&(!f.pj||o.project===f.pj));
