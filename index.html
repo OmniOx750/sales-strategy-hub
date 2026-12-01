@@ -458,6 +458,7 @@ svg text{font-family:Inter,"Noto Sans KR","Noto Color Emoji",sans-serif}
 .edit-sw{display:flex;align-items:center;gap:10px;width:100%;margin:10px 0 2px;padding:10px 12px;border-radius:14px;border:1px solid rgba(255,255,255,.85);background:rgba(255,255,255,.55);box-shadow:0 6px 18px rgba(54,49,85,.06);cursor:pointer;font:inherit;text-align:left;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
 .edit-sw:hover{background:rgba(255,255,255,.75)}
 .edit-sw[hidden]{display:none}
+.nav-sec[hidden]{display:none!important}
 .edit-sw .sw{width:34px;height:20px;border-radius:10px;background:#d4d9e6;position:relative;flex:none;transition:.15s}
 .edit-sw .sw i{position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:.15s}
 .edit-sw.on .sw{background:linear-gradient(135deg,#3973f6,#8069e8)}.edit-sw.on .sw i{left:16px}
@@ -532,7 +533,8 @@ body.appmode .main{padding-top:18px;padding-bottom:0}
         <button class="nav-item" data-view="app" data-r="hiradata"><span class="nm">심평원 자료</span></button>
       </div>
     </div>
-    <div class="nav-sec" data-sec="products">
+    <!-- 제품 섹션: 2026-12-01 사이드바에서 숨김 (다시 보이려면 hidden 지우기 · 제품 페이지 자체는 그대로) -->
+    <div class="nav-sec" data-sec="products" hidden>
       <button class="nav-head" onclick="toggleNav('products')"><span class="nh-t">제품</span><span class="nh-s">PRODUCTS</span><span class="chev">▾</span></button>
       <div class="nav-body"><div class="prod-nav" id="prodNav"></div></div>
     </div>

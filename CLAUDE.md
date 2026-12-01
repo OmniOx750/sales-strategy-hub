@@ -18,7 +18,7 @@
 - 해외 데이터는 별도 시트 "MEKICS 해외 영업 데이터 (Hub에서 분리 · 2026-11-30)" (ID `1YucXYqx_u_P3hNBUFiYs6Sd-Hf7qS3peS1UboDK_6PI`)로 옮김 — 해외용은 추후 별도 구축.
 
 ## 화면 구성 (2026-12-01 개편 · 아티팩트 기반)
-- 사이드바(기존 글래스 디자인 · 섹션 접기/펴기): Overview / Basic Information(Market · Distributor · 설치 현황) / Sales Strategy(Positioning · Approach · Target) / Sales Performance(Dashboard · Distributor Performance · Feedback) / 영업 관리(타깃 병원 · 과제 · 영업 기회 · 거래처 · 활동 기록) / 자료(영업자료 · 심평원 자료) / **제품**(기존 제품 페이지) / **바로가기**(전시·학회 캘린더) / 맨 아래 묶음: 설정·기준 목록(편집 모드에서만 보임) · 편집 모드 스위치 · Google 연동
+- 사이드바(기존 글래스 디자인 · 섹션 접기/펴기): Overview / Basic Information(Market · Distributor · 설치 현황) / Sales Strategy(Positioning · Approach · Target) / Sales Performance(Dashboard · Distributor Performance · Feedback) / 영업 관리(타깃 병원 · 과제 · 영업 기회 · 거래처 · 활동 기록) / 자료(영업자료 · 심평원 자료) / **제품**(기존 제품 페이지 · 사이드바에서 숨김, index.html `data-sec="products" hidden`) / **바로가기**(전시·학회 캘린더) / 맨 아래 묶음: 설정·기준 목록(편집 모드에서만 보임) · 편집 모드 스위치 · Google 연동
 - 본문 입력값은 `Store` 탭(컬렉션 · ID · JSON)에 저장. 편집은 사이드바 아래 '편집 모드' 스위치
 - 활동 기록: 목록 / 캘린더(월 단위, 날짜를 누르면 그날 활동) 전환
 - 아티팩트에 입력돼 있던 값(과제 · 영업 기회 · 대리점 · 전략 · 시장 · 목표 등 116건)은 2026-12-01 Store 탭으로 이관 완료. 대리점 ID = 'D'+md5(이름)[:6] (아티팩트 규칙)
