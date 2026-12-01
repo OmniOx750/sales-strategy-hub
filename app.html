@@ -217,7 +217,7 @@ html.embed .seg button:not([aria-pressed=true]),html.embed .tabs button,html.emb
 
 </style>
 <script>if(window!==window.top)document.documentElement.classList.add('embed')</script>
-<script src="js/claude-shim.js?v=20261201ih"></script>
+<script src="js/claude-shim.js?v=20261201ii"></script>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
 <div class="app">
 <aside class="side" id="side"></aside>
@@ -832,8 +832,15 @@ function approach(){setTimeout(stratMigrate,0);const g=DIRG.some(x=>x[0]===S.ig)
   return topbar('Idea',`Positioning · SWOT을 바탕으로 한 제품 방향과 세부 과별 과제 · ${S.year}년`,yearSel())+`<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px">${tabs}</div>
   ${secH(1,esc(gl)+' 방향','Market Positioning의 포지셔닝 · SWOT을 바탕으로 한 큰 방향'+(maps.length?' · 근거: '+maps.map(m=>esc(m.name||'')).join(', '):''),`<span style="display:flex;gap:8px">${btns}</span>`)}
   ${E?`<div class="card"><label class="note" style="display:block;margin-bottom:6px">한 줄에 하나씩 "항목: 내용" · 첫 줄은 핵심 방향</label><textarea rows="5" data-dir="${g}" placeholder="핵심 방향: …&#10;타깃: …&#10;차별화: …">${esc(c.dir||'')}</textarea></div>`:cards}
-  <div style="margin-top:28px"></div>${secH(2,'세부 과별 과제','진료과 · 타깃별 실행은 영업에서 \'과제\'로 작성해요 · 누르면 과제로 이동',S.canWrite?`<button class="pri" data-act="pjNew" data-g="${g}">+ 과제</button>`:'')}
-  ${(()=>{const ps=L('projects',p=>arr(p.products).includes(g)).sort((a,b)=>(a.createdAt||0)-(b.createdAt||0));if(!ps.length)return `<div class="empty">${esc(gl)} 과제가 아직 없어요. ${S.canWrite?'영업에서 “+ 과제”로 진료과별 과제를 만들어 주세요.':''}</div>`;
+  <div style="margin-top:28px"></div>${secH(2,'국내영업 프로젝트','국내영업그룹 2027 프로젝트 · 누르면 상세 · 수정은 상세 화면에서','')}
+  ${(()=>{let H=null;try{H=parent&&parent!==window&&parent.hubProjects?parent.hubProjects():null}catch(_){}
+   if(!H)return '<div class="empty">국내영업 프로젝트는 Hub 사이트에서 보여요</div>';
+   const GK={OX:'omniox',VT:'vent',MN:'monitor'}[g],pg=id=>(H.products.find(x=>x.id===id)||{}).group,ps=H.projects.filter(p=>!p.product||pg(p.product)===GK).sort((a,b)=>String(a.code||'').localeCompare(String(b.code||''),'ko',{numeric:true}));
+   if(!ps.length){if(!H.loaded&&!S.hpRetry){S.hpRetry=1;setTimeout(()=>{S.hpRetry=0;render()},1500)}return `<div class="empty">${H.loaded?esc(gl)+' 프로젝트가 아직 없어요':'불러오는 중…'}</div>`}
+   const stc={정상:'#00a85a',주의:'#f2a531',지연:'#e2445c'};
+   return `<div class="card" style="padding:4px 12px"><table class="tb stack"><thead><tr><th style="width:56px">코드</th><th>프로젝트</th><th>권역 · 대상</th><th>2027 목표</th><th>KPI</th><th class="n">목표 / 실적</th><th>단계</th><th>상태</th><th>담당</th></tr></thead><tbody>${ps.map(p=>`<tr><td><span class="tag">${esc(p.code||'-')}</span></td><td><button class="lk" data-act="hpOpen" data-id="${esc(p.id)}">${esc(p.name||'(이름 없음)')}</button>${p.product?'':' <span class="note">공통</span>'}</td><td class="note">${esc(p.region||'')}</td><td><div class="cl1" title="${esc(p.goal2027||'')}">${esc(p.goal2027||'')}</div></td><td class="note"><div class="cl1" title="${esc(p.kpi||'')}">${esc(p.kpi||'')}</div></td><td class="n">${p.target!==''&&p.target!=null?`${esc(p.actual===''||p.actual==null?'–':p.actual)} / ${esc(p.target)}${esc(p.unit||'')}`:'<span class="note">–</span>'}</td><td>${p.stage?`<span class="tag">${esc(p.stage)}</span>`:''}</td><td>${p.status?`<b style="color:${stc[p.status]||'var(--ink)'}">${esc(p.status)}</b>`:''}</td><td>${esc(p.owner||'')}</td></tr>`).join('')}</tbody></table></div>`})()}
+  <div style="margin-top:28px"></div>${secH(3,'세부 과별 과제','진료과 · 타깃별 실행 과제 · 영업 · 마케팅 누구나 작성 · 누르면 과제로 이동',S.canWrite?`<button class="pri" data-act="pjNew" data-g="${g}">+ 과제</button>`:'')}
+  ${(()=>{const ps=L('projects',p=>arr(p.products).includes(g)).sort((a,b)=>(a.createdAt||0)-(b.createdAt||0));if(!ps.length)return `<div class="empty">${esc(gl)} 과제가 아직 없어요. ${S.canWrite?'“+ 과제”로 진료과별 과제를 만들어 주세요.':''}</div>`;
    return `<div class="card" style="padding:4px 12px"><table class="tb stack"><thead><tr><th>과제</th><th>진료과 · 타깃</th><th>업무 유형</th><th>KPI</th><th>진행 단계</th><th>상태</th></tr></thead><tbody>${ps.map(p=>{const st=pjSteps(p),cur=st.find(x=>!x.done),dn=st.filter(x=>x.done).length;return `<tr><td><button class="lk" data-act="wfOpen" data-id="${esc(p.id)}">${esc(p.name||'(이름 없음)')}</button>${p.owner?`<div class="note">${esc(p.owner)}</div>`:''}</td><td>${arr(p.markets).map(x=>`<span class="tag">${esc(nm('depts',x))}</span>`).join(' ')||'<span class="note">–</span>'}</td><td>${p.wf?`<span style="color:${WFC[p.wf]};font-weight:600">${WFN[p.wf]}</span>`:'<span class="note">미지정</span>'}</td><td class="note"><div class="cl1">${esc(p.kpi||'')}</div></td><td><span class="note">${cur?cur.l:'완료'} · ${dn}/5</span></td><td>${pill(SASN[p.status||'plan'],SASC[p.status||'plan'])}</td></tr>`}).join('')}</tbody></table></div>`})()}`}
 
 function stratForm(s){const w=f=>`strats:${s.id}:${f}`,id=f=>`st-${s.id}-${f}`;
@@ -1350,6 +1357,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]
   else if(act==='delYes'){if(await del(`${c}/${id}`)){delete S[c][id];S.confirmDel=null;S.open[c]=null;toast('삭제했습니다');render()}}
   else if((act==='pmAdd'||act==='pmDel')&&S.cell){const g=S.cell.g,m=pmOf(cellOf(g,'ALL'));m.pts=act==='pmAdd'?[...m.pts,{k:newId('K'),name:'',x:5,y:5}]:m.pts.filter(x=>x.k!==b.dataset.k);mset(g,{pm:m})}
   else if(act==='igSel'){S.ig=b.dataset.g;S.igEdit=false;render()}else if(act==='igMat'){e.preventDefault();S.igMat=S.igMat===false;render()}else if(act==='igEdit'){const ae=document.activeElement;if(ae&&ae.dataset&&ae.dataset.idea)ae.dispatchEvent(new Event('change',{bubbles:true}));S.igEdit=!S.igEdit;render()}
+  else if(act==='hpOpen'){try{parent.postMessage({hub:'openProject',id},'*')}catch(_){}}
   else if(act==='dirGen'){dirGen(b.dataset.g)}else if(act==='dirEdit'){const ae=document.activeElement;if(ae&&ae.dataset&&ae.dataset.dir)ae.dispatchEvent(new Event('change',{bubbles:true}));S.dirEdit=!S.dirEdit;render()}
   else if(act==='igGen'){ideaGen(S.ig||'OX')}else if(act==='igAdopt'){ideaAdopt(id)}else if(act==='igDrop'){write('ideas/'+id,{status:'drop',...stamp()})}
   else if(act==='igAdd'){const nid=newId('I');S.igEdit=true;write('ideas/'+nid,{year:S.year,group:S.ig||'OX',name:'',basis:'',src:'',eff:2,ease:2,status:'idea',createdAt:Date.now(),...stamp()})}
