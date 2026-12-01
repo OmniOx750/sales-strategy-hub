@@ -196,7 +196,8 @@ html.embed .app{grid-template-columns:minmax(0,1fr);background:none}
 html.embed body{background:transparent}
 html.embed .side{position:fixed;top:0;left:0;width:0;height:0;padding:0;border:0;background:none;overflow:visible;display:block}
 html.embed .side>*:not(.edsw){display:none!important}
-html.embed .edsw{position:fixed;right:18px;bottom:18px;z-index:40;margin:0;background:var(--card);border:1px solid var(--line);border-radius:999px;box-shadow:0 10px 28px rgba(54,49,85,.16);padding:8px 14px 8px 10px}
+html.embed [data-act=swGen],html.embed [data-act=igGen]{display:none!important}
+html.embed .edsw{position:absolute!important;left:-9999px!important;width:1px;height:1px;overflow:hidden}
 html.embed main{max-width:1500px}
 /* MEKICS 글래스 톤 — 흰 카드를 Hub와 같은 반투명 유리 느낌으로 */
 html.embed{--card:rgba(255,255,255,.58);--line:rgba(25,34,56,.08);--soft:rgba(236,239,250,.62);--blue2:rgba(57,115,246,.13)}
@@ -213,10 +214,10 @@ html.embed .bt td:first-child,html.embed .bt th:first-child,html.embed .bt thead
 html.embed .mdl{background:rgba(255,255,255,.94);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.9);border-radius:20px}
 html.embed select,html.embed input,html.embed textarea,html.embed button:not(.pri):not(.ghost):not(.lk):not(.pcard):not(.swp):not(.edsw){background-color:rgba(255,255,255,.75)}
 html.embed .seg button:not([aria-pressed=true]),html.embed .tabs button,html.embed .cellb,html.embed .wfs.big .wfst{background:transparent}
-html.embed .edsw{background:rgba(255,255,255,.7);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.9)}
+
 </style>
 <script>if(window!==window.top)document.documentElement.classList.add('embed')</script>
-<script src="js/claude-shim.js?v=20261201b"></script>
+<script src="js/claude-shim.js?v=20261201c"></script>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
 <div class="app">
 <aside class="side" id="side"></aside>
@@ -738,7 +739,7 @@ function positioning(){const maps=L('pmaps').sort((a,b)=>(a.createdAt||0)-(b.cre
   const sts=L('strats',x=>x.pmap===m.id&&String(x.name||'').trim()),clean=t=>String(t).replace(/^\[[^\]]*\]\s*/,'');
   const nP=k=>PK.filter(x=>x.startsWith(k+'|')).length,cnt=PK.length,gen=S.swGen&&S.swGen.id===m.id?S.swGen:null,memo=gen?gen.text:m.stratLine;
   const strat=`<div class="card" style="margin-top:16px;border-top:4px solid var(--ink)"><div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap"><h2>최종 전략</h2><span class="note">SWOT에서 고른 항목을 바탕으로 정리</span><span style="margin-inline-start:auto"></span>${S.perm?`<span class="note">${cnt?SW.map(([k,l])=>nP(k)?`${l.split(' ')[0]} ${nP(k)}`:'').filter(Boolean).join(' · '):'SWOT 항목을 먼저 골라 주세요'}</span><button class="pri" data-act="swGen" ${cnt&&!gen?.busy?'':'disabled'}>${gen?.busy?'정리하는 중…':m.stratLine?'다시 만들기':'최종 전략 만들기'}</button>`:''}</div>
-   ${memo?`<div style="margin-top:12px;padding:14px 16px;background:var(--soft);border-radius:10px;font-size:15px;line-height:1.75;white-space:pre-wrap">${esc(memo)}</div>`:`<div class="empty" style="margin-top:12px;padding:18px">${S.perm?'위 SWOT에서 강점·약점·기회·위협 중 전략에 쓸 항목을 누르고 \'최종 전략 만들기\'를 누르세요':'아직 최종 전략이 없어요'}</div>`}
+   ${memo?`<div style="margin-top:12px;padding:14px 16px;background:var(--soft);border-radius:10px;font-size:15px;line-height:1.75;white-space:pre-wrap">${esc(memo)}</div>`:`<div class="empty" style="margin-top:12px;padding:18px">${S.perm?'편집 모드에서 \'맵 · SWOT 편집\'을 눌러 최종 전략을 직접 적어 주세요':'아직 최종 전략이 없어요'}</div>`}
    ${E?`<div style="margin-top:10px">${fld('최종 전략 직접 고치기',ta(id('stratLine'),w('stratLine'),m.stratLine,''))}</div>`:''}
    ${sts.length?`<details style="margin-top:12px"><summary class="note" style="cursor:pointer">연결된 실행 전략 ${sts.length}개 (Sales Approach)</summary><div style="padding-top:6px">${sts.map(x=>`<button class="lk" data-act="goStrat" data-id="${esc(x.id)}" style="display:block;text-align:left;padding:4px 0">${esc(clean(x.name))}${x.kpi?` <span class="note">· ${esc(x.kpi)}</span>`:''}</button>`).join('')}</div></details>`:''}</div>`;
   const editBtn=S.canWrite?`<button class="${E?'pri':''}" data-act="pmEdit">${E?'편집 닫기':'맵 · SWOT 편집'}</button>`:'';

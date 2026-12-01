@@ -123,3 +123,11 @@ addEventListener('hashchange',()=>{try{parent.postMessage({hub:'route',route:loc
     try{if(window.__hubStore)await window.__hubStore.load().catch(()=>{});const out=m[1](await ds(m[0]));return new Response(JSON.stringify(out),{status:200,headers:{'Content-Type':'application/json'}})}
     catch(e){console.warn('[Hub 데이터] '+m[0]+': '+e.message);return new Response('',{status:404})}};
 })();
+
+/* 편집 모드 스위치는 Hub 사이드바에 있음 → 본문 상태를 알리고, 사이드바에서 누르면 본문 스위치를 대신 누름 */
+(function(){
+  const send=()=>{const b=document.querySelector('.edsw');try{parent.postMessage({hub:'edit',perm:!!b,on:!!(b&&b.classList.contains('on'))},'*')}catch(_){}};
+  addEventListener('message',e=>{if(e.data&&e.data.hub==='toggleEdit'){const b=document.querySelector('.edsw');if(b)b.click()}if(e.data&&e.data.hub==='askEdit')send()});
+  const start=()=>{const side=document.getElementById('side');if(!side)return setTimeout(start,300);new MutationObserver(send).observe(side,{childList:true,subtree:true,attributes:true});send()};
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
+})();
