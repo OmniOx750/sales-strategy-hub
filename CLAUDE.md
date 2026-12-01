@@ -28,7 +28,8 @@
 - **원본 데이터 = Google 시트** (Hub DB `Settings`의 `ds_*` = 시트ID|탭이름, 서버 `action=dataset` → `js/claude-shim.js`가 화면 형식으로 변환)
   - `ds_sales` → "MEKICS 매출 DB (Data-STD · Hub 원본)" `10W5Mnk9OQ2ovU_4yFipXw-AmTQalyJHONKFamIau-Fk` · `Data-STD` 탭 (서버가 국내 행 + 필요한 열만 보냄). 2026-12-01 "계획 대비 매출.xlsx"의 `2026 매출`(국내 2024.01~2026.09)로 교체, 이전 탭은 `Data-STD (이전 · ~2026-12-01)`. 매달 이 탭에 새 데이터를 붙여 넣으면 반영
   - `ds_install` · `ds_hira` → "MEKICS OmniOx 설치현황 · 서킷 청구 (Hub 원본)" `1jPy0riizaSu478SQ5BNvuR1yIybn_DVWXA-vpKEDhr0` · `2026 OmniOx 설치현황` / `서킷 치료재료 청구수량` 탭
-  - 병원 목록(타깃 병원 · `ds_hosp`)은 아직 미연결
+  - `ds_hosp` → Hub DB `_HiraHosp` 탭 = 심평원 Open API(공공데이터포털: 병원정보서비스 상급종합 01·종합 11 + 의료기관별상세정보 시설정보 병상). 서버 `hiraSync()`가 채우고 매월 2일 05시 자동 갱신(`installHiraTrigger`). 키 = 스크립트 속성 `HIRA_SERVICE_KEY`(2028-12-01 만료 · 포털에서 연장). 화면에서 설치현황과 병원명으로 매칭해 고객/미설치·병상당 설치 비율 계산
+  - 수가기준정보조회서비스도 같은 키로 승인됨(서킷 판매량 추정용 · 아직 미구현)
   - 데이터 자체는 저장소에 넣지 않음 (Public 저장소)
 
 ## 시트 탭
