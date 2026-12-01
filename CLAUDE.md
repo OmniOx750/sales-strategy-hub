@@ -21,7 +21,11 @@
 - 사이드바(기존 글래스 디자인 · 섹션 접기/펴기): Overview / Basic Information(Market · Distributor · 설치 현황) / Sales Strategy(Positioning · Approach · Target) / Sales Performance(Dashboard · Distributor Performance · Feedback) / 영업 관리(타깃 병원 · 과제 · 영업 기회 · 거래처 · 활동 기록) / 자료(영업자료 · 설정) / **제품**(기존 제품 페이지) / **바로가기**(전시·학회 캘린더)
 - 본문 입력값은 `Store` 탭(컬렉션 · ID · JSON)에 저장. 편집은 본문 오른쪽 아래 '편집 모드' 스위치
 - 활동 기록에는 `Activities` 탭(비즈메카 동기화)이 읽기 전용으로 함께 표시
-- 원본 데이터(매출 DB · 설치 조사표 · 심평원 청구 · 병원 목록)는 **아직 미연결** — 원본 받으면 Google 시트로 연결 예정. 매출 DB 등은 화면에서 엑셀 업로드 시 mek03 드라이브 비공개 폴더에 JSON으로 저장됨
+- **원본 데이터 = Google 시트** (Hub DB `Settings`의 `ds_*` = 시트ID|탭이름, 서버 `action=dataset` → `js/claude-shim.js`가 화면 형식으로 변환)
+  - `ds_sales` → "MEKICS 매출 DB (Data-STD · Hub 원본)" `10W5Mnk9OQ2ovU_4yFipXw-AmTQalyJHONKFamIau-Fk` · `Data-STD` 탭 (서버가 국내 행 + 필요한 열만 보냄). 매달 이 탭에 새 데이터를 붙여 넣으면 반영
+  - `ds_install` · `ds_hira` → "MEKICS OmniOx 설치현황 · 서킷 청구 (Hub 원본)" `1jPy0riizaSu478SQ5BNvuR1yIybn_DVWXA-vpKEDhr0` · `2026 OmniOx 설치현황` / `서킷 치료재료 청구수량` 탭
+  - 병원 목록(타깃 병원 · `ds_hosp`)은 아직 미연결
+  - 데이터 자체는 저장소에 넣지 않음 (Public 저장소)
 
 ## 시트 탭
 - `Products` 제품 · 그룹 · 라이프사이클 단계 · 드라이브 폴더 ID · 포지셔닝 · 특장점(`|` 구분)
