@@ -7,7 +7,7 @@
  * 드라이브에 자료를 올리면 refreshDriveIndex()가 (매일 자동, 또는 수동 실행) 목록을 갱신합니다.
  */
 const HUB = Object.freeze({
-  VERSION: '2.3.1',
+  VERSION: '2.3.2',
   TITLE: 'MEKICS Sales Strategy Hub DB',
   TZ: 'Asia/Seoul',
   TABS: {
@@ -345,27 +345,33 @@ function readTab_(name) {
 /* ===================== AI (Google Gemini) =====================
  * 사이트의 '최종 전략 만들기' · '아이디어 제안 받기'가 쓰는 문장 생성.
  * API 키는 코드에 넣지 않고 프로젝트 설정 → 스크립트 속성 GEMINI_API_KEY 에 저장 (저장소 Public).
- * 모델은 Settings 탭 geminiModel 로 바꿀 수 있음 (기본 gemini-3.8-flash). */
+ * 모델은 Settings 탭 geminiModel 로 바꿀 수 있음 (비어 있으면 GEMINI_MODELS_ 순서: 3.5-flash-lite → flash-lite-latest → 3.5-flash → flash-latest). */
 function gemini_(prompt) {
   const key = PropertiesService.getScriptProperties().getProperty('GEMINI_API_KEY');
   if (!key) throw new Error('AI 키가 아직 설정되지 않았습니다 (GEMINI_API_KEY)');
   if (!prompt) throw new Error('빈 요청');
-  const model = String(getSetting_('geminiModel') || 'gemini-3.8-flash');
-  let res, code = 0, body = {};
-  for (let i = 0; i < 4; i++) { /* 503(일시적 혼잡) · 500은 잠시 뒤 다시 시도 */
-    res = UrlFetchApp.fetch('https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent', {
+  /* Settings geminiModel(있으면) → 빠른 모델 순서로 시도. 혼잡(503/500)·없음(404)·한도(429)면 다음 모델로 */
+  const models = [String(getSetting_('geminiModel') || '')].concat(GEMINI_MODELS_).filter((m, i, a) => m && a.indexOf(m) === i);
+  let last = '';
+  for (const model of models) {
+    const res = UrlFetchApp.fetch('https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent', {
       method: 'post', contentType: 'application/json', muteHttpExceptions: true, headers: { 'x-goog-api-key': key },
       payload: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: prompt }] }], generationConfig: { temperature: 0.6, maxOutputTokens: 2048 } })
     });
-    code = res.getResponseCode(); try { body = JSON.parse(res.getContentText() || '{}'); } catch (e) { body = {}; }
-    if (code !== 503 && code !== 500) break;
-    Utilities.sleep(1500 * (i + 1));
+    const code = res.getResponseCode(); let body = {}; try { body = JSON.parse(res.getContentText() || '{}'); } catch (e) {}
+    if (code < 300) {
+      const parts = (((body.candidates || [])[0] || {}).content || {}).parts || [];
+      const text = parts.map(x => x.text || '').join('').trim();
+      if (text) { gemini_.lastModel = model; return text; }
+      last = model + ': 빈 응답'; continue;
+    }
+    last = model + ' ' + code + ': ' + ((body.error && body.error.message) || '');
+    if ([404, 429, 500, 503].indexOf(code) < 0) break; /* 키 오류(400·403) 등은 바로 중단 */
+    if (code === 429 && models.indexOf(model) === models.length - 1) throw new Error('rate_limited');
   }
-  if (code === 429) throw new Error('rate_limited');
-  if (code >= 300) throw new Error('Gemini 오류 ' + code + ': ' + ((body.error && body.error.message) || ''));
-  const parts = (((body.candidates || [])[0] || {}).content || {}).parts || [];
-  return parts.map(x => x.text || '').join('').trim();
+  throw new Error('Gemini 오류 — ' + last);
 }
+const GEMINI_MODELS_ = ['gemini-3.5-flash-lite', 'gemini-flash-lite-latest', 'gemini-3.5-flash', 'gemini-flash-latest'];
 /** 이 키로 쓸 수 있는 Gemini 모델 목록 (편집기에서 실행 → 로그) */
 function listGeminiModels() {
   const key = PropertiesService.getScriptProperties().getProperty('GEMINI_API_KEY');
@@ -374,7 +380,7 @@ function listGeminiModels() {
   Logger.log(res.getResponseCode() + ' ' + (b.models || []).filter(m => (m.supportedGenerationMethods || []).indexOf('generateContent') >= 0).map(m => m.name.replace('models/', '')).join(', '));
 }
 /** 편집기에서 1회 실행 → 외부 서비스(Gemini) 호출 권한 승인 + 키 확인 */
-function testGemini() { Logger.log(gemini_('한 문장으로 인사해 주세요.')); }
+function testGemini() { const t = gemini_('한 문장으로 인사해 주세요.'); Logger.log(gemini_.lastModel + ' → ' + t); }
 
 /* 사이트에서 올린 데이터 파일 (매출 DB · 설치 조사표 · 심평원 청구를 변환한 JSON) → mek03 드라이브의 비공개 폴더 */
 function dataFolder_() {
