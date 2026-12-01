@@ -7,7 +7,7 @@
  * 드라이브에 자료를 올리면 refreshDriveIndex()가 (매일 자동, 또는 수동 실행) 목록을 갱신합니다.
  */
 const HUB = Object.freeze({
-  VERSION: '2.1.0',
+  VERSION: '2.2.0',
   TITLE: 'MEKICS Sales Strategy Hub DB',
   TZ: 'Asia/Seoul',
   TABS: {
@@ -117,6 +117,7 @@ function doPost(e) {
     if (String(p.key || '') !== String(getSetting_('accessCode'))) throw new Error('접속 코드가 올바르지 않습니다.');
     if (p.action === 'sset') out = { ok: true, doc: storeSet_(String(p.coll || ''), String(p.id || ''), JSON.parse(p.data || '{}'), p.mode === 'set') };
     else if (p.action === 'sdel') out = { ok: true, deleted: storeDel_(String(p.coll || ''), String(p.id || '')) };
+    else if (p.action === 'sbulk') out = { ok: true, n: storeBulk_(JSON.parse(p.data || '[]')) };
     else if (p.action === 'fileSave') out = { ok: true, id: fileSave_(String(p.name || 'data.json'), String(p.data || '')) };
     else throw new Error('알 수 없는 요청');
   } catch (err) { out = { ok: false, error: err.message }; }
@@ -307,6 +308,24 @@ function storeSet_(coll, id, data, replace) {
     const row = [coll, id, json, Utilities.formatDate(new Date(), HUB.TZ, 'yyyy-MM-dd HH:mm'), me_()];
     if (rowNo > 0) sh.getRange(rowNo, 1, 1, 5).setValues([row]); else sh.appendRow(row);
     return doc;
+  } finally { lock.releaseLock(); }
+}
+/* 여러 항목을 한 번에 저장 (가져오기용) — [[컬렉션, ID, 데이터], ...] · 기존 항목은 깊은 병합 */
+function storeBulk_(items) {
+  const sh = storeSheet_(), lock = LockService.getScriptLock(); lock.waitLock(30000);
+  try {
+    const last = sh.getLastRow(), rows = last >= 3 ? sh.getRange(3, 1, last - 2, 5).getValues() : [], at = {};
+    rows.forEach((r, i) => at[r[0] + '\u0001' + r[1]] = i);
+    const now = Utilities.formatDate(new Date(), HUB.TZ, 'yyyy-MM-dd HH:mm'), who = me_(), add = [];
+    (items || []).forEach(it => {
+      const c = String(it[0]), id = String(it[1]); if (STORE_COLLS_.indexOf(c) < 0 || !id) return;
+      const k = c + '\u0001' + id, i = at[k];
+      if (i != null) { let cur = {}; try { cur = JSON.parse(rows[i][2] || '{}'); } catch (e) {} rows[i] = [c, id, JSON.stringify(deepMerge_(cur, it[2])), now, who]; }
+      else { at[k] = rows.length + add.length; add.push([c, id, JSON.stringify(it[2]), now, who]); }
+    });
+    const all = rows.concat(add);
+    if (all.length) sh.getRange(3, 1, all.length, 5).setValues(all);
+    return (items || []).length;
   } finally { lock.releaseLock(); }
 }
 function storeDel_(coll, id) {
