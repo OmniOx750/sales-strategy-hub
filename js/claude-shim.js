@@ -103,7 +103,7 @@ addEventListener('hashchange',()=>{try{parent.postMessage({hub:'route',route:loc
       const a=String(r[H['품목세부구분']]??'').trim(),b=String(r[H['품목주제구분']]??'').trim();let g=famOf(a),fam=a,model=b;if(!g&&famOf(b)){g=famOf(b);fam=b;model=a}if(!g)g='ETC';
       const k=KND[r[H['품목구분']]]||'svc';if(!model||model==='공용')model=fam||'기타';
       const key=`${g}|${k}|${model}`;if(!P[key]){let id=byKey[key];if(!id){id='F'+g+k[0].toUpperCase()+(model.replace(/[^A-Za-z0-9]/g,'').slice(0,16)||md5(model).slice(0,6));newP.push({id,name:model===fam&&!['공용','기타'].includes(fam)?fam+' 공통':model,group:g,kind:k,model})}P[key]=id}
-      const code=r[H['품목']];if(I[code]==null){I[code]=items.length;items.push([code,r[H['품목명']],P[key],g,k])}
+      const code=r[H['품목']];if(I[code]==null){I[code]=items.length;items.push([code,r[H['품목명']],P[key],g,k,model])}
       const cn=String(r[H['거래처명-국가제외']]||'').trim(),ck=r[H['거래처구분']];if(C[cn]==null){let did='';if(ck==='대리점'){did=distBy[cn]||'D'+md5(cn).slice(0,6);if(!distBy[cn]){distBy[cn]=did;newD.push({id:did,name:cn,ctype:ck,groups:[]})}}C[cn]=custs.length;custs.push([cn,ck,did])}
       const rp=H['영업담당']!=null?String(r[H['영업담당']]||''):'';if(R[rp]==null){R[rp]=reps.length;reps.push(rp)}
       out.push([+dt.replace(/-/g,''),I[code],C[cn],Number(r[H['매출량']])||0,Math.round(Number(r[H['매출액(자사)']])||0),R[rp]])}
