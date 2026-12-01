@@ -198,6 +198,22 @@ html.embed .side{position:fixed;top:0;left:0;width:0;height:0;padding:0;border:0
 html.embed .side>*:not(.edsw){display:none!important}
 html.embed .edsw{position:fixed;right:18px;bottom:18px;z-index:40;margin:0;background:var(--card);border:1px solid var(--line);border-radius:999px;box-shadow:0 10px 28px rgba(54,49,85,.16);padding:8px 14px 8px 10px}
 html.embed main{max-width:1500px}
+/* MEKICS 글래스 톤 — 흰 카드를 Hub와 같은 반투명 유리 느낌으로 */
+html.embed{--card:rgba(255,255,255,.58);--line:rgba(25,34,56,.08);--soft:rgba(236,239,250,.62);--blue2:rgba(57,115,246,.13)}
+html.embed .card,html.embed .pcard,html.embed .pjc,html.embed .wfcol,html.embed .kcol,html.embed .lib,html.embed .board,html.embed .icard,html.embed .fbs,html.embed .rg,html.embed .swq{background:rgba(255,255,255,.58);border:1px solid rgba(255,255,255,.85);border-radius:18px;box-shadow:0 10px 30px rgba(54,49,85,.07),inset 0 1px 0 rgba(255,255,255,.7);-webkit-backdrop-filter:blur(16px) saturate(1.3);backdrop-filter:blur(16px) saturate(1.3)}
+html.embed .pcard{border-top-width:6px;border-top-color:var(--pc)}
+html.embed .wfcol{border-top:5px solid var(--wc)}
+html.embed .kcol{border-top:3px solid var(--kc)}
+html.embed .wfcard,html.embed .kc,html.embed .cn{background:rgba(255,255,255,.72);border:1px solid rgba(255,255,255,.9);box-shadow:0 4px 14px rgba(54,49,85,.05)}
+html.embed .pcard:hover,html.embed .pjc:hover,html.embed .lib:hover{box-shadow:0 16px 38px rgba(57,115,246,.14);border-color:rgba(57,115,246,.35)}
+html.embed .seg{background:rgba(255,255,255,.5);border:1px solid rgba(255,255,255,.8);border-radius:12px;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+html.embed .seg button[aria-pressed=true]{background:rgba(255,255,255,.95);color:#3973f6;box-shadow:0 4px 12px rgba(57,115,246,.15)}
+html.embed .empty{background:rgba(255,255,255,.45);border:1px dashed rgba(25,34,56,.14);border-radius:14px}
+html.embed .bt td:first-child,html.embed .bt th:first-child,html.embed .bt thead th{background:rgba(255,255,255,.85)}
+html.embed .mdl{background:rgba(255,255,255,.94);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.9);border-radius:20px}
+html.embed select,html.embed input,html.embed textarea,html.embed button:not(.pri):not(.ghost):not(.lk):not(.pcard):not(.swp):not(.edsw){background-color:rgba(255,255,255,.75)}
+html.embed .seg button:not([aria-pressed=true]),html.embed .tabs button,html.embed .cellb,html.embed .wfs.big .wfst{background:transparent}
+html.embed .edsw{background:rgba(255,255,255,.7);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.9)}
 </style>
 <script>if(window!==window.top)document.documentElement.classList.add('embed')</script>
 <script src="js/claude-shim.js"></script>
