@@ -217,7 +217,7 @@ html.embed .seg button:not([aria-pressed=true]),html.embed .tabs button,html.emb
 
 </style>
 <script>if(window!==window.top)document.documentElement.classList.add('embed')</script>
-<script src="js/claude-shim.js?v=20261201ic"></script>
+<script src="js/claude-shim.js?v=20261201id"></script>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
 <div class="app">
 <aside class="side" id="side"></aside>
@@ -1191,7 +1191,7 @@ function hdFeePage(){if(!S.hfee)setTimeout(()=>hdFees(),0);const F=S.hfee||{load
   if(F.load)return search+'<div class="card"><div class="empty">심평원 수가를 불러오는 중이에요</div></div>';
   if(F.err)return search+`<div class="card"><div class="empty">수가를 불러오지 못했어요 · ${esc(F.err)} <button class="ghost" data-act="hdFeeRe">다시</button></div></div>`;
   const by={};F.items.forEach(x=>{(by[hdCat(x.korNm)]=by[hdCat(x.korNm)]||[]).push(x)});
-  const sum=`<div class="grid" style="gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));margin-bottom:16px">${HD_CATS.map(([k,l,c])=>`<a href="#hd-${k}" class="card kpi" style="padding:14px;text-decoration:none;color:inherit;border-left:4px solid ${c}"><div class="l" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="${l}">${l}</div><div class="v" style="font-size:22px">${fmt((by[k]||[]).length)}<small style="font-size:13px;font-weight:500"> 개 수가</small></div></a>`).join('')}</div>`;
+  const sum=`<div class="grid" style="gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));margin-bottom:16px">${HD_CATS.map(([k,l,c])=>`<button type="button" data-act="hdJump" data-v="${k}" class="card kpi" style="padding:14px;text-align:left;font:inherit;color:inherit;cursor:pointer;border-left:4px solid ${c}"><div class="l" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="${l}">${l}</div><div class="v" style="font-size:22px">${fmt((by[k]||[]).length)}<small style="font-size:13px;font-weight:500"> 개 수가</small></div></button>`).join('')}</div>`;
   const sec=HD_CATS.map(([k,l,c])=>{const xs=(by[k]||[]).sort((a,b)=>String(a.mdfeeCd).localeCompare(String(b.mdfeeCd)));if(!xs.length)return'';
     const grp={};xs.forEach(x=>{const m=hdSplit(x.korNm)[0];(grp[m]=grp[m]||[]).push(x)});
     S.hfo=S.hfo||{};return`<div class="card" id="hd-${k}" style="margin-bottom:16px;border-left:4px solid ${c}"><h2>${l}</h2><p class="hint">행위 ${Object.keys(grp).length}종 · 세부 수가 ${xs.length}개 · 행위를 누르면 연령 · 종별 · 야간 등 세부 수가가 펼쳐져요</p><table class="tb">${feeHead}<tbody>${Object.entries(grp).map(([m,g])=>{const base=g.find(x=>!hdSplit(x.korNm)[1]||hdSplit(x.korNm)[1]==='기본')||g[0],op=S.hfo[m];return `<tr class="click" data-act="hdFo" data-v="${esc(m)}" style="cursor:pointer">${feeRow(base,g.length>1?` <b class="tB">${op?'▾ 접기':'▸ 세부 '+g.length+'개'}</b>`:'').slice(4)}${op?g.filter(x=>x!==base).map(x=>feeRow(x)).join(''):''}`}).join('')}</tbody></table></div>`}).join('');
@@ -1375,6 +1375,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]
   else if(act==='hdSido'){S.hd.tab='list';S.hd.sido=b.dataset.v;render()}
   else if(act==='hdFeeQ'){const v=b.dataset.v||document.getElementById('hfq')?.value||'';hdFeeQ(v)}
   else if(act==='hdFeeRe'){hdFees(true)}
+  else if(act==='hdJump'){document.getElementById('hd-'+b.dataset.v)?.scrollIntoView({behavior:'smooth',block:'start'})}
   else if(act==='hdFo'){S.hfo=S.hfo||{};S.hfo[b.dataset.v]=!S.hfo[b.dataset.v];render()}
   else if(act==='calM'){const f=S.atf,v=+b.dataset.v;if(!v){f.m=TODAY.slice(0,7);f.day=TODAY}else{const [y,m]=(f.m||TODAY.slice(0,7)).split('-').map(Number),d=new Date(y,m-1+v,1);f.m=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')}render()}
   else if(act==='calDay'){S.atf.day=S.atf.day===b.dataset.v?'':b.dataset.v;render()}
