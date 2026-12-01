@@ -217,7 +217,7 @@ html.embed .seg button:not([aria-pressed=true]),html.embed .tabs button,html.emb
 
 </style>
 <script>if(window!==window.top)document.documentElement.classList.add('embed')</script>
-<script src="js/claude-shim.js?v=20261201ib"></script>
+<script src="js/claude-shim.js?v=20261201ic"></script>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
 <div class="app">
 <aside class="side" id="side"></aside>
@@ -1152,7 +1152,7 @@ function hdOver(all){const sum=(xs,k)=>xs.reduce((a,h)=>a+(+h[k]||0),0),R=S.hosp
   all.forEach(h=>{h.vent=vent(h.i);h.hbo=+R[h.i][11]||0;h.dr=+R[h.i][12]||0;h.yk=R[h.i][13]||'';h.nicu=+R[h.i][14]||0});
   const S1=all.filter(h=>h.type==='S'),icu=sum(all,'icu'),u=sum(all,'u'),v=sum(all,'vent');
   const reg=[...new Set(all.map(h=>h.sido))].map(s=>{const xs=all.filter(h=>h.sido===s);return{s,n:xs.length,icu:sum(xs,'icu'),er:sum(xs,'er'),v:sum(xs,'vent'),u:sum(xs,'u')}}).sort((a,b)=>b.icu-a.icu);
-  const mx=Math.max(...reg.map(r=>r.icu?r.u/r.icu:0),0.0001);
+  
   const H=S.hira&&S.hira.m,ms=H?Object.keys(H).sort().slice(-12):[],cq=ms.reduce((a,k)=>a+(H[k][0]||0),0),ca=ms.reduce((a,k)=>a+(H[k][1]||0),0);
   const hf=S.hfee&&S.hfee.items?S.hfee.items.find(x=>x.mdfeeCd==='M0046'):null;if(!S.hfee)setTimeout(()=>hdFees(),0);
   return`<div class="grid" style="gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));margin-bottom:16px">
@@ -1160,23 +1160,23 @@ function hdOver(all){const sum=(xs,k)=>xs.reduce((a,h)=>a+(+h[k]||0),0),R=S.hosp
    ${kcard('성인 · 소아 중환자 병상',fmt(icu),`신생아 중환자 ${fmt(sum(all,'nicu'))} 별도`)}
    ${kcard('응급실 병상',fmt(sum(all,'er')))}
    ${kcard('인공호흡기 (신고 대수)',`<span class="tB">${fmt(v)}</span>`,`중환자 병상 1개당 ${(icu?v/icu:0).toFixed(2)}대`)}
-   ${kcard('우리 OmniOx 설치',fmt(u)+'<small style="font-size:13px;font-weight:500"> 대</small>',`중환자 병상 100개당 ${(icu?u/icu*100:0).toFixed(1)}대`)}</div>
+</div>
   <div class="grid" style="gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))">
-  <div class="card"><h2>지역별 시장</h2><p class="hint">중환자 병상 많은 순 · 침투율 = 우리 OmniOx ÷ 중환자 병상</p>
-   <table class="tb"><thead><tr><th>지역</th><th class="n">병원</th><th class="n">중환자</th><th class="n">응급</th><th class="n">인공호흡기</th><th class="n">OmniOx</th><th style="width:26%">침투율</th></tr></thead><tbody>
-   ${reg.map(r=>`<tr><td><button class="lk" data-act="hdSido" data-v="${esc(r.s)}"><b>${esc(r.s)}</b></button></td><td class="n">${fmt(r.n)}</td><td class="n">${fmt(r.icu)}</td><td class="n">${fmt(r.er)}</td><td class="n">${fmt(r.v)}</td><td class="n"><b>${fmt(r.u)}</b></td><td><div style="display:flex;align-items:center;gap:6px"><div class="mbar" style="flex:1;height:6px;background:var(--soft);border-radius:3px;overflow:hidden"><i style="display:block;height:100%;width:${Math.round((r.icu?r.u/r.icu:0)/mx*100)}%;background:var(--blue,#2f7de1)"></i></div><span class="note">${(r.icu?r.u/r.icu*100:0).toFixed(0)}</span></div></td></tr>`).join('')}</tbody></table></div>
+  <div class="card"><h2>지역별 시장</h2><p class="hint">중환자 병상 많은 순</p>
+   <table class="tb"><thead><tr><th>지역</th><th class="n">병원</th><th class="n">중환자</th><th class="n">응급</th><th class="n">인공호흡기</th><th class="n">병상당 호흡기</th></tr></thead><tbody>
+   ${reg.map(r=>`<tr><td><button class="lk" data-act="hdSido" data-v="${esc(r.s)}"><b>${esc(r.s)}</b></button></td><td class="n">${fmt(r.n)}</td><td class="n">${fmt(r.icu)}</td><td class="n">${fmt(r.er)}</td><td class="n">${fmt(r.v)}</td><td class="n note">${(r.icu?r.v/r.icu:0).toFixed(2)}</td></tr>`).join('')}</tbody></table></div>
   <div class="card"><h2>고유량(HFNC) 시장 규모 · 심평원 기준</h2><p class="hint">서킷(치료재료 114031) 청구 × 고유량 행위 수가</p>
    ${H?`<div class="grid" style="gap:10px;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));margin:8px 0 12px">${kcard('최근 12개월 서킷 청구',fmt(cq)+'개',ms.length?ms[0].replace('-','.')+' ~ '+ms[ms.length-1].replace('-','.'):'')}${kcard('서킷 청구 금액',W(ca)+'원','치료재료')}${kcard('고유량 행위 수가',hf?fmt(hf.unprc2)+'원':(S.hfee&&S.hfee.load?'불러오는 중…':'–'),hf?'M0046 · 병원급 1일':'')}${hf?kcard('행위 청구 최소 추정',W(cq*hf.unprc2)+'원','서킷 1개 = 1일 처치로 본 하한'):''}</div>`:'<div class="note">서킷 청구 자료를 불러오는 중이에요</div>'}
    <p class="note">실제 처치는 서킷 1개로 여러 날 쓰므로 행위 청구 규모는 이보다 큽니다 · 수가 세부(신생아 · 소아 · 야간 · 종별)는 '호흡치료 수가' 탭에서</p>
-   <h2 style="margin-top:16px">인공호흡기 많은 병원 TOP 10</h2><table class="tb"><tbody>${[...all].sort((a,b)=>b.vent-a.vent).slice(0,10).map(h=>`<tr><td><button class="lk" data-act="hdOpen" data-v="${esc(h.yk)}"><b>${esc(h.name)}</b></button><div class="note">${esc(h.sido)} ${esc(h.sgg)}</div></td><td class="n">${fmt(h.vent)}대</td><td class="n note">중환자 ${fmt(h.icu)}</td><td>${h.u?`<span class="tag">OmniOx ${fmt(h.u)}</span>`:'<span class="note">미설치</span>'}</td></tr>`).join('')}</tbody></table></div></div>
+   <h2 style="margin-top:16px">인공호흡기 많은 병원 TOP 10</h2><table class="tb"><tbody>${[...all].sort((a,b)=>b.vent-a.vent).slice(0,10).map(h=>`<tr><td><button class="lk" data-act="hdOpen" data-v="${esc(h.yk)}"><b>${esc(h.name)}</b></button><div class="note">${esc(h.sido)} ${esc(h.sgg)}</div></td><td class="n">${fmt(h.vent)}대</td><td class="n note">중환자 ${fmt(h.icu)}</td></tr>`).join('')}</tbody></table></div></div>
   <p class="note" style="margin-top:10px">출처: ${esc(S.hosp.src)} · 매월 2일 자동 갱신 · 인공호흡기는 의료기관이 심평원에 신고한 장비 대수</p>`}
 function hdList(all){const f=S.hd,R=S.hosp.rows;all.forEach(h=>{h.vent=+R[h.i][10]||0;h.dr=+R[h.i][12]||0;h.yk=R[h.i][13]||''});
   const q=(f.q||'').trim();let xs=all.filter(h=>(!f.sido||h.sido===f.sido)&&(!f.type||h.type===f.type)&&(!q||h.name.includes(q)||h.sgg.includes(q)));
   const sk={icu:'icu',vent:'vent',bed:'bed',er:'er'}[f.sort]||'icu';xs.sort((a,b)=>b[sk]-a[sk]||b.bed-a.bed);
   const sidos=[...new Set(all.map(h=>h.sido))].sort();
   return`<div class="card"><div class="filters" style="margin:0 0 12px"><select data-fsel="hd:sido" aria-label="지역"><option value="">전체 지역</option>${sidos.map(s=>`<option ${f.sido===s?'selected':''}>${esc(s)}</option>`).join('')}</select>${seg('hd','type',[['','전체'],['S','상급종합'],['G','종합병원']])}${seg('hd','sort',[['icu','중환자 순'],['vent','인공호흡기 순'],['bed','병상 순'],['er','응급 순']])}<input id="hdq" data-hdq="1" placeholder="병원 · 시군구 검색" value="${esc(f.q||'')}" style="max-width:200px;margin-inline-start:auto"></div>
-   <table class="tb stack"><thead><tr><th>병원</th><th>종별 · 지역</th><th class="n">중환자</th><th class="n">일반</th><th class="n">응급</th><th class="n">인공호흡기</th><th class="n">의사</th><th>우리 OmniOx</th></tr></thead><tbody>
-   ${xs.slice(0,200).map(h=>`<tr class="click" data-act="hdOpen" data-v="${esc(h.yk)}" style="cursor:pointer${S.hsel===h.yk?';background:var(--soft)':''}"><td><b>${esc(h.name)}</b></td><td>${h.type==='S'?'상급종합':'종합병원'}<div class="meta">${esc(h.sido)} ${esc(h.sgg)}</div></td><td class="n"><b>${fmt(h.icu)}</b></td><td class="n">${fmt(h.bed)}</td><td class="n">${fmt(h.er)}</td><td class="n">${fmt(h.vent)}</td><td class="n">${fmt(h.dr)}</td><td>${h.u?`<span class="tag">${fmt(h.u)}대${h.dl?' · '+esc(h.dl):''}</span>`:'<span class="note">미설치</span>'}</td></tr>${S.hsel===h.yk?`<tr><td colspan="8">${hdDet(h)}</td></tr>`:''}`).join('')||'<tr><td colspan="8" class="empty">조건에 맞는 병원이 없어요</td></tr>'}</tbody></table>
+   <table class="tb stack"><thead><tr><th>병원</th><th>종별 · 지역</th><th class="n">중환자</th><th class="n">일반</th><th class="n">응급</th><th class="n">인공호흡기</th><th class="n">의사</th></tr></thead><tbody>
+   ${xs.slice(0,200).map(h=>`<tr class="click" data-act="hdOpen" data-v="${esc(h.yk)}" style="cursor:pointer${S.hsel===h.yk?';background:var(--soft)':''}"><td><b>${esc(h.name)}</b></td><td>${h.type==='S'?'상급종합':'종합병원'}<div class="meta">${esc(h.sido)} ${esc(h.sgg)}</div></td><td class="n"><b>${fmt(h.icu)}</b></td><td class="n">${fmt(h.bed)}</td><td class="n">${fmt(h.er)}</td><td class="n">${fmt(h.vent)}</td><td class="n">${fmt(h.dr)}</td></tr>${S.hsel===h.yk?`<tr><td colspan="7">${hdDet(h)}</td></tr>`:''}`).join('')||'<tr><td colspan="7" class="empty">조건에 맞는 병원이 없어요</td></tr>'}</tbody></table>
    ${xs.length>200?'<p class="note">상위 200곳만 보여요 · 지역이나 검색으로 좁혀 주세요</p>':''}<p class="note" style="margin-top:8px">병원을 누르면 의료장비 · 전문의 현황을 심평원에서 바로 불러와요 · 중환자 = 성인 · 소아 (신생아 제외)</p></div>`}
 function hdDet(h){const d=(S.hdet||{})[h.yk];if(!d||d.load)return'<div class="note" style="padding:8px">심평원에서 불러오는 중…</div>';if(d.err)return`<div class="note" style="padding:8px">불러오지 못했어요 · ${esc(d.err)}</div>`;
   const KEY=/인공호흡기|고압산소|인큐베이터|인공신장기|CT|MRI/;const eq=[...d.eq].sort((a,b)=>(KEY.test(b.oftCdNm)?1:0)-(KEY.test(a.oftCdNm)?1:0)||b.oftCnt-a.oftCnt);

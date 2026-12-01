@@ -30,7 +30,7 @@
   - `ds_install` · `ds_hira` → "MEKICS OmniOx 설치현황 · 서킷 청구 (Hub 원본)" `1jPy0riizaSu478SQ5BNvuR1yIybn_DVWXA-vpKEDhr0` · `2026 OmniOx 설치현황` / `서킷 치료재료 청구수량` 탭
   - `ds_hosp` → Hub DB `_HiraHosp` 탭 = 심평원 Open API(공공데이터포털: 병원정보서비스 상급종합 01·종합 11 + 의료기관별상세정보 시설정보 병상). 서버 `hiraSync()`가 채우고 매월 2일 05시 자동 갱신(`installHiraTrigger`). 키 = 스크립트 속성 `HIRA_SERVICE_KEY`(2028-12-01 만료 · 포털에서 연장). 화면에서 설치현황과 병원명으로 매칭해 고객/미설치·병상당 설치 비율 계산
   - `_HiraHosp`에 인공호흡기·고압산소치료기 대수(의료장비정보), 신생아 중환자 병상(별도)도 저장. 중환자 병상 = 성인·소아(신생아 제외)
-  - **심평원 자료** 화면(app.html `hiradata`): 시장 개요(지역별 중환자·인공호흡기·OmniOx 침투율, HFNC 시장 = 서킷 청구 × M0046 수가) / 병원 찾기(누르면 의료장비·전문의 실시간 조회) / 호흡치료 수가(인공호흡·NIV·고유량·산소요법 자동 분류 + 수가 검색). 실시간 조회는 서버 `action=hiraq`(op: equip·spec·dept·fee·fees, 6시간 캐시) — 키는 서버에만
+  - **심평원 자료** 화면(app.html `hiradata`, 우리 설치 대수는 표시 안 함 — 이름 매칭이 부정확): 시장 개요(지역별 중환자·인공호흡기·병상당 호흡기, HFNC 시장 = 서킷 청구 × M0046 수가) / 병원 찾기(누르면 의료장비·전문의 실시간 조회) / 호흡치료 수가(인공호흡·NIV·고유량·산소요법 자동 분류 + 수가 검색). 실시간 조회는 서버 `action=hiraq`(op: equip·spec·dept·fee·fees, 6시간 캐시) — 키는 서버에만
   - 데이터 자체는 저장소에 넣지 않음 (Public 저장소)
 
 ## 시트 탭
