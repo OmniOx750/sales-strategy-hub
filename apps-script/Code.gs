@@ -7,7 +7,7 @@
  * 드라이브에 자료를 올리면 refreshDriveIndex()가 (매일 자동, 또는 수동 실행) 목록을 갱신합니다.
  */
 const HUB = Object.freeze({
-  VERSION: '2.2.0',
+  VERSION: '2.3.0',
   TITLE: 'MEKICS Sales Strategy Hub DB',
   TZ: 'Asia/Seoul',
   TABS: {
@@ -117,11 +117,12 @@ function doPost(e) {
     if (String(p.key || '') !== String(getSetting_('accessCode'))) throw new Error('접속 코드가 올바르지 않습니다.');
     if (p.action === 'sset') out = { ok: true, doc: storeSet_(String(p.coll || ''), String(p.id || ''), JSON.parse(p.data || '{}'), p.mode === 'set') };
     else if (p.action === 'sdel') out = { ok: true, deleted: storeDel_(String(p.coll || ''), String(p.id || '')) };
+    else if (p.action === 'ai') out = { ok: true, text: gemini_(String(p.prompt || '')) };
     else if (p.action === 'sbulk') out = { ok: true, n: storeBulk_(JSON.parse(p.data || '[]')) };
     else if (p.action === 'fileSave') out = { ok: true, id: fileSave_(String(p.name || 'data.json'), String(p.data || '')) };
     else throw new Error('알 수 없는 요청');
   } catch (err) { out = { ok: false, error: err.message }; }
-  if (p.nonce) CacheService.getScriptCache().put('ack_' + String(p.nonce), JSON.stringify(out.ok ? { ok: true, id: out.id || '' } : out), 600);
+  if (p.nonce) CacheService.getScriptCache().put('ack_' + String(p.nonce), JSON.stringify(out.ok ? { ok: true, id: out.id || '', text: out.text || '' } : out), 600);
   return HtmlService.createHtmlOutput('ok');
 }
 
@@ -341,6 +342,28 @@ function readTab_(name) {
     const o = {}; keys.forEach((k, i) => { let v = r[i]; if (v instanceof Date) v = Utilities.formatDate(v, HUB.TZ, 'yyyy-MM-dd'); o[k] = v; }); return o;
   });
 }
+/* ===================== AI (Google Gemini) =====================
+ * 사이트의 '최종 전략 만들기' · '아이디어 제안 받기'가 쓰는 문장 생성.
+ * API 키는 코드에 넣지 않고 프로젝트 설정 → 스크립트 속성 GEMINI_API_KEY 에 저장 (저장소 Public).
+ * 모델은 Settings 탭 geminiModel 로 바꿀 수 있음 (기본 gemini-2.5-flash). */
+function gemini_(prompt) {
+  const key = PropertiesService.getScriptProperties().getProperty('GEMINI_API_KEY');
+  if (!key) throw new Error('AI 키가 아직 설정되지 않았습니다 (GEMINI_API_KEY)');
+  if (!prompt) throw new Error('빈 요청');
+  const model = String(getSetting_('geminiModel') || 'gemini-2.5-flash');
+  const res = UrlFetchApp.fetch('https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent', {
+    method: 'post', contentType: 'application/json', muteHttpExceptions: true, headers: { 'x-goog-api-key': key },
+    payload: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: prompt }] }], generationConfig: { temperature: 0.6, maxOutputTokens: 2048 } })
+  });
+  const code = res.getResponseCode(), body = JSON.parse(res.getContentText() || '{}');
+  if (code === 429) throw new Error('rate_limited');
+  if (code >= 300) throw new Error('Gemini 오류 ' + code + ': ' + ((body.error && body.error.message) || ''));
+  const parts = (((body.candidates || [])[0] || {}).content || {}).parts || [];
+  return parts.map(x => x.text || '').join('').trim();
+}
+/** 편집기에서 1회 실행 → 외부 서비스(Gemini) 호출 권한 승인 + 키 확인 */
+function testGemini() { Logger.log(gemini_('한 문장으로 인사해 주세요.')); }
+
 /* 사이트에서 올린 데이터 파일 (매출 DB · 설치 조사표 · 심평원 청구를 변환한 JSON) → mek03 드라이브의 비공개 폴더 */
 function dataFolder_() {
   const props = PropertiesService.getScriptProperties(); let id = props.getProperty('DATA_FOLDER');

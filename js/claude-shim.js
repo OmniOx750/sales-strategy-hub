@@ -53,7 +53,10 @@
   const assets={async upload(blob){const text=await blob.text();const r=await post({action:'fileSave',name:'hub-'+new Date().toISOString().slice(0,10)+'-'+rid()+'.json',data:text});return{id:r.id}}};
   window.claude={use:async k=>{if(!key()){try{parent.postMessage({hub:'needKey'},'*')}catch(_){}return null}
     if(k==='db'){try{await load();return db}catch(e){if(e.code==='permission_denied'){try{parent.postMessage({hub:'needKey'},'*')}catch(_){}}return null}}
-    if(k==='user')return user;if(k==='assets')return assets;return null}};
+    if(k==='user')return user;if(k==='assets')return assets;if(k==='sample')return sample;return null}};
+  /* AI 문장 생성 = Apps Script → Google Gemini (아티팩트의 claude.use('sample') 대신) */
+  async function sample(prompt,opts){try{const r=await post({action:'ai',prompt:String(prompt||'')});const text=r.text||'';if(opts&&opts.onText)try{opts.onText({text})}catch(_){}return{text}}
+    catch(e){const m=String(e.message||'');throw err(/rate_limited/.test(m)?'rate_limited':/GEMINI_API_KEY|키가/.test(m)?'not_granted':'internal',m)}}
 
   /* 아티팩트 안의 파일 경로 → 드라이브 업로드 파일 / 아직 없는 원본 데이터는 '없음'으로 응답 */
   const _fetch=window.fetch.bind(window);
