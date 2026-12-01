@@ -6,7 +6,7 @@
 (async function () {
   const HUB = 'https://omniox750.github.io/sales-strategy-hub/?bz=1#activity';
   const GROUPS = [['G227196', '국내영업그룹'], ['G235482', '국내영업1팀'], ['G235483', '국내영업2팀']];
-  const SKIP = /휴가|연차|반차|반반차|오전\s*반|오후\s*반|병가|휴무|품질\s*회의|마감|회식|생일|경조|예비군|민방위|건강검진/;
+  const SKIP = /휴가|연차|반차|반반차|오전\s*반|오후\s*반|병가|휴무|품질.{0,6}회의|마감|회식|생일|경조|예비군|민방위|건강검진/;
   const box = document.createElement('div');
   box.style.cssText = 'position:fixed;top:16px;right:16px;z-index:2147483647;background:#192238;color:#fff;font:14px/1.5 sans-serif;padding:14px 18px;border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,.3);max-width:360px';
   const say = t => { box.textContent = t; };
