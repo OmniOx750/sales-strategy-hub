@@ -658,7 +658,7 @@ let appR='home';
 function goApp(r,fromChild){appR=APP_ROUTES.includes(r)?r:'home';cur.view='app';document.body.classList.add('appmode');
   $$('.view').forEach(v=>v.classList.toggle('active',v.id==='view-app'));
   $$('.nav-item').forEach(b=>b.classList.toggle('active',b.dataset.view==='app'&&b.dataset.r===appR));if(typeof markNav==='function')markNav();
-  const f=$('#appFrame');if(!fromChild){if(!f.src||f.src==='about:blank'||!/app\.html/.test(f.src))f.src='app.html?v=20261201ic#'+appR;else{try{f.contentWindow.location.hash=appR}catch(e){f.src='app.html?v=20261201hg#'+appR}}}
+  const f=$('#appFrame');if(!fromChild){if(!f.src||f.src==='about:blank'||!/app\.html/.test(f.src))f.src='app.html?v=20261201ic#'+appR;else{try{f.contentWindow.location.hash=appR}catch(e){f.src='app.html?v=20261201ic#'+appR}}}
   try{history.replaceState(null,'','#'+appR)}catch(e){}}
 function toggleEditMode(){const f=$('#appFrame');if(cur.view!=='app'){goApp(appR||'home')}try{f.contentWindow.postMessage({hub:'toggleEdit'},'*')}catch(e){}}
 function setEditSw(perm,on){const b=$('#editSw');if(!b)return;b.hidden=!perm;const sn=$('#setNav');if(sn){sn.hidden=!(perm&&on);if(!on&&cur.view==='app'&&appR==='settings')goApp('home')}b.classList.toggle('on',!!on);$('#editSwT').textContent=on?'편집 모드':'보기 모드';$('#editSwS').textContent=on?'입력·수정 가능 · 칸을 벗어나면 저장':'눌러서 편집 모드로'}
