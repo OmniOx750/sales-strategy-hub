@@ -441,6 +441,7 @@ svg text{font-family:Inter,"Noto Sans KR","Noto Color Emoji",sans-serif}
 .p-teal{background:#e0f5f2;color:#0f8a7a}
 .brand-mark img{width:30px;height:auto;display:block}
 .p-edit{margin-left:auto;align-self:flex-start;white-space:nowrap}
+.vent-ico{display:block}
 </style>
 </head>
 <body>
@@ -580,7 +581,7 @@ function matCard(m){return`<a class="mat" href="${dUrl(m.id)}" target="_blank" r
 /* ===== routing ===== */
 const cmpTab={};
 let cur={view:'home',p:'omniox',cat:'전체',act:'전체',scope:'국내'}; /* 국내 기준 CRM — 해외는 화면에서 제외 (시트 데이터는 보존) */
-mergeProducts();domOnly(); /* 샘플 데이터에도 국내만 */
+mergeProducts();unifyIcons();domOnly(); /* 샘플 데이터에도 국내만 */
 function go(view,p){const prev=cur.view+'|'+cur.p;cur.view=view;if(p)cur.p=p;const moved=prev!==cur.view+'|'+cur.p||!go._done;go._done=true;if(moved)cur.cat='전체';const keepY=window.scrollY;
   $$('.view').forEach(v=>v.classList.toggle('active',v.id==='view-'+view));
   $$('.nav-item').forEach(b=>b.classList.toggle('active',(b.dataset.view===view&&view!=='product')||(view==='product'&&b.dataset.p===cur.p)));if(typeof markNav==='function')markNav();
@@ -694,7 +695,8 @@ function renderHome(){
 }
 
 /* ===== Basic Information (국내 · 품목별 → ① 시장환경 ② 내부현황 → 목표 · 금액) ===== */
-const BI_GROUPS=[{k:'omniox',n:'OmniOx',g:'호흡치료',i:'🫁',d:'고유량 산소치료'},{k:'vent',n:'Vent',g:'인공호흡기',i:'🩺',d:'인공호흡기'},{k:'monitor',n:'Monitor',g:'환자감시',i:'📈',d:'환자감시장치'}];
+function ventIcon(){return '<svg class="vent-ico" viewBox="0 0 24 24" width="1.05em" height="1.05em" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-label="인공호흡기"><defs><linearGradient id="vg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3973f6"/><stop offset="1" stop-color="#8069e8"/></linearGradient></defs><rect x="2.5" y="3" width="13" height="11" rx="2.6" stroke="url(#vg)" stroke-width="1.8"/><path d="M4.8 9.6h2l1.2-3 1.6 5 1.2-2h2.2" stroke="url(#vg)" stroke-width="1.6"/><path d="M6 14v3.2M12 14v3.2" stroke="url(#vg)" stroke-width="1.8"/><path d="M3.8 18.6h10.4" stroke="url(#vg)" stroke-width="1.8"/><path d="M15.5 7.5h1.8c1.6 0 2.7 1.1 2.7 2.7v3.3c0 1.2.9 2.2 2 2.2" stroke="url(#vg)" stroke-width="1.8"/><circle cx="21.3" cy="17.6" r="1.4" fill="url(#vg)"/></svg>'}
+const BI_GROUPS=[{k:'omniox',n:'OmniOx',g:'호흡치료',i:'🫁',d:'고유량 산소치료'},{k:'vent',n:'Vent',g:'인공호흡기',i:ventIcon(),d:'인공호흡기'},{k:'monitor',n:'Monitor',g:'환자감시',i:'📈',d:'환자감시장치'}];
 const BI_SECS=[['mkt','① 시장환경','시장 규모 · 과별 시장 · 경쟁사 · 시장 환경'],['int','② 내부현황','대리점 Setting · 권역 커버리지 · 자사 설치'],['goal','목표 · 금액','Positioning · Sales Approach · 매출 목표']];
 const REGIONS=[['수도권',/서울|경기|인천|수도권/],['강원',/강원/],['충청',/충청|충북|충남|대전|세종/],['호남',/호남|전라|전북|전남|광주/],['대구·경북',/대구|경북|경상북/],['부산·경남',/부산|울산|경남|경상남/],['제주',/제주/]];
 const ENV_CATS=['보험·수가','조달·입찰','인허가·규제','시장 트렌드'];
@@ -1070,13 +1072,15 @@ function applyLive(d){
   DATA.demos=(d.Demos||[]).map(x=>({p:String(x.product),dom:String(x.scope).includes('국내'),c:x.region,date:String(x.date)}));
   DATA.activities=(d.Activities||[]).filter(a=>a.title).map(a=>({type:a.type||'자료',p:String(a.product||''),c:a.region||'',date:String(a.date),title:a.title,desc:a.desc||'',res:a.result||'',up:String(a.status).includes('예정'),account:String(a.account||''),project:String(a.project||''),opportunity:String(a.opportunity||''),owner:a.owner||'',id:String(a.id||''),raw:a}));
   DATA.leads=(d.Leads||[]).filter(x=>x.id&&x.company);DATA.events=d.Events||[];DATA.projects=(d.Projects||[]).filter(x=>x.id);DATA.opps=(d.Opportunities||[]).filter(x=>x.id);DATA.accounts=(d.Accounts||[]).filter(x=>x.id);DATA.contacts=(d.Contacts||[]).filter(x=>x.id);DATA.mDept=(d.MarketDept||[]).filter(x=>x.id&&x.dept);DATA.mComp=(d.MarketComp||[]).filter(x=>x.id&&x.company);DATA.mEnv=(d.MarketEnv||[]).filter(x=>x.id&&x.title);
-  mergeProducts();domOnly();
+  mergeProducts();unifyIcons();domOnly();
   META={sheetUrl:d.sheetUrl,indexUpdated:d.indexUpdated,hasSample:DATA.strategy.some(s=>s.sample)};LIVE=true;
 }
 /* 소모품 묶음: Circuit + Cannula → 한 제품으로 표시 (드라이브 폴더 · 자료는 둘 다 모아서 보여줌) */
 /* 제품 정보(이름 · 모델 · 포지셔닝 · 특장점) 사이트에서 수정 → Products 탭 */
 const F_PROD=()=>[['name','제품명'],['model','모델 · 한 줄 설명',null,null,1],['icon','아이콘(이모지)'],['stage','라이프사이클','select',[['1','1 론칭 준비'],['2','2 개량'],['3','3 확산']]],['position','POSITIONING (포지셔닝 문장)','textarea',null,1],['usp','특장점 — | 로 구분 (예: 2~60 L/min 유량 | Bi-Flow | Masimo SpO2)','textarea',null,1]];
 function editProduct(id){const p=DATA.products.find(x=>x.id===id);if(!p)return;if(!p.raw)return toast('Google 시트 연결 후 수정할 수 있어요');formDrawer(p.name+' · 제품 정보 수정','Products',F_PROD(),{...p.raw,id:p.raw.id})}
+/* 인공호흡기 그룹 아이콘 통일 (시트 icon 값과 무관하게 인공호흡기 모양 SVG) */
+function unifyIcons(){(DATA.products||[]).forEach(p=>{if(p.grp==='인공호흡기')p.icon=ventIcon()})}
 function productMerge(){return[{into:'circuit',from:['cannula'],name:'Circuit · Cannula',model:'호흡 회로 · 비강 캐뉼라'}]}
 function mergeProducts(){productMerge().forEach(m=>{const base=DATA.products.find(p=>p.id===m.into);if(!base)return;const others=DATA.products.filter(p=>m.from.includes(p.id));if(!others.length&&base.name===m.name)return;
   base.name=m.name;base.model=m.model;base.folders=[base.folder,...others.map(o=>o.folder)].filter(Boolean);
