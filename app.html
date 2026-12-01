@@ -217,7 +217,7 @@ html.embed .seg button:not([aria-pressed=true]),html.embed .tabs button,html.emb
 
 </style>
 <script>if(window!==window.top)document.documentElement.classList.add('embed')</script>
-<script src="js/claude-shim.js?v=20261201il"></script>
+<script src="js/claude-shim.js?v=20261201im"></script>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
 <div class="app">
 <aside class="side" id="side"></aside>
@@ -239,7 +239,7 @@ const CT=['신규','기존'];
 const hasDept=g=>g==='OX';
 const KIND=[['equip','장비'],['acc','액세서리·소모품'],['svc','서비스 파트·기타']],KN={equip:'장비',acc:'액세서리',svc:'서비스'};
 const kindOf=p=>p?.kind==='acc'||p?.kind==='svc'?p.kind:'equip';
-const saleKind=s=>S.prods[s.prod]?kindOf(S.prods[s.prod]):kindOf(s);
+const saleKind=s=>s.src==='db'&&s.kind?kindOf(s):S.prods[s.prod]?kindOf(S.prods[s.prod]):kindOf(s);
 const qsum=xs=>xs.reduce((a,s)=>a+(n(s.qty)||0),0);
 const installBase=(f,y=S.year)=>qsum(LS(s=>String(s.date||'')<=`${y}-12-31`&&saleKind(s)==='equip'&&S.prods[s.prod]&&f(s)));
 const acSold=()=>{if(!S.fdb||!S.fsales)return null;const mx=String(S.fdb.maxD).replace(/-/g,''),to=`${mx.slice(0,4)}-${mx.slice(4,6)}`,t=new Date(+mx.slice(0,4),+mx.slice(4,6)-12,1),from=`${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}`;let q=0,amt=0;const bt={};S.fsales.forEach(s=>{if(isKit(s)){const k=s.date.slice(0,7);if(k>=from&&k<=to){const qq=n(s.qty)||0,aa=n(s.amount)||0;q+=qq;amt+=aa;const t=s.ctype||'기타';bt[t]=bt[t]||[0,0];bt[t][0]+=qq;bt[t][1]+=aa}}});return{q,amt,avg:q?amt/q:null,bt,from,to}};
@@ -278,7 +278,7 @@ const dists=()=>L('dists').filter(d=>d.ctype!=='협력사').sort((a,b)=>DST.find
 const named=(c,x)=>String(x.name||'').trim()||S.open[c]===x.id;
 const comps=()=>L('comps').filter(x=>named('comps',x)).sort((a,b)=>String(a.name||'').localeCompare(String(b.name||'')));
 const nm=(c,id)=>S[c][id]?.name||'';
-const grpOf=s=>S.prods[s.prod]?.group||s.group||'ETC';
+const grpOf=s=>(s.src==='db'&&s.group)||S.prods[s.prod]?.group||s.group||'ETC';
 const dAdd=(d,k)=>{const x=new Date(d);x.setDate(x.getDate()+k);return x.toISOString().slice(0,10)};
 const SOON=dAdd(TODAY,90);
 const DBASE=2026,yr=v=>v?+String(v).slice(0,4):0;
@@ -635,7 +635,7 @@ function saleForm(s){const w=f=>`sales:${s.id}:${f}`,id=f=>`sl-${s.id}-${f}`;
 /* ---------- sales DB file ---------- */
 const ymd=v=>{if(v==null||v==='')return '';if(v instanceof Date)return v.toISOString().slice(0,10);const x=String(v).trim();if(/^\d{8}$/.test(x))return `${x.slice(0,4)}-${x.slice(4,6)}-${x.slice(6,8)}`;const nn=Number(x);if(nn>30000&&nn<60000)return new Date(Date.UTC(1899,11,30)+nn*864e5).toISOString().slice(0,10);return normDate(x)};
 function useFDB(d,src){S.fdb={...d,minD:ymd(d.minDate),maxD:ymd(d.maxDate)};S.fsrc=src;const it=d.items,cu=d.custs,rp=d.reps;
-  const exD=arr(S.cfg?.distExcl),PM=Object.fromEntries(arr(d.prods).map(p=>[p.id,p]));S.fsales=d.rows.map((r,i)=>{const [dt,ii,ci,q,a,ri]=r,item=it[ii]||[],c0=cu[ci]||[],c=c0[1]==='대리점'&&exD.includes(c0[2])?[c0[0],'협력사','']:c0;return{id:'f'+i,src:'db',date:ymd(dt),prod:item[2],group:PM[item[2]]?.group,kind:PM[item[2]]?.kind,itemCode:item[0],itemName:item[1],dist:c[1]==='대리점'?(c[2]||''):'',hospital:c[1]==='직판'?c[0]:'',custName:c[0],ctype:c[1],qty:q,amount:a,rep:rp[ri]||''}});{const fy={},y0=+String(S.fdb.minD).slice(0,4);S.fsales.forEach(s=>{const y=+s.date.slice(0,4);if(fy[s.custName]==null||y<fy[s.custName])fy[s.custName]=y});S.fsales.forEach(s=>{const y=+s.date.slice(0,4);s.ct=y<=y0?'':fy[s.custName]===y?'신규':'기존'})}render();syncMasters()}
+  const exD=arr(S.cfg?.distExcl),PM=Object.fromEntries(arr(d.prods).map(p=>[p.id,p]));S.fsales=d.rows.map((r,i)=>{const [dt,ii,ci,q,a,ri]=r,item=it[ii]||[],c0=cu[ci]||[],c=c0[1]==='대리점'&&exD.includes(c0[2])?[c0[0],'협력사','']:c0;return{id:'f'+i,src:'db',date:ymd(dt),prod:item[2],group:item[3]||PM[item[2]]?.group,kind:item[4]||PM[item[2]]?.kind,itemCode:item[0],itemName:item[1],dist:c[1]==='대리점'?(c[2]||''):'',hospital:c[1]==='직판'?c[0]:'',custName:c[0],ctype:c[1],qty:q,amount:a,rep:rp[ri]||''}});{const fy={},y0=+String(S.fdb.minD).slice(0,4);S.fsales.forEach(s=>{const y=+s.date.slice(0,4);if(fy[s.custName]==null||y<fy[s.custName])fy[s.custName]=y});S.fsales.forEach(s=>{const y=+s.date.slice(0,4);s.ct=y<=y0?'':fy[s.custName]===y?'신규':'기존'})}render();syncMasters()}
 async function loadFDB(){const src='sheet';if(S.fsrc===src)return;S.fsrc=src;
   try{const r=await fetch('data/sales-db.json');if(!r.ok)throw 0;useFDB(await r.json(),src)}catch(_){S.fdbErr=1;render()}}
 async function syncMasters(){if(!S.fdb||!S.db||!S.perm||!S.loaded||S.syncing)return;S.syncing=true;let k=0;
