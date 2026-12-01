@@ -217,7 +217,7 @@ html.embed .seg button:not([aria-pressed=true]),html.embed .tabs button,html.emb
 
 </style>
 <script>if(window!==window.top)document.documentElement.classList.add('embed')</script>
-<script src="js/claude-shim.js?v=20261201e"></script>
+<script src="js/claude-shim.js?v=20261201g"></script>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
 <div class="app">
 <aside class="side" id="side"></aside>
@@ -1084,7 +1084,7 @@ async function loadHosp(){if(S.hosp||S.hospL)return;S.hospL=1;try{const r=await 
 const tgGrade=h=>h.icu>=50?'A':h.icu>=20?'B':'C';
 function hospRows(){const H=S.hosp;if(!H)return [];return H.rows.map((r,i)=>{const h={i,name:r[0],type:r[1],sido:r[2],sgg:r[3],bed:r[4],icu:r[5],er:r[6],u:r[7],dl:r[8],sv:r[9]};h.cust=h.u>0;h.grade=tgGrade(h);const dn=H.dens[h.type]||1;h.est=Math.max(1,Math.round((h.bed+h.icu)*dn/100));h.fit=Math.round((h.bed+h.icu)*dn/100);h.add=Math.max(0,h.fit-h.u);h.reg=TREG[h.sido]||'';h.key='H'+fnv(h.name+h.sido);return h})}
 const tgOpp=k=>L('opps',o=>o.tgt===k)[0];
-function targets(){loadHosp();if(!S.hosp)return topbar('타깃 병원',S.hospErr?'상급종합 · 종합병원 목록':'불러오는 중…')+'<div class="card"><div class="empty">'+(S.hospErr?'병원 목록 원본 데이터가 아직 연결되지 않았어요. 원본을 받으면 Google 시트로 연결합니다.':'병원 자료를 불러오는 중이에요')+'</div></div>';
+function targets(){loadHosp();if(!S.hosp)return topbar('타깃 병원',S.hospErr?'상급종합 · 종합병원 목록':'불러오는 중…')+'<div class="card"><div class="empty">'+(S.hospErr?'심평원 병원 목록이 아직 준비되지 않았어요. 관리자가 Apps Script에서 hiraSync를 실행하면 연결됩니다.':'병원 자료를 불러오는 중이에요')+'</div></div>';
   const all=hospRows(),f=S.tgf=S.tgf||{tab:'new',sido:'',grade:'AB',type:'',q:''};const tab=f.tab;
   const nonC=all.filter(h=>!h.cust),cust=all.filter(h=>h.cust);
   const reg=[...new Set(all.map(h=>h.sido))].map(s=>{const xs=all.filter(h=>h.sido===s),nc=xs.filter(h=>!h.cust);return{s,reg:TREG[s]||'',c:xs.filter(h=>h.cust).length,n:nc.length,a:nc.filter(h=>h.grade==='A').length,est:nc.reduce((a,h)=>a+h.est,0),tot:xs.length}}).sort((a,b)=>b.est-a.est);
@@ -1105,8 +1105,8 @@ function targets(){loadHosp();if(!S.hosp)return topbar('타깃 병원',S.hospErr
      <td>${h.reg?esc(tab==='up'&&h.dl?h.dl:h.reg):'<span class="tR">없음</span>'}</td>
      <td>${o?`<button class="lk" data-act="oOpen" data-id="${esc(o.id)}">${esc((OST.find(x=>x[0]===(o.stage||'find'))||[])[1]||'')} ›</button>`:S.canWrite?`<button class="ghost" data-act="tgOpp" data-i="${h.i}" data-k="${tab}">영업 기회로</button>`:''}</td></tr>`}).join('')||`<tr><td colspan="7" class="empty">조건에 맞는 병원이 없어요</td></tr>`}</tbody></table>
    ${xs.length>150?`<p class="note">상위 150곳만 보여요 · 지역이나 검색으로 좁혀 주세요</p>`:''}
-   <p class="note" style="margin-top:8px">예상 대수 = 병상 수 × 우리 고객 병원의 병상당 설치 대수 (상급종합 100병상당 0.63대, 종합병원 1.41대) · 등급: 중환자 병상 A 50개 이상, B 20개 이상 · 출처: ${esc(S.hosp.src)}</p></div>`;
-  return topbar('타깃 병원','상급종합 · 종합병원 384곳 기준 · 어디에 더 깔 수 있는지')+kc+regT+list+(S.oedit&&S.opps[S.oedit]?oppModal(S.opps[S.oedit]):'')}
+   <p class="note" style="margin-top:8px">예상 대수 = 병상 수 × 우리 고객 병원의 병상당 설치 대수 (상급종합 100병상당 ${S.hosp.dens.S}대, 종합병원 ${S.hosp.dens.G}대) · 등급: 중환자 병상 A 50개 이상, B 20개 이상 · 출처: ${esc(S.hosp.src)}</p></div>`;
+  return topbar('타깃 병원',`상급종합 · 종합병원 ${fmt(all.length)}곳 기준 · 어디에 더 깔 수 있는지`)+kc+regT+list+(S.oedit&&S.opps[S.oedit]?oppModal(S.opps[S.oedit]):'')}
 async function tgMakeOpp(i,tab){const h=hospRows()[+i];if(!h)return;const ex=tgOpp(h.key);if(ex){S.oedit=ex.id;S.open.opps=ex.id;render();return}
   const names=TDN[h.reg]||[];const dist=tab==='up'&&h.dl?dists().find(d=>(d.name||'').includes(h.dl)):dists().find(d=>names.some(x=>(d.name||'').includes(x)));
   const nid=newId('O'),qty=tab==='up'?h.add:h.est,d={name:`${h.name.replace(/^(의료법인|학교법인|재단법인)\s*\S+\s*/,'')} OmniOx ${tab==='up'?'추가 ':''}${qty}대`,stage:'find',group:'OX',cust:h.name,dist:dist?.id||'',source:tab==='up'?'타깃 병원 · 추가 설치':'타깃 병원 · 신규',tgt:h.key,amount:qty*3300000,memo:`${h.sido} ${h.sgg} · 중환자 ${h.icu} · 일반 ${h.bed}병상${tab==='new'?` · ${h.grade}등급`:` · 지금 ${h.u}대`}`,createdAt:Date.now(),...stamp()};

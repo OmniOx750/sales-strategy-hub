@@ -122,10 +122,20 @@ addEventListener('hashchange',()=>{try{parent.postMessage({hub:'route',route:loc
     const qi=[],ai=[];R[hi].forEach((x,i)=>{if(String(x)==='청구량')qi.push(i);if(String(x)==='청구금액')ai.push(i)});const m={};
     for(const r of R.slice(hi+1)){const t=String(r[0]??'').match(/(\d{4})\D+(\d{1,2})/);if(!t)continue;m[`${t[1]}-${t[2].padStart(2,'0')}`]=[qi.reduce((a,i)=>a+(+r[i]||0),0),ai.reduce((a,i)=>a+(+r[i]||0),0)]}
     if(!Object.keys(m).length)throw new Error('월별 행 없음');return{v:1,src:d.src,m}}
-  const MAP={'data/sales-db.json':['sales',sales],'data/install.json':['install',install],'data/hira.json':['hira',hira]};
+  /* 타깃 병원 = 심평원 상급종합·종합병원(_HiraHosp, 서버 hiraSync) × 설치현황 → [병원, 종별 S/G, 시도, 시군구, 일반병상, 중환자병상, 응급병상, 설치 대수, 담당 대리점, 설치 조사 병원명] */
+  const hn=x=>String(x||'').replace(/\s|\(.*?\)|㈜|주식회사/g,'').replace(/^(의료법인|학교법인|재단법인|사회복지법인|의료재단|의\))/,'').replace(/^.{0,12}?(의료재단|학원|재단|법인)/,'');
+  async function hosp(d){const R=d.sheets[0].rows,H={};(R[0]||[]).forEach((h,i)=>H[String(h).trim()]=i);if(H['요양기관명']==null)throw new Error('요양기관명 열이 없음');
+    let inst=[];try{inst=install(await ds('install')).rows}catch(_){}
+    const im={};inst.forEach(([nm,dl,,,q])=>{const k=hn(nm);if(!k)return;const o=im[k]||(im[k]={u:0,dl:'',sv:nm});o.u+=q;if(!o.dl&&dl&&dl!=='직판')o.dl=dl});const ik=Object.keys(im);
+    const rows=R.slice(1).filter(r=>r&&r[H['요양기관명']]).map(r=>{const nm=String(r[H['요양기관명']]).trim(),k=hn(nm);let m=im[k];if(!m&&k.length>=4){const c=ik.find(x=>x.length>=4&&(x.includes(k)||k.includes(x)));if(c)m=im[c]}
+      return[nm,r[H['종별']]||'G',String(r[H['시도']]||''),String(r[H['시군구']]||''),+r[H['일반병상']]||0,+r[H['중환자병상']]||0,+r[H['응급병상']]||0,m?m.u:0,m?m.dl:'',m?m.sv:'']});
+    if(!rows.length)throw new Error('병원 행 없음');
+    const dens={};['S','G'].forEach(t=>{const c=rows.filter(r=>r[1]===t&&r[7]>0),b=c.reduce((a,r)=>a+r[4]+r[5],0);dens[t]=b?Math.round(c.reduce((a,r)=>a+r[7],0)/b*10000)/100:1});
+    const up=R[1]&&H['갱신']!=null?String(R[1][H['갱신']]||''):'';return{v:1,src:'심평원 병원정보 · 의료기관별상세정보'+(up?' ('+up.slice(0,10)+')':''),dens,rows}}
+  const MAP={'data/sales-db.json':['sales',sales],'data/install.json':['install',install],'data/hira.json':['hira',hira],'data/hosp.json':['hosp',hosp]};
   const prev=window.fetch;
   window.fetch=async(url,opt)=>{const u=String(url&&url.url||url),m=MAP[u];if(!m)return prev(url,opt);
-    try{if(window.__hubStore)await window.__hubStore.load().catch(()=>{});const out=m[1](await ds(m[0]));return new Response(JSON.stringify(out),{status:200,headers:{'Content-Type':'application/json'}})}
+    try{if(window.__hubStore)await window.__hubStore.load().catch(()=>{});const out=await m[1](await ds(m[0]));return new Response(JSON.stringify(out),{status:200,headers:{'Content-Type':'application/json'}})}
     catch(e){console.warn('[Hub 데이터] '+m[0]+': '+e.message);return new Response('',{status:404})}};
 })();
 

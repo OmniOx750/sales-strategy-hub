@@ -7,7 +7,7 @@
  * 드라이브에 자료를 올리면 refreshDriveIndex()가 (매일 자동, 또는 수동 실행) 목록을 갱신합니다.
  */
 const HUB = Object.freeze({
-  VERSION: '2.3.2',
+  VERSION: '2.4.0',
   TITLE: 'MEKICS Sales Strategy Hub DB',
   TZ: 'Asia/Seoul',
   TABS: {
@@ -381,6 +381,88 @@ function listGeminiModels() {
 }
 /** 편집기에서 1회 실행 → 외부 서비스(Gemini) 호출 권한 승인 + 키 확인 */
 function testGemini() { const t = gemini_('한 문장으로 인사해 주세요.'); Logger.log(gemini_.lastModel + ' → ' + t); }
+
+/* ===================== 심평원 Open API (공공데이터포털) =====================
+ * 키: 스크립트 속성 HIRA_SERVICE_KEY (일반 인증키 Decoding) — 코드·저장소에 넣지 말 것
+ * hiraSync(): 상급종합(01)·종합병원(11) 목록 + 병원별 시설정보(병상) → Hub DB `_HiraHosp` 탭, Settings ds_hosp 자동 연결
+ * installHiraTrigger(): 매월 2일 05시 자동 갱신 */
+const HIRA_ = {
+  list: 'https://apis.data.go.kr/B551182/hospInfoServicev2/getHospBasisList',
+  eqp: 'https://apis.data.go.kr/B551182/MadmDtlInfoService2.8/getEqpInfo2.8',
+  types: { '01': 'S', '11': 'G' }
+};
+function hiraUrl_(base, params) {
+  const key = PropertiesService.getScriptProperties().getProperty('HIRA_SERVICE_KEY');
+  if (!key) throw new Error('심평원 키가 없습니다 (스크립트 속성 HIRA_SERVICE_KEY)');
+  const q = Object.assign({ _type: 'json' }, params);
+  return base + '?serviceKey=' + encodeURIComponent(key.trim()) + '&' + Object.keys(q).map(k => k + '=' + encodeURIComponent(q[k])).join('&');
+}
+function hiraParse_(res) {
+  const t = res.getContentText();
+  let j; try { j = JSON.parse(t); } catch (e) { throw new Error('심평원 응답 오류 ' + res.getResponseCode() + ': ' + t.slice(0, 300)); }
+  const h = (j.response || {}).header || {};
+  if (h.resultCode && h.resultCode !== '00') throw new Error('심평원 ' + h.resultCode + ': ' + (h.resultMsg || ''));
+  const b = (j.response || {}).body || {}, it = (b.items || {}).item;
+  return { total: +b.totalCount || 0, items: Array.isArray(it) ? it : (it ? [it] : []) };
+}
+function hiraList_() {
+  const out = [];
+  Object.keys(HIRA_.types).forEach(cl => {
+    for (let page = 1; page < 20; page++) {
+      const r = hiraParse_(UrlFetchApp.fetch(hiraUrl_(HIRA_.list, { clCd: cl, pageNo: page, numOfRows: 500 }), { muteHttpExceptions: true }));
+      r.items.forEach(x => out.push(x));
+      if (page * 500 >= r.total || !r.items.length) break;
+    }
+  });
+  return out;
+}
+/* 시설정보 항목 이름이 버전마다 조금씩 달라서 이름 패턴으로 합산: 중환자(Sprm) · 응급(Emy) · 일반 입원 병상(Sickbd) */
+function hiraBeds_(e) {
+  let bed = 0, icu = 0, er = 0;
+  Object.keys(e || {}).forEach(k => {
+    const v = Number(e[k]) || 0, lk = k.toLowerCase(); if (!/cnt$/.test(lk)) return;
+    if (/sprm/.test(lk)) icu += v; else if (/emy/.test(lk)) er += v; else if (/sickbd/.test(lk)) bed += v;
+  });
+  return { bed: bed, icu: icu, er: er };
+}
+function hiraSync() {
+  const list = hiraList_(); if (!list.length) throw new Error('병원 목록이 비어 있습니다');
+  const eqp = {};
+  for (let i = 0; i < list.length; i += 40) {
+    const chunk = list.slice(i, i + 40);
+    const rs = UrlFetchApp.fetchAll(chunk.map(x => ({ url: hiraUrl_(HIRA_.eqp, { ykiho: x.ykiho }), muteHttpExceptions: true })));
+    rs.forEach((res, j) => { try { eqp[chunk[j].ykiho] = hiraParse_(res).items[0] || {}; } catch (e) { eqp[chunk[j].ykiho] = { _err: e.message }; } });
+  }
+  const now = Utilities.formatDate(new Date(), HUB.TZ, 'yyyy-MM-dd HH:mm');
+  const head = ['ykiho', '요양기관명', '종별코드', '종별', '시도', '시군구', '주소', '일반병상', '중환자병상', '응급병상', '의사수', '시설정보(원본)', '갱신'];
+  const rows = list.map(x => { const e = eqp[x.ykiho] || {}, b = hiraBeds_(e);
+    return [x.ykiho, x.yadmNm, x.clCd, HIRA_.types[String(x.clCd)] || '', x.sidoCdNm || '', x.sgguCdNm || '', x.addr || '', b.bed, b.icu, b.er, +x.drTotCnt || 0, JSON.stringify(e).slice(0, 2000), now]; });
+  const ss = getSpreadsheet_(); let sh = ss.getSheetByName('_HiraHosp'); if (!sh) sh = ss.insertSheet('_HiraHosp');
+  sh.clearContents(); sh.getRange(1, 1, 1, head.length).setValues([head]).setFontWeight('bold');
+  sh.getRange(2, 1, rows.length, head.length).setValues(rows); sh.setFrozenRows(1); sh.setTabColor('#9aa2b5');
+  setSetting_('ds_hosp', ss.getId() + '|_HiraHosp', '타깃 병원 = 심평원 상급종합·종합병원 (hiraSync 자동 갱신)');
+  PropertiesService.getScriptProperties().setProperty('HIRA_UPDATED', now);
+  Logger.log('병원 ' + rows.length + '곳 · 시설정보 오류 ' + rows.filter(r => /_err/.test(r[11])).length + '곳');
+  return rows.length;
+}
+/* 키 확인용: 목록 1건 + 그 병원 시설정보 항목 이름을 로그로 */
+function hiraTest() {
+  const r = hiraParse_(UrlFetchApp.fetch(hiraUrl_(HIRA_.list, { clCd: '01', pageNo: 1, numOfRows: 2 }), { muteHttpExceptions: true }));
+  Logger.log('상급종합 ' + r.total + '곳 · 예: ' + JSON.stringify(r.items[0]));
+  const e = hiraParse_(UrlFetchApp.fetch(hiraUrl_(HIRA_.eqp, { ykiho: r.items[0].ykiho }), { muteHttpExceptions: true })).items[0];
+  Logger.log('시설정보: ' + JSON.stringify(e) + ' → ' + JSON.stringify(hiraBeds_(e)));
+}
+function installHiraTrigger() {
+  ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === 'hiraSync').forEach(t => ScriptApp.deleteTrigger(t));
+  ScriptApp.newTrigger('hiraSync').timeBased().onMonthDay(2).atHour(5).create();
+  Logger.log('매월 2일 05시 hiraSync 예약');
+}
+function setSetting_(key, val, note) {
+  const sh = getSpreadsheet_().getSheetByName('Settings'); if (!sh) throw new Error('Settings 탭 없음');
+  const n = Math.max(0, sh.getLastRow() - 2), ks = n ? sh.getRange(3, 1, n, 1).getValues().map(r => r[0]) : [];
+  const i = ks.indexOf(key);
+  if (i >= 0) sh.getRange(3 + i, 2).setValue(val); else sh.appendRow([key, val, note || '']);
+}
 
 /* 사이트에서 올린 데이터 파일 (매출 DB · 설치 조사표 · 심평원 청구를 변환한 JSON) → mek03 드라이브의 비공개 폴더 */
 function dataFolder_() {
