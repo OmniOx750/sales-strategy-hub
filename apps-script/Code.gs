@@ -420,12 +420,12 @@ function hiraList_() {
   });
   return out;
 }
-/* 시설정보 항목 이름이 버전마다 조금씩 달라서 이름 패턴으로 합산: 중환자(Sprm) · 응급(Emy) · 일반 입원 병상(Sickbd) */
+/* 시설정보 항목 이름 패턴으로 합산: 중환자(Sprm, 신생아 제외) · 응급(Emy) · 일반 입원 병상(Sickbd) */
 function hiraBeds_(e) {
   let bed = 0, icu = 0, er = 0;
   Object.keys(e || {}).forEach(k => {
     const v = Number(e[k]) || 0, lk = k.toLowerCase(); if (!/cnt$/.test(lk)) return;
-    if (/sprm/.test(lk)) icu += v; else if (/emy/.test(lk)) er += v; else if (/sickbd/.test(lk)) bed += v;
+    if (/sprm/.test(lk)) { if (!/^nby/.test(lk)) icu += v; } /* 중환자 = 성인·소아 (신생아 중환자 nbySprmCnt 제외) */ else if (/emy/.test(lk)) er += v; else if (/sickbd/.test(lk)) bed += v;
   });
   return { bed: bed, icu: icu, er: er };
 }
