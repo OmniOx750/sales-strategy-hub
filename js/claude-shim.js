@@ -138,7 +138,12 @@ addEventListener('hashchange',()=>{try{parent.postMessage({hub:'route',route:loc
     if(!rows.length)throw new Error('병원 행 없음');
     const dens={};['S','G'].forEach(t=>{const c=rows.filter(r=>r[1]===t&&r[7]>0),b=c.reduce((a,r)=>a+r[4]+r[5],0);dens[t]=b?Math.round(c.reduce((a,r)=>a+r[7],0)/b*10000)/100:1});
     const up=R[1]&&H['갱신']!=null?String(R[1][H['갱신']]||''):'';return{v:1,src:'심평원 병원정보 · 의료기관별상세정보'+(up?' ('+up.slice(0,10)+')':''),dens,rows}}
-  const MAP={'data/sales-db.json':['sales',sales],'data/install.json':['install',install],'data/hira.json':['hira',hira],'data/hosp.json':['hosp',hosp]};
+  /* 조달청 입찰공고 (_G2B, 서버 g2bSync) → 객체 배열 */
+  function g2b(d){const R=d.sheets[0].rows,H=R[0]||[];if(!R.length||H[0]!=='id')throw new Error('조달 공고 없음');
+    const K={id:'id',kw:'키워드',nm:'공고명',org:'공고기관',dmd:'수요기관',at:'공고일시',close:'마감일시',open:'개찰일시',price:'추정가격',budget:'배정예산',mth:'계약방법',kind:'공고종류',url:'상세URL',up:'갱신'},I={};Object.entries(K).forEach(([k,h])=>I[k]=H.indexOf(h));
+    const rows=R.slice(1).filter(r=>r[0]).map(r=>{const o={};Object.keys(K).forEach(k=>o[k]=I[k]>=0?r[I[k]]:'');o.price=+o.price||0;o.budget=+o.budget||0;return o});
+    return{v:1,src:'조달청 나라장터 입찰공고정보서비스',up:rows[0]?String(rows[0].up||''):'',rows}}
+  const MAP={'data/sales-db.json':['sales',sales],'data/install.json':['install',install],'data/hira.json':['hira',hira],'data/hosp.json':['hosp',hosp],'data/g2b.json':['g2b',g2b]};
   const prev=window.fetch;
   window.fetch=async(url,opt)=>{const u=String(url&&url.url||url),m=MAP[u];if(!m)return prev(url,opt);
     try{if(window.__hubStore)await window.__hubStore.load().catch(()=>{});const out=await m[1](await ds(m[0]));return new Response(JSON.stringify(out),{status:200,headers:{'Content-Type':'application/json'}})}

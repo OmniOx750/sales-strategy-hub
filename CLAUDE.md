@@ -18,7 +18,7 @@
 - 해외 데이터는 별도 시트 "MEKICS 해외 영업 데이터 (Hub에서 분리 · 2026-11-30)" (ID `1YucXYqx_u_P3hNBUFiYs6Sd-Hf7qS3peS1UboDK_6PI`)로 옮김 — 해외용은 추후 별도 구축.
 
 ## 화면 구성 (2026-12-01 개편 · 아티팩트 기반)
-- 사이드바(기존 글래스 디자인 · 섹션 접기/펴기): Overview / Basic Information(Market · Distributor · 설치 현황) / Sales Strategy(Positioning · Approach · Target) / Sales Performance(Dashboard · Distributor Performance · Feedback) / 영업 관리(타깃 병원 · 과제 · 영업 기회 · 거래처 · 활동 기록) / 자료(영업자료 · 심평원 자료) / **제품**(기존 제품 페이지 · 사이드바에서 숨김, index.html `data-sec="products" hidden`) / **바로가기**(전시·학회 캘린더) / 맨 아래 묶음: 설정·기준 목록(편집 모드에서만 보임) · 편집 모드 스위치 · Google 연동
+- 사이드바(기존 글래스 디자인 · 섹션 접기/펴기): Overview / Basic Information(Market · Distributor · 설치 현황) / Sales Strategy(Positioning · Approach · Target) / Sales Performance(Dashboard · Distributor Performance · Feedback) / 영업 관리(타깃 병원 · 과제 · 영업 기회 · 거래처 · 활동 기록) / 자료(영업자료 · 심평원 자료 · 조달청 입찰) / **제품**(기존 제품 페이지 · 사이드바에서 숨김, index.html `data-sec="products" hidden`) / **바로가기**(전시·학회 캘린더) / 맨 아래 묶음: 설정·기준 목록(편집 모드에서만 보임) · 편집 모드 스위치 · Google 연동
 - **Idea**(사이드바 Sales Strategy, 라우트 `approach`): ① 제품 방향(Market Positioning의 포지셔닝·SWOT 기반 AI 정리, `mcells/{연도}_{품목}_ALL.dir`) ② 세부 과별 과제 = 그 품목의 `projects` 목록(입력은 과제에서). 예전 '세부 과별 전략'(`strats`)은 편집 권한자가 Idea를 열 때 과제로 자동 이관(`strats.migrated`=과제ID, `projects.fromStrat`)
 - 본문 입력값은 `Store` 탭(컬렉션 · ID · JSON)에 저장. 편집은 사이드바 아래 '편집 모드' 스위치
 - 활동 기록: 목록 / 캘린더(월 단위, 날짜를 누르면 그날 활동) 전환
@@ -32,6 +32,7 @@
   - `ds_hosp` → Hub DB `_HiraHosp` 탭 = 심평원 Open API(공공데이터포털: 병원정보서비스 상급종합 01·종합 11 + 의료기관별상세정보 시설정보 병상). 서버 `hiraSync()`가 채우고 매월 2일 05시 자동 갱신(`installHiraTrigger`). 키 = 스크립트 속성 `HIRA_SERVICE_KEY`(2028-12-01 만료 · 포털에서 연장). 화면에서 설치현황과 병원명으로 매칭해 고객/미설치·병상당 설치 비율 계산
   - `_HiraHosp`에 인공호흡기·고압산소치료기 대수(의료장비정보), 신생아 중환자 병상(별도)도 저장. 중환자 병상 = 성인·소아(신생아 제외)
   - **심평원 자료** 화면(app.html `hiradata`, 우리 설치 대수는 표시 안 함 — 이름 매칭이 부정확): 시장 개요(지역별 중환자·인공호흡기·병상당 호흡기, HFNC 시장 = 서킷 청구 × M0046 수가) / 병원 찾기(누르면 의료장비·전문의 실시간 조회) / 호흡치료 수가(인공호흡·NIV·고유량·산소요법 자동 분류 + 수가 검색). 실시간 조회는 서버 `action=hiraq`(op: equip·spec·dept·fee·fees, 6시간 캐시) — 키는 서버에만
+  - `ds_g2b` → Hub DB `_G2B` 탭 = 조달청 나라장터 입찰공고정보서비스(물품, `/1230000/ad/BidPublicInfoService/getBidPblancListInfoThngPPSSrch`, 공고명 키워드 검색). 서버 `g2bSync()`가 키워드(Settings `g2bKeywords`, 쉼표 · 기본 인공호흡기·호흡치료·고유량·산소치료기·환자감시장치 등)로 최근 120일치를 받아 채움, `installG2bTrigger()` = 매일 07시. 키 = 스크립트 속성 `G2B_SERVICE_KEY`(없으면 `HIRA_SERVICE_KEY`). 화면 **조달청 입찰**(app.html `g2b`): 진행 중/최근 120일, 품목(인공호흡기·고유량·산소·환자감시) 필터, 마감 D-day, 나라장터 상세 링크
   - 데이터 자체는 저장소에 넣지 않음 (Public 저장소)
 
 ## 시트 탭

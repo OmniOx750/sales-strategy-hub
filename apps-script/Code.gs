@@ -530,7 +530,7 @@ function installHiraTrigger() {
  * g2bSync(): 키워드(Settings g2bKeywords, 쉼표)로 물품 입찰공고를 최근 120일치 받아 Hub DB `_G2B` 탭에 저장 → ds_g2b 자동 연결
  * installG2bTrigger(): 매일 07시 자동 갱신 · g2bProbe(): 주소·항목 확인용 */
 const G2B_ = {
-  bid: ['https://apis.data.go.kr/1230000/ad/BidPublicInfoService/getBidPblancListInfoThngPPSSrch', 'https://apis.data.go.kr/1230000/BidPublicInfoService05/getBidPblancListInfoThngPPSSrch01'],
+  bid: ['https://apis.data.go.kr/1230000/ad/BidPublicInfoService/getBidPblancListInfoThngPPSSrch'],
   keywords: '인공호흡기,호흡치료,고유량,산소치료기,환자감시장치,환자감시,생체신호,산소포화도'
 };
 function g2bGet_(urls, params) {
