@@ -428,7 +428,7 @@ function hiraParse_(res) {
   if (oe) throw new Error('공공데이터포털 ' + oe.returnReasonCode + ': ' + oe.errMsg + ' (' + (oe.returnAuthMsg || '') + ')');
   const h = (j.response || {}).header || {};
   if (h.resultCode && h.resultCode !== '00') throw new Error('심평원 ' + h.resultCode + ': ' + (h.resultMsg || ''));
-  const b = (j.response || {}).body || {}, it = (b.items || {}).item;
+  const b = (j.response || {}).body || {}, it = Array.isArray(b.items) ? b.items : (b.items || {}).item; /* 조달청은 items가 바로 배열 */
   return { total: +b.totalCount || 0, items: Array.isArray(it) ? it : (it ? [it] : []) };
 }
 function hiraList_() {
