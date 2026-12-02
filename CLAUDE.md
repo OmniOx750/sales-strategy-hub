@@ -19,6 +19,7 @@
 
 ## 화면 구성 (2026-12-01 개편 · 아티팩트 기반)
 - 사이드바(기존 글래스 디자인 · 섹션 접기/펴기): Overview / Basic Information(Market · Distributor — 설치 현황은 사이드바에서 숨김) / Sales Strategy(Positioning · Approach · Target) / Sales Performance(Dashboard · Distributor Performance — Feedback & Analysis는 사이드바에서 숨김) / 영업 관리(프로젝트 · 영업 기회 · 거래처 · 활동 기록 · 타깃 병원 — 사용 여부 검토 중이라 맨 아래) / 자료(영업자료 · 심평원 자료 · 조달청 입찰) / **제품**(기존 제품 페이지 · 사이드바에서 숨김, index.html `data-sec="products" hidden`) / **바로가기**(전시·학회 캘린더 · MEKICS Global Service Portal) / 맨 아래 묶음: 설정·기준 목록(편집 모드에서만 보임) · 편집 모드 스위치 · Google 연동
+- **Market Positioning 위계**(2026-12-02, 되돌리기: 브랜치 `backup-before-segments-20261202` + 시트 `Store 백업 2026-12-02 1336` 탭): 1위계 = 품목 탭(OmniOx · Ventilator · PMS = 그룹 OX·VT·MN, 그룹 없는 옛 맵은 '미분류' 탭) → 각 품목의 '메인'(기존 `pmaps` 중 seg 없는 것) / 2위계 = 세그먼트(편집 모드 '세그먼트 설정'에서 품목마다 기준 이름·목록·순서·숨기기, `config/main.segs`{그룹:{basis, items:[{id,name,hidden}]}}). 세그먼트 분석 = `pmaps` 문서에 `seg`(세그먼트 ID) — `useMain`이면 메인 맵 표시, 아니면 세그먼트 전용 맵(경쟁 제품 별도). SWOT은 메인 항목을 흐리게 물려받고(`swLinesOf`) 세그먼트 전용 항목을 더함. Idea의 '○○별 전략' 카드 = 세그먼트 전략 첫 줄 + 연결 프로젝트(`pmaps.projs` = Hub Projects ID)
 - **Idea**(사이드바 Sales Strategy, 라우트 `approach`): ① 제품 방향(Market Positioning의 포지셔닝·SWOT 기반 AI 정리, `mcells/{연도}_{품목}_ALL.dir`) ② 세부 과별 프로젝트 = 그 품목의 `projects` 목록(입력은 프로젝트에서). 예전 '세부 과별 전략'(`strats`)은 편집 권한자가 Idea를 열 때 프로젝트로 자동 이관(`strats.migrated`=프로젝트ID, `projects.fromStrat`)
 - 본문 입력값은 `Store` 탭(컬렉션 · ID · JSON)에 저장. 편집은 사이드바 아래 '편집 모드' 스위치
 - 활동 기록: 캘린더만 표시(월 단위, 날짜를 누르면 그날 활동). 목록 보기는 2026-12-02 제거
