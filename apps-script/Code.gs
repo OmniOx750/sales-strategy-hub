@@ -7,7 +7,7 @@
  * 드라이브에 자료를 올리면 refreshDriveIndex()가 (매일 자동, 또는 수동 실행) 목록을 갱신합니다.
  */
 const HUB = Object.freeze({
-  VERSION: '2.8.0',
+  VERSION: '2.8.1',
   TITLE: 'MEKICS Sales Strategy Hub DB',
   TZ: 'Asia/Seoul',
   TABS: {
@@ -533,7 +533,7 @@ const G2B_ = {
   keywords: '인공호흡기,호흡치료,고유량,산소치료기,환자감시장치,환자감시,생체신호,산소포화도',
   /* 서비스별 후보 주소(앞에서부터 시도) · 키워드 검색 파라미터 · 시트 탭 */
   sets: {
-    bid:  { tab: '_G2B',      kwParam: 'bidNtceNm',      urls: ['https://apis.data.go.kr/1230000/ad/BidPublicInfoService/getBidPblancListInfoThngPPSSrch'] },
+    bid:  { tab: '_G2B',      kwParam: 'bidNtceNm',      urls: ['https://apis.data.go.kr/1230000/ad/BidPublicInfoService02/getBidPblancListInfoThngPPSSrch02', 'https://apis.data.go.kr/1230000/ad/BidPublicInfoService/getBidPblancListInfoThngPPSSrch'] },
     spec: { tab: '_G2B_SPEC', kwParam: 'prdctClsfcNoNm', urls: ['https://apis.data.go.kr/1230000/ao/HrcspSsstndrdInfoService/getPublicPrcureThngInfoThngPPSSrch', 'https://apis.data.go.kr/1230000/ao/HrcspSsstndrdInfoService/getPublicPrcureThngInfoThng'] },
     win:  { tab: '_G2B_WIN',  kwParam: 'bidNtceNm', step: 7,      urls: ['https://apis.data.go.kr/1230000/as/ScsbidInfoService/getScsbidListSttusThngPPSSrch', 'https://apis.data.go.kr/1230000/as/ScsbidInfoService/getScsbidListSttusThng'] }
   }
