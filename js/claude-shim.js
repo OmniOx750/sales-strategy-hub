@@ -39,10 +39,19 @@
   const dsnapOf=(c,id)=>{const v=cache[c]?.[id];return{exists:!!v,id,data:()=>v?{...v}:undefined,metadata:{fromCache:false}}};
   function emit(c,id){const sig=JSON.stringify(cache[c]||{});if(lastSig[c]!==sig){lastSig[c]=sig;(colSubs[c]||[]).forEach(f=>f(snapOf(c)))}
     Object.keys(docSubs).filter(k=>k.startsWith(c+'/')&&(!id||k===c+'/'+id)).forEach(k=>docSubs[k].forEach(f=>f(dsnapOf(c,k.slice(c.length+1)))))}
-  async function refresh(){if(pending||document.hidden)return;try{const d=await jsonp({action:'store'});if(pending)return;apply(d);Object.keys({...cache,...colSubs}).forEach(c=>emit(c))}catch(_){}}
+  async function refresh(){if(pending||document.hidden||window.__hubBusy)return;const s0=wseq;try{const d=await jsonp({action:'store'});if(pending||wseq!==s0||window.__hubBusy)return;apply(d);Object.keys({...cache,...colSubs}).forEach(c=>emit(c))}catch(_){}}
   setInterval(refresh,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
-  async function save(c,id,data){pending++;cache[c]=cache[c]||{};const before=cache[c][id];cache[c][id]=merge(cache[c][id],data);emit(c,id);
-    try{await send({action:'sset',coll:c,id,data:JSON.stringify(data)})}catch(e){if(before===undefined)delete cache[c][id];else cache[c][id]=before;emit(c,id);throw e}finally{pending--}}
+  /* 쓰기는 한 번에 하나씩 순서대로 보냄(동시에 보내면 서버에서 순서가 뒤바뀌어 예전 값이 남음).
+     아직 안 보낸 같은 문서의 쓰기는 하나로 합침. 실패하면 한 번 더 시도 */
+  let wseq=0;const wq=[];let wrun=false;
+  async function wpump(){if(wrun)return;wrun=true;try{while(wq.length){const job=wq[0];job.sent=true;let ok=false,err;
+      for(let k=0;k<2&&!ok;k++){try{await send({action:'sset',coll:job.c,id:job.id,data:JSON.stringify(job.data)});ok=true}catch(e){err=e;if(e&&e.code==='permission_denied')break;await new Promise(r=>setTimeout(r,1500))}}
+      wq.shift();pending--;wseq++;ok?job.res():job.rej(err)}}finally{wrun=false}}
+  function save(c,id,data){pending++;wseq++;cache[c]=cache[c]||{};const before=cache[c][id];cache[c][id]=merge(cache[c][id],data);emit(c,id);
+    const q=wq.find(j=>!j.sent&&j.c===c&&j.id===id);
+    const p=q?new Promise((res,rej)=>{pending--;q.data=merge(q.data,data);const r0=q.res,j0=q.rej;q.res=()=>{r0();res()};q.rej=e=>{j0(e);rej(e)}})
+      :new Promise((res,rej)=>{wq.push({c,id,data,res,rej});wpump()});
+    return p.catch(e=>{if(!wq.some(j=>j.c===c&&j.id===id)){if(before===undefined)delete cache[c][id];else cache[c][id]=before;emit(c,id)}throw e})}
   const db={
     collection(c){return{onSnapshot(cb,onErr){(colSubs[c]=colSubs[c]||[]).push(cb);load().then(()=>{lastSig[c]=JSON.stringify(cache[c]||{});cb(snapOf(c))},e=>onErr&&onErr(e));return()=>{colSubs[c]=colSubs[c].filter(f=>f!==cb)}}}},
     doc(path){const i=path.indexOf('/'),c=path.slice(0,i),id=path.slice(i+1);return{
