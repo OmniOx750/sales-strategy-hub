@@ -535,7 +535,7 @@ const G2B_ = {
   sets: {
     bid:  { tab: '_G2B',      kwParam: 'bidNtceNm',      urls: ['https://apis.data.go.kr/1230000/ad/BidPublicInfoService/getBidPblancListInfoThngPPSSrch'] },
     spec: { tab: '_G2B_SPEC', kwParam: 'prdctClsfcNoNm', urls: ['https://apis.data.go.kr/1230000/ao/HrcspSsstndrdInfoService/getPublicPrcureThngInfoThngPPSSrch', 'https://apis.data.go.kr/1230000/ao/HrcspSsstndrdInfoService/getPublicPrcureThngInfoThng'] },
-    win:  { tab: '_G2B_WIN',  kwParam: 'bidNtceNm',      urls: ['https://apis.data.go.kr/1230000/as/ScsbidInfoService/getScsbidListSttusThngPPSSrch', 'https://apis.data.go.kr/1230000/as/ScsbidInfoService/getScsbidListSttusThng'] }
+    win:  { tab: '_G2B_WIN',  kwParam: 'bidNtceNm', step: 7,      urls: ['https://apis.data.go.kr/1230000/as/ScsbidInfoService/getScsbidListSttusThngPPSSrch', 'https://apis.data.go.kr/1230000/as/ScsbidInfoService/getScsbidListSttusThng'] }
   }
 };
 function g2bGet_(urls, params) {
@@ -551,8 +551,9 @@ const pick_ = (x, ks) => { for (const k of ks) if (x[k] != null && x[k] !== '') 
 /* 한 서비스(set)를 키워드 × 30일 구간으로 받아 [키, 키워드들, 원본] 목록으로 */
 function g2bFetchSet_(setName, kws, days) {
   const S = G2B_.sets[setName], now = new Date(), seen = {};
-  for (let back = 0; back < days; back += 30) {
-    const e = new Date(now.getTime() - back * 864e5), b = new Date(e.getTime() - 29 * 864e5);
+  const st = S.step || 30; /* 낙찰정보는 한 번에 조회 가능한 기간이 짧음(7일) */
+  for (let back = 0; back < days; back += st) {
+    const e = new Date(now.getTime() - back * 864e5), b = new Date(e.getTime() - (st - 1) * 864e5);
     kws.forEach(kw => {
       for (let pg = 1; pg <= 5; pg++) {
         const p = { inqryDiv: 1, inqryBgnDt: ymd_(b) + '0000', inqryEndDt: ymd_(e) + '2359', numOfRows: 100, pageNo: pg }; p[S.kwParam] = kw;
@@ -592,7 +593,7 @@ function g2bSync() {
     g2bWrite_('_G2B_SPEC', ['id', '키워드', '품명', '발주기관', '수요기관', '등록일시', '의견마감일시', '배정예산', '규격서URL', '원본', '갱신'], rows); tabs.push('_G2B_SPEC'); log.push('사전규격 ' + rows.length);
   } catch (e) { log.push('사전규격 오류: ' + e.message); }
   /* 낙찰 */
-  try { const seen = g2bFetchSet_('win', kws, 365), rows = Object.keys(seen).map(id => { const o = seen[id], x = o.x;
+  try { const seen = g2bFetchSet_('win', kws, 182), rows = Object.keys(seen).map(id => { const o = seen[id], x = o.x;
       return [id, o.kw.join(','), x.bidNtceNm || '', pick_(x, ['dminsttNm', 'ntceInsttNm']), pick_(x, ['bidwinnrNm', 'sucsfbidCorpNm']), +pick_(x, ['sucsfbidAmt', 'bidwinnrAmt']) || 0, +pick_(x, ['sucsfbidRate', 'bidwinnrRate']) || 0, pick_(x, ['rlOpengDt', 'opengDt', 'fnlSucsfDate']), +pick_(x, ['prtcptCnum', 'prtcptEntrpsCnt']) || 0, pick_(x, ['bidwinnrBizno']), raw(x), at]; })
       .sort((a, b) => String(b[7]).localeCompare(String(a[7])));
     g2bWrite_('_G2B_WIN', ['id', '키워드', '공고명', '수요기관', '낙찰업체', '낙찰금액', '투찰률', '개찰일시', '참여업체수', '사업자번호', '원본', '갱신'], rows); tabs.push('_G2B_WIN'); log.push('낙찰 ' + rows.length);
@@ -603,8 +604,8 @@ function g2bSync() {
 }
 /* 주소·항목 확인용: 서비스별로 '인공호흡기' 2건씩 원문 로그 */
 function g2bProbe() {
-  const e = new Date(), b = new Date(e.getTime() - 29 * 864e5);
-  Object.keys(G2B_.sets).forEach(k => { const S = G2B_.sets[k];
+  const e = new Date();
+  Object.keys(G2B_.sets).forEach(k => { const S = G2B_.sets[k], b = new Date(e.getTime() - ((S.step || 30) - 1) * 864e5);
     S.urls.forEach(u => { try { const p = { type: 'json', inqryDiv: 1, inqryBgnDt: ymd_(b) + '0000', inqryEndDt: ymd_(e) + '2359', numOfRows: 2, pageNo: 1 }; p[S.kwParam] = '인공호흡기';
       const res = UrlFetchApp.fetch(hiraUrl_(u, p, 'G2B_SERVICE_KEY'), { muteHttpExceptions: true });
       Logger.log(k + ' ' + u.split('/').slice(-2).join('/') + ' → ' + res.getResponseCode() + ': ' + res.getContentText().slice(0, 1500)); } catch (x) { Logger.log(k + ' 오류: ' + x.message); } }); });
