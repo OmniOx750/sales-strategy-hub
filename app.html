@@ -217,7 +217,7 @@ html.embed .seg button:not([aria-pressed=true]),html.embed .tabs button,html.emb
 
 </style>
 <script>if(window!==window.top)document.documentElement.classList.add('embed')</script>
-<script src="js/claude-shim.js?v=20261202h3"></script>
+<script src="js/claude-shim.js?v=20261202h4"></script>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
 <div class="app">
 <aside class="side" id="side"></aside>
@@ -1204,7 +1204,7 @@ function g2bWho(w){if(OUR_CO.test(w||''))return{kind:'our',name:'멕아이씨에
 function g2bProdTok(){return L('prods').map(p=>({id:p.id,name:p.name,t:[...new Set(String((p.name||'')+' '+(p.model||'')).split(/[\s,/|·()]+/).filter(x=>x.length>=3&&/[a-z]/i.test(x)&&/\d|ox/i.test(x)).map(x=>x.toLowerCase()))]})).filter(p=>p.t.length)}
 function g2bProd(o,tok){const m=(S.cfg.g2bMark||{})[o.id];if(m)return m==='other'?{id:'other',name:'타사 제품',src:'확인'}:{id:m,name:nm('prods',m)||m,src:'확인'};
   const s=String(o.nm||'').toLowerCase().replace(/\s/g,'');const hit=(tok||g2bProdTok()).find(p=>p.t.some(t=>s.includes(t.replace(/\s/g,''))));if(hit)return{id:hit.id,name:hit.name,src:'자동'};if(/옴니옥스|omniox/i.test(o.nm||''))return{id:'',name:'OmniOx',src:'자동'};return null}
-const g2bProdCell=(o,tok)=>{const p=g2bProd(o,tok);if(S.canWrite)return`<select data-g2bm="${esc(o.id)}" style="max-width:150px"><option value="">${p&&p.src==='자동'?esc(p.name)+' (자동)':'확인 필요'}</option>${L('prods').map(x=>`<option value="${esc(x.id)}" ${p&&p.src==='확인'&&p.id===x.id?'selected':''}>${esc(x.name)}</option>`).join('')}<option value="other" ${p&&p.id==='other'?'selected':''}>타사 제품</option></select>`;
+const g2bProdCell=(o,tok)=>{const p=g2bProd(o,tok);if(S.canWrite)return`<select data-g2bm="${esc(o.id)}" style="max-width:150px"><option value="">${p&&p.src==='자동'?esc(p.name)+' (자동)':'확인 필요'}</option>${(()=>{const seen=new Set(),gs={};L('prods').filter(x=>x.name&&!/#REF|#N\/A|공통|공용|^기타$/i.test(x.name)&&!seen.has(x.name)&&seen.add(x.name)).sort((a,b)=>String(a.name).localeCompare(String(b.name))).forEach(x=>{const g=x.group||'기타';(gs[g]=gs[g]||[]).push(x)});return Object.keys(gs).sort().map(g=>`<optgroup label="${esc(g)}">${gs[g].map(x=>`<option value="${esc(x.id)}" ${p&&p.src==='확인'&&p.id===x.id?'selected':''}>${esc(x.name)}</option>`).join('')}</optgroup>`).join('')})()}<option value="other" ${p&&p.id==='other'?'selected':''}>타사 제품</option></select>`;
   return p?`<span class="tag" style="${p.id==='other'?'':'color:#3973f6'}" title="${p.src==='자동'?'공고명에 모델명이 있어 자동 판별':'편집 모드에서 확인함'}">${esc(p.name)}${p.src==='자동'?' ·자동':''}</span>`:'<span class="note">확인 필요</span>'};
 function g2bWin(){const all=S.g2b.win||[];if(!all.length)return`<div class="card"><div class="empty">낙찰 결과가 아직 없어요 · 매일 아침 갱신 때 함께 들어와요</div></div>`;
   const xs=g2bFilt(all).sort((a,b)=>String(b.at).localeCompare(String(a.at))),by={};
