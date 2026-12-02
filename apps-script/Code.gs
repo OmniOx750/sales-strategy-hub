@@ -7,7 +7,7 @@
  * 드라이브에 자료를 올리면 refreshDriveIndex()가 (매일 자동, 또는 수동 실행) 목록을 갱신합니다.
  */
 const HUB = Object.freeze({
-  VERSION: '2.8.1',
+  VERSION: '2.8.2',
   TITLE: 'MEKICS Sales Strategy Hub DB',
   TZ: 'Asia/Seoul',
   TABS: {
@@ -577,28 +577,33 @@ function g2bWrite_(tab, head, rows) {
   if (rows.length) sh.getRange(2, 1, rows.length, head.length).setValues(rows);
   sh.setFrozenRows(1); sh.setTabColor('#9aa2b5');
 }
-function g2bSync() {
+/* 한 번에 다 받으면 6분 제한에 걸릴 수 있어 예약은 둘로 나눔: 07시 입찰공고·사전규격, 08시 낙찰 */
+function g2bSyncBid() { return g2bSync(['bid', 'spec']); }
+function g2bSyncWin() { return g2bSync(['win']); }
+function g2bSync(parts) {
+  const want = k => !Array.isArray(parts) || parts.indexOf(k) >= 0;
   const kws = String(getSetting_('g2bKeywords') || G2B_.keywords).split(',').map(x => x.trim()).filter(String);
   const at = Utilities.formatDate(new Date(), HUB.TZ, 'yyyy-MM-dd HH:mm'), raw = x => JSON.stringify(x).slice(0, 1500), log = [], tabs = [];
   /* 입찰공고 */
-  try { const seen = g2bFetchSet_('bid', kws, 120), rows = Object.keys(seen).map(id => { const o = seen[id], x = o.x;
+  if (want('bid')) try { const seen = g2bFetchSet_('bid', kws, 120), rows = Object.keys(seen).map(id => { const o = seen[id], x = o.x;
       return [id, o.kw.join(','), x.bidNtceNm || '', x.ntceInsttNm || '', x.dminsttNm || '', x.bidNtceDt || '', x.bidClseDt || '', x.opengDt || '', +x.presmptPrce || 0, +x.asignBdgtAmt || 0, x.cntrctCnclsMthdNm || '', x.ntceKindNm || '', x.bidNtceDtlUrl || x.bidNtceUrl || '', at]; })
       .sort((a, b) => String(b[5]).localeCompare(String(a[5])));
     g2bWrite_('_G2B', ['id', '키워드', '공고명', '공고기관', '수요기관', '공고일시', '마감일시', '개찰일시', '추정가격', '배정예산', '계약방법', '공고종류', '상세URL', '갱신'], rows); tabs.push('_G2B'); log.push('입찰공고 ' + rows.length);
   } catch (e) { log.push('입찰공고 오류: ' + e.message); }
   /* 사전규격 */
-  try { const seen = g2bFetchSet_('spec', kws, 120), rows = Object.keys(seen).map(id => { const o = seen[id], x = o.x;
+  if (want('spec')) try { const seen = g2bFetchSet_('spec', kws, 120), rows = Object.keys(seen).map(id => { const o = seen[id], x = o.x;
       return [id, o.kw.join(','), pick_(x, ['prdctClsfcNoNm', 'bfSpecNm', 'prdctNm']), pick_(x, ['orderInsttNm', 'ntceInsttNm']), pick_(x, ['rlDminsttNm', 'dminsttNm']), pick_(x, ['rgstDt', 'rcptDt']), pick_(x, ['opninRgstClseDt', 'opninClseDt']), +pick_(x, ['asignBdgtAmt', 'bdgtAmt']) || 0, pick_(x, ['specDocFileUrl1', 'bfSpecDtlUrl', 'dtlUrl']), raw(x), at]; })
       .sort((a, b) => String(b[5]).localeCompare(String(a[5])));
     g2bWrite_('_G2B_SPEC', ['id', '키워드', '품명', '발주기관', '수요기관', '등록일시', '의견마감일시', '배정예산', '규격서URL', '원본', '갱신'], rows); tabs.push('_G2B_SPEC'); log.push('사전규격 ' + rows.length);
   } catch (e) { log.push('사전규격 오류: ' + e.message); }
   /* 낙찰 */
-  try { const seen = g2bFetchSet_('win', kws, 182), rows = Object.keys(seen).map(id => { const o = seen[id], x = o.x;
+  if (want('win')) try { const seen = g2bFetchSet_('win', kws, 182), rows = Object.keys(seen).map(id => { const o = seen[id], x = o.x;
       return [id, o.kw.join(','), x.bidNtceNm || '', pick_(x, ['dminsttNm', 'ntceInsttNm']), pick_(x, ['bidwinnrNm', 'sucsfbidCorpNm']), +pick_(x, ['sucsfbidAmt', 'bidwinnrAmt']) || 0, +pick_(x, ['sucsfbidRate', 'bidwinnrRate']) || 0, pick_(x, ['rlOpengDt', 'opengDt', 'fnlSucsfDate']), +pick_(x, ['prtcptCnum', 'prtcptEntrpsCnt']) || 0, pick_(x, ['bidwinnrBizno']), raw(x), at]; })
       .sort((a, b) => String(b[7]).localeCompare(String(a[7])));
     g2bWrite_('_G2B_WIN', ['id', '키워드', '공고명', '수요기관', '낙찰업체', '낙찰금액', '투찰률', '개찰일시', '참여업체수', '사업자번호', '원본', '갱신'], rows); tabs.push('_G2B_WIN'); log.push('낙찰 ' + rows.length);
   } catch (e) { log.push('낙찰 오류: ' + e.message); }
-  if (tabs.length) setSetting_('ds_g2b', getSpreadsheet_().getId() + '|' + tabs.join('|'), '조달청 입찰공고 · 사전규격 · 낙찰 (g2bSync 매일 자동 갱신)');
+  const all = ['_G2B', '_G2B_SPEC', '_G2B_WIN'].filter(n => tabs.indexOf(n) >= 0 || getSpreadsheet_().getSheetByName(n));
+  if (all.length) setSetting_('ds_g2b', getSpreadsheet_().getId() + '|' + all.join('|'), '조달청 입찰공고 · 사전규격 · 낙찰 (g2bSync 매일 자동 갱신)');
   Logger.log(log.join(' · ') + ' (키워드 ' + kws.join(', ') + ')');
   return log.join(' · ');
 }
@@ -611,9 +616,10 @@ function g2bProbe() {
       Logger.log(k + ' ' + u.split('/').slice(-2).join('/') + ' → ' + res.getResponseCode() + ': ' + res.getContentText().slice(0, 1500)); } catch (x) { Logger.log(k + ' 오류: ' + x.message); } }); });
 }
 function installG2bTrigger() {
-  ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === 'g2bSync').forEach(t => ScriptApp.deleteTrigger(t));
-  ScriptApp.newTrigger('g2bSync').timeBased().everyDays(1).atHour(7).create();
-  Logger.log('매일 07시 g2bSync 예약');
+  ScriptApp.getProjectTriggers().filter(t => /^g2bSync/.test(t.getHandlerFunction())).forEach(t => ScriptApp.deleteTrigger(t));
+  ScriptApp.newTrigger('g2bSyncBid').timeBased().everyDays(1).atHour(7).create();
+  ScriptApp.newTrigger('g2bSyncWin').timeBased().everyDays(1).atHour(8).create();
+  Logger.log('매일 07시 g2bSyncBid(입찰공고·사전규격) · 08시 g2bSyncWin(낙찰) 예약');
 }
 function setSetting_(key, val, note) {
   const sh = getSpreadsheet_().getSheetByName('Settings'); if (!sh) throw new Error('Settings 탭 없음');
