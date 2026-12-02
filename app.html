@@ -218,7 +218,7 @@ html.embed .seg button:not([aria-pressed=true]),html.embed .tabs button,html.emb
 
 </style>
 <script>if(window!==window.top)document.documentElement.classList.add('embed')</script>
-<script src="js/claude-shim.js?v=20261202i8"></script>
+<script src="js/claude-shim.js?v=20261202i9"></script>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
 <div class="app">
 <aside class="side" id="side"></aside>
@@ -748,7 +748,7 @@ function positioning(){const PG=posGroups(),g=PG.some(x=>x[0]===S.pg)?S.pg:PG[0]
   const seg=sid?segs.find(x=>x.id===sid):null,useMain=false,mv=m,par=null;
   const tabs=`<div class="filters" style="margin-top:0;flex-wrap:wrap"><div class="seg">${PG.map(([k,l])=>`<button data-act="pgSel" data-g="${k}" aria-pressed="${g===k}">${esc(l)}</button>`).join('')}</div><span style="margin-inline-start:auto"></span>${S.canWrite&&g?`<button class="${S.segCfg?'pri':''}" data-act="segCfg">세그먼트 설정</button>`:''}</div>
   ${S.segCfg&&S.canWrite&&g?segCfgHtml(g):''}
-  <div class="filters" style="margin-top:4px;flex-wrap:wrap;gap:8px">${g?`<span class="note">${esc(segBasis(g))}</span><div class="seg" style="flex-wrap:wrap"><button data-act="psSel" data-s="" aria-pressed="${!sid}">메인</button>${segs.map(x=>`<button data-act="psSel" data-s="${esc(x.id)}" aria-pressed="${sid===x.id}">${esc(x.name||'(이름 없음)')}</button>`).join('')}</div>`:''}${!sid&&maps.length>1?`<div class="seg">${maps.map(x=>`<button data-act="pmSel" data-id="${esc(x.id)}" aria-pressed="${x.id===S.pm}">${esc(x.name||'(이름 없음)')}</button>`).join('')}</div>`:''}<span style="margin-inline-start:auto"></span>${S.canWrite&&!sid?`<button data-act="pmNew">+ 포지셔닝 맵</button>`:''}</div>`;
+  <div class="filters" style="margin-top:4px;flex-wrap:wrap;gap:8px">${g?`<div class="seg" style="flex-wrap:wrap"><button data-act="psSel" data-s="" aria-pressed="${!sid}">메인</button>${segs.map(x=>`<button data-act="psSel" data-s="${esc(x.id)}" aria-pressed="${sid===x.id}">${esc(x.name||'(이름 없음)')}</button>`).join('')}</div>`:''}${!sid&&maps.length>1?`<div class="seg">${maps.map(x=>`<button data-act="pmSel" data-id="${esc(x.id)}" aria-pressed="${x.id===S.pm}">${esc(x.name||'(이름 없음)')}</button>`).join('')}</div>`:''}<span style="margin-inline-start:auto"></span>${S.canWrite&&!sid?`<button data-act="pmNew">+ 포지셔닝 맵</button>`:''}</div>`;
   if(!m)return topbar('Market Positioning','품목 → 세그먼트별 포지셔닝 · SWOT · 전략')+tabs+(sid?`<div class="empty">${esc(seg?.name||'')} 세그먼트의 포지셔닝 · SWOT · 전략이 아직 없어요${S.canWrite?`<div style="margin-top:12px"><button class="pri" data-act="segStart">분석 시작하기</button></div>`:''}<div class="note" style="margin-top:8px">메인과 따로, 이 세그먼트만의 경쟁 구도 · SWOT · 전략을 새로 정리해요</div></div>`:`<div class="empty">${esc((PG.find(x=>x[0]===g)||[])[1]||'')} 메인 포지셔닝 맵을 만들어 시작하세요. X·Y축 기준은 맵마다 자유롭게 정할 수 있습니다.</div>`);
   const items=arr(mv.items),w=f=>`pmaps:${m.id}:${f}`,id=f=>`pm-${m.id}-${f}`;
   const svg=`<svg class="pmap" viewBox="0 0 640 430" role="img" aria-label="${esc(mv.name)} 포지셔닝 맵">
