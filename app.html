@@ -218,7 +218,7 @@ html.embed .seg button:not([aria-pressed=true]),html.embed .tabs button,html.emb
 
 </style>
 <script>if(window!==window.top)document.documentElement.classList.add('embed')</script>
-<script src="js/claude-shim.js?v=20261202i9"></script>
+<script src="js/claude-shim.js?v=20261202j1"></script>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
 <div class="app">
 <aside class="side" id="side"></aside>
@@ -865,7 +865,7 @@ function approach(){setTimeout(stratMigrate,0);const g=DIRG.some(x=>x[0]===S.ig)
   ${secH(1,esc(gl)+' 방향','Market Positioning의 포지셔닝 · SWOT을 바탕으로 한 큰 방향'+(maps.length?' · 근거: '+maps.map(m=>esc(m.name||'')).join(', '):''),`<span style="display:flex;gap:8px">${btns}</span>`)}
   ${E?`<div class="card"><label class="note" style="display:block;margin-bottom:6px">한 줄에 하나씩 "항목: 내용" · 첫 줄은 핵심 방향</label><textarea rows="5" data-dir="${g}" placeholder="핵심 방향: …&#10;타깃: …&#10;차별화: …">${esc(c.dir||'')}</textarea></div>`:cards}
   ${segIdea(g)}
-  <div style="margin-top:28px"></div>${secH(segList(g).length||S.canWrite?3:2,'국내영업 프로젝트','국내영업그룹 2027 프로젝트 · 누르면 상세 · 수정은 상세 화면에서','')}
+  <div style="margin-top:28px"></div>${secH(segList(g).length||S.canWrite?3:2,'국내영업 프로젝트','국내영업그룹 2027 프로젝트 · 프로젝트 이름을 누르면 상세 · 상세에서 수정',S.canWrite?`<button class="pri" data-act="hpNew" data-g="${g}">+ 국내영업 프로젝트</button>`:'')}
   ${(()=>{let H=null;try{H=parent&&parent!==window&&parent.hubProjects?parent.hubProjects():null}catch(_){}
    if(!H)return '<div class="empty">국내영업 프로젝트는 Hub 사이트에서 보여요</div>';
    const GK={OX:'omniox',VT:'vent',MN:'monitor'}[g],pg=id=>(H.products.find(x=>x.id===id)||{}).group,ps=H.projects.filter(p=>!p.product||pg(p.product)===GK).sort((a,b)=>String(a.code||'').localeCompare(String(b.code||''),'ko',{numeric:true}));
@@ -1513,6 +1513,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]
   else if((act==='pmAdd'||act==='pmDel')&&S.cell){const g=S.cell.g,m=pmOf(cellOf(g,'ALL'));m.pts=act==='pmAdd'?[...m.pts,{k:newId('K'),name:'',x:5,y:5}]:m.pts.filter(x=>x.k!==b.dataset.k);mset(g,{pm:m})}
   else if(act==='igSel'){S.ig=b.dataset.g;S.igEdit=false;render()}else if(act==='igMat'){e.preventDefault();S.igMat=S.igMat===false;render()}else if(act==='igEdit'){const ae=document.activeElement;if(ae&&ae.dataset&&ae.dataset.idea)ae.dispatchEvent(new Event('change',{bubbles:true}));S.igEdit=!S.igEdit;render()}
   else if(act==='hpOpen'){try{parent.postMessage({hub:'openProject',id},'*')}catch(_){}}
+  else if(act==='hpNew'){try{parent.postMessage({hub:'newProject',group:{OX:'omniox',VT:'vent',MN:'monitor'}[b.dataset.g]||''},'*')}catch(_){}}
   else if(act==='tgEdit'){S.tgEdit=!S.tgEdit;render();if(S.tgEdit)setTimeout(()=>document.querySelector('.tgbox')?.scrollIntoView({block:'start',behavior:'smooth'}),0)}
   else if(act==='dpMore'){S.dpMore=!S.dpMore;render()}else if(act==='dpOpps'){S.of={...(S.of||{grp:'all',pj:'',st:'open'}),dist:(S.of?.dist===id&&route()==='opps')?'':id};if(route()!=='opps'){location.hash='#opps';setTimeout(render,0)}else render()}
   else if(act==='dirGen'){dirGen(b.dataset.g)}else if(act==='dirEdit'){const ae=document.activeElement;if(ae&&ae.dataset&&ae.dataset.dir)ae.dispatchEvent(new Event('change',{bubbles:true}));S.dirEdit=!S.dirEdit;render()}
