@@ -21,7 +21,7 @@
 - 사이드바(기존 글래스 디자인 · 섹션 접기/펴기): Overview / Basic Information(Market · Distributor · 설치 현황) / Sales Strategy(Positioning · Approach · Target) / Sales Performance(Dashboard · Distributor Performance · Feedback) / 영업 관리(프로젝트 · 영업 기회 · 거래처 · 활동 기록 · 타깃 병원 — 사용 여부 검토 중이라 맨 아래) / 자료(영업자료 · 심평원 자료 · 조달청 입찰) / **제품**(기존 제품 페이지 · 사이드바에서 숨김, index.html `data-sec="products" hidden`) / **바로가기**(전시·학회 캘린더 · MEKICS Global Service Portal) / 맨 아래 묶음: 설정·기준 목록(편집 모드에서만 보임) · 편집 모드 스위치 · Google 연동
 - **Idea**(사이드바 Sales Strategy, 라우트 `approach`): ① 제품 방향(Market Positioning의 포지셔닝·SWOT 기반 AI 정리, `mcells/{연도}_{품목}_ALL.dir`) ② 세부 과별 프로젝트 = 그 품목의 `projects` 목록(입력은 프로젝트에서). 예전 '세부 과별 전략'(`strats`)은 편집 권한자가 Idea를 열 때 프로젝트로 자동 이관(`strats.migrated`=프로젝트ID, `projects.fromStrat`)
 - 본문 입력값은 `Store` 탭(컬렉션 · ID · JSON)에 저장. 편집은 사이드바 아래 '편집 모드' 스위치
-- 활동 기록: 목록 / 캘린더(월 단위, 날짜를 누르면 그날 활동) 전환
+- 활동 기록: 캘린더만 표시(월 단위, 날짜를 누르면 그날 활동). 목록 보기는 2026-12-02 제거
 - 아티팩트에 입력돼 있던 값(프로젝트 · 영업 기회 · 대리점 · 전략 · 시장 · 목표 등 116건)은 2026-12-01 Store 탭으로 이관 완료. 대리점 ID = 'D'+md5(이름)[:6] (아티팩트 규칙)
 - AI 문장 생성(최종 전략 만들기 · 아이디어 제안) = Apps Script `action=ai` → Google Gemini. 키는 Apps Script 스크립트 속성 `GEMINI_API_KEY`(코드·저장소에 넣지 말 것), 모델은 Settings `geminiModel`(비우면 Code.gs `GEMINI_MODELS_` 순서로 자동 시도 · 혼잡하면 다음 모델)
 - 본문 카드는 글래스 톤(app.html의 `html.embed` 스타일)
