@@ -678,3 +678,9 @@ function getSetting_(key) {
 }
 function pad_(r, n) { const a = r.slice(0, n); while (a.length < n) a.push(''); return a; }
 function showInfo() { Logger.log(getSpreadsheet_().getUrl()); Logger.log('접속 코드: ' + getSetting_('accessCode')); }
+/* Store 탭을 통째로 복사해 백업 탭을 만든다 (큰 화면 개편 전에 수동 실행) */
+function backupStore() {
+  const ss = getSpreadsheet_(), sh = ss.getSheetByName('Store'); if (!sh) throw new Error('Store 탭 없음');
+  const n = 'Store 백업 ' + Utilities.formatDate(new Date(), HUB.TZ, 'yyyy-MM-dd HHmm');
+  sh.copyTo(ss).setName(n); Logger.log(n + ' 만듦 (' + (sh.getLastRow() - 2) + '줄)');
+}
