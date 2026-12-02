@@ -7,7 +7,7 @@
  * 드라이브에 자료를 올리면 refreshDriveIndex()가 (매일 자동, 또는 수동 실행) 목록을 갱신합니다.
  */
 const HUB = Object.freeze({
-  VERSION: '2.7.0',
+  VERSION: '2.8.0',
   TITLE: 'MEKICS Sales Strategy Hub DB',
   TZ: 'Asia/Seoul',
   TABS: {
@@ -530,48 +530,84 @@ function installHiraTrigger() {
  * g2bSync(): 키워드(Settings g2bKeywords, 쉼표)로 물품 입찰공고를 최근 120일치 받아 Hub DB `_G2B` 탭에 저장 → ds_g2b 자동 연결
  * installG2bTrigger(): 매일 07시 자동 갱신 · g2bProbe(): 주소·항목 확인용 */
 const G2B_ = {
-  bid: ['https://apis.data.go.kr/1230000/ad/BidPublicInfoService/getBidPblancListInfoThngPPSSrch'],
-  keywords: '인공호흡기,호흡치료,고유량,산소치료기,환자감시장치,환자감시,생체신호,산소포화도'
+  keywords: '인공호흡기,호흡치료,고유량,산소치료기,환자감시장치,환자감시,생체신호,산소포화도',
+  /* 서비스별 후보 주소(앞에서부터 시도) · 키워드 검색 파라미터 · 시트 탭 */
+  sets: {
+    bid:  { tab: '_G2B',      kwParam: 'bidNtceNm',      urls: ['https://apis.data.go.kr/1230000/ad/BidPublicInfoService/getBidPblancListInfoThngPPSSrch'] },
+    spec: { tab: '_G2B_SPEC', kwParam: 'prdctClsfcNoNm', urls: ['https://apis.data.go.kr/1230000/ao/HrcspSsstndrdInfoService/getPublicPrcureThngInfoThngPPSSrch', 'https://apis.data.go.kr/1230000/ao/HrcspSsstndrdInfoService/getPublicPrcureThngInfoThng'] },
+    win:  { tab: '_G2B_WIN',  kwParam: 'bidNtceNm',      urls: ['https://apis.data.go.kr/1230000/as/ScsbidInfoService/getScsbidListSttusThngPPSSrch', 'https://apis.data.go.kr/1230000/as/ScsbidInfoService/getScsbidListSttusThng'] }
+  }
 };
 function g2bGet_(urls, params) {
   let last = '';
   for (const u of urls) {
     const res = UrlFetchApp.fetch(hiraUrl_(u, Object.assign({ type: 'json' }, params), 'G2B_SERVICE_KEY'), { muteHttpExceptions: true });
-    try { return hiraParse_(res); } catch (e) { last = e.message; if (!/404|NO_OPENAPI|존재하지 않/.test(last + res.getResponseCode())) throw e; }
+    try { const r = hiraParse_(res); r.url = u; return r; } catch (e) { last = e.message; if (!/404|NO_OPENAPI|존재하지 않|없거나 폐기/.test(last + ' ' + res.getResponseCode())) throw e; }
   }
   throw new Error(last);
 }
 const ymd_ = d => Utilities.formatDate(d, HUB.TZ, 'yyyyMMdd');
-function g2bSync() {
-  const kws = String(getSetting_('g2bKeywords') || G2B_.keywords).split(',').map(x => x.trim()).filter(String);
-  const now = new Date(), seen = {}, rows = [];
-  for (let back = 0; back < 120; back += 30) { /* 30일씩 끊어서 (한 번 조회 기간 제한) */
+const pick_ = (x, ks) => { for (const k of ks) if (x[k] != null && x[k] !== '') return x[k]; return ''; };
+/* 한 서비스(set)를 키워드 × 30일 구간으로 받아 [키, 키워드들, 원본] 목록으로 */
+function g2bFetchSet_(setName, kws, days) {
+  const S = G2B_.sets[setName], now = new Date(), seen = {};
+  for (let back = 0; back < days; back += 30) {
     const e = new Date(now.getTime() - back * 864e5), b = new Date(e.getTime() - 29 * 864e5);
     kws.forEach(kw => {
       for (let pg = 1; pg <= 5; pg++) {
-        const r = g2bGet_(G2B_.bid, { inqryDiv: 1, inqryBgnDt: ymd_(b) + '0000', inqryEndDt: ymd_(e) + '2359', bidNtceNm: kw, numOfRows: 100, pageNo: pg });
-        r.items.forEach(x => { const id = x.bidNtceNo + '-' + (x.bidNtceOrd || '00'); if (seen[id]) { if (seen[id].kw.indexOf(kw) < 0) seen[id].kw.push(kw); return; } seen[id] = { kw: [kw], x: x }; });
+        const p = { inqryDiv: 1, inqryBgnDt: ymd_(b) + '0000', inqryEndDt: ymd_(e) + '2359', numOfRows: 100, pageNo: pg }; p[S.kwParam] = kw;
+        const r = g2bGet_(S.urls, p);
+        r.items.forEach(x => {
+          const nm = String(pick_(x, ['bidNtceNm', 'prdctClsfcNoNm', 'bfSpecNm', 'prdctNm']) || '');
+          if (!/PPSSrch/.test(r.url) && nm.indexOf(kw) < 0) return; /* 키워드 검색이 안 되는 주소면 이름으로 거름 */
+          const id = setName === 'spec' ? String(pick_(x, ['bfSpecRgstNo', 'specRgstNo'])) : x.bidNtceNo + '-' + (x.bidNtceOrd || '00');
+          if (!id || id === '-00') return;
+          if (seen[id]) { if (seen[id].kw.indexOf(kw) < 0) seen[id].kw.push(kw); return; } seen[id] = { kw: [kw], x: x };
+        });
         if (pg * 100 >= r.total || !r.items.length) break;
       }
     });
   }
-  const head = ['id', '키워드', '공고명', '공고기관', '수요기관', '공고일시', '마감일시', '개찰일시', '추정가격', '배정예산', '계약방법', '공고종류', '상세URL', '갱신'];
-  const at = Utilities.formatDate(now, HUB.TZ, 'yyyy-MM-dd HH:mm');
-  Object.keys(seen).forEach(id => { const o = seen[id], x = o.x;
-    rows.push([id, o.kw.join(','), x.bidNtceNm || '', x.ntceInsttNm || '', x.dminsttNm || '', x.bidNtceDt || '', x.bidClseDt || '', x.opengDt || '', +x.presmptPrce || 0, +x.asignBdgtAmt || 0, x.cntrctCnclsMthdNm || '', x.ntceKindNm || '', x.bidNtceDtlUrl || x.bidNtceUrl || '', at]); });
-  rows.sort((a, b) => String(b[5]).localeCompare(String(a[5])));
-  const ss = getSpreadsheet_(); let sh = ss.getSheetByName('_G2B'); if (!sh) sh = ss.insertSheet('_G2B');
+  return seen;
+}
+function g2bWrite_(tab, head, rows) {
+  const ss = getSpreadsheet_(); let sh = ss.getSheetByName(tab); if (!sh) sh = ss.insertSheet(tab);
   sh.clearContents(); sh.getRange(1, 1, 1, head.length).setValues([head]).setFontWeight('bold');
   if (rows.length) sh.getRange(2, 1, rows.length, head.length).setValues(rows);
   sh.setFrozenRows(1); sh.setTabColor('#9aa2b5');
-  setSetting_('ds_g2b', ss.getId() + '|_G2B', '조달청 입찰공고 (g2bSync 매일 자동 갱신)');
-  Logger.log('입찰공고 ' + rows.length + '건 (키워드 ' + kws.join(', ') + ')');
-  return rows.length;
 }
+function g2bSync() {
+  const kws = String(getSetting_('g2bKeywords') || G2B_.keywords).split(',').map(x => x.trim()).filter(String);
+  const at = Utilities.formatDate(new Date(), HUB.TZ, 'yyyy-MM-dd HH:mm'), raw = x => JSON.stringify(x).slice(0, 1500), log = [], tabs = [];
+  /* 입찰공고 */
+  try { const seen = g2bFetchSet_('bid', kws, 120), rows = Object.keys(seen).map(id => { const o = seen[id], x = o.x;
+      return [id, o.kw.join(','), x.bidNtceNm || '', x.ntceInsttNm || '', x.dminsttNm || '', x.bidNtceDt || '', x.bidClseDt || '', x.opengDt || '', +x.presmptPrce || 0, +x.asignBdgtAmt || 0, x.cntrctCnclsMthdNm || '', x.ntceKindNm || '', x.bidNtceDtlUrl || x.bidNtceUrl || '', at]; })
+      .sort((a, b) => String(b[5]).localeCompare(String(a[5])));
+    g2bWrite_('_G2B', ['id', '키워드', '공고명', '공고기관', '수요기관', '공고일시', '마감일시', '개찰일시', '추정가격', '배정예산', '계약방법', '공고종류', '상세URL', '갱신'], rows); tabs.push('_G2B'); log.push('입찰공고 ' + rows.length);
+  } catch (e) { log.push('입찰공고 오류: ' + e.message); }
+  /* 사전규격 */
+  try { const seen = g2bFetchSet_('spec', kws, 120), rows = Object.keys(seen).map(id => { const o = seen[id], x = o.x;
+      return [id, o.kw.join(','), pick_(x, ['prdctClsfcNoNm', 'bfSpecNm', 'prdctNm']), pick_(x, ['orderInsttNm', 'ntceInsttNm']), pick_(x, ['rlDminsttNm', 'dminsttNm']), pick_(x, ['rgstDt', 'rcptDt']), pick_(x, ['opninRgstClseDt', 'opninClseDt']), +pick_(x, ['asignBdgtAmt', 'bdgtAmt']) || 0, pick_(x, ['specDocFileUrl1', 'bfSpecDtlUrl', 'dtlUrl']), raw(x), at]; })
+      .sort((a, b) => String(b[5]).localeCompare(String(a[5])));
+    g2bWrite_('_G2B_SPEC', ['id', '키워드', '품명', '발주기관', '수요기관', '등록일시', '의견마감일시', '배정예산', '규격서URL', '원본', '갱신'], rows); tabs.push('_G2B_SPEC'); log.push('사전규격 ' + rows.length);
+  } catch (e) { log.push('사전규격 오류: ' + e.message); }
+  /* 낙찰 */
+  try { const seen = g2bFetchSet_('win', kws, 365), rows = Object.keys(seen).map(id => { const o = seen[id], x = o.x;
+      return [id, o.kw.join(','), x.bidNtceNm || '', pick_(x, ['dminsttNm', 'ntceInsttNm']), pick_(x, ['bidwinnrNm', 'sucsfbidCorpNm']), +pick_(x, ['sucsfbidAmt', 'bidwinnrAmt']) || 0, +pick_(x, ['sucsfbidRate', 'bidwinnrRate']) || 0, pick_(x, ['rlOpengDt', 'opengDt', 'fnlSucsfDate']), +pick_(x, ['prtcptCnum', 'prtcptEntrpsCnt']) || 0, pick_(x, ['bidwinnrBizno']), raw(x), at]; })
+      .sort((a, b) => String(b[7]).localeCompare(String(a[7])));
+    g2bWrite_('_G2B_WIN', ['id', '키워드', '공고명', '수요기관', '낙찰업체', '낙찰금액', '투찰률', '개찰일시', '참여업체수', '사업자번호', '원본', '갱신'], rows); tabs.push('_G2B_WIN'); log.push('낙찰 ' + rows.length);
+  } catch (e) { log.push('낙찰 오류: ' + e.message); }
+  if (tabs.length) setSetting_('ds_g2b', getSpreadsheet_().getId() + '|' + tabs.join('|'), '조달청 입찰공고 · 사전규격 · 낙찰 (g2bSync 매일 자동 갱신)');
+  Logger.log(log.join(' · ') + ' (키워드 ' + kws.join(', ') + ')');
+  return log.join(' · ');
+}
+/* 주소·항목 확인용: 서비스별로 '인공호흡기' 2건씩 원문 로그 */
 function g2bProbe() {
   const e = new Date(), b = new Date(e.getTime() - 29 * 864e5);
-  G2B_.bid.forEach(u => { try { const res = UrlFetchApp.fetch(hiraUrl_(u, { type: 'json', inqryDiv: 1, inqryBgnDt: ymd_(b) + '0000', inqryEndDt: ymd_(e) + '2359', bidNtceNm: '인공호흡기', numOfRows: 2, pageNo: 1 }, 'G2B_SERVICE_KEY'), { muteHttpExceptions: true });
-    Logger.log(u + ' → ' + res.getResponseCode() + ': ' + res.getContentText().slice(0, 1800)); } catch (x) { Logger.log(u + ' 오류: ' + x.message); } });
+  Object.keys(G2B_.sets).forEach(k => { const S = G2B_.sets[k];
+    S.urls.forEach(u => { try { const p = { type: 'json', inqryDiv: 1, inqryBgnDt: ymd_(b) + '0000', inqryEndDt: ymd_(e) + '2359', numOfRows: 2, pageNo: 1 }; p[S.kwParam] = '인공호흡기';
+      const res = UrlFetchApp.fetch(hiraUrl_(u, p, 'G2B_SERVICE_KEY'), { muteHttpExceptions: true });
+      Logger.log(k + ' ' + u.split('/').slice(-2).join('/') + ' → ' + res.getResponseCode() + ': ' + res.getContentText().slice(0, 1500)); } catch (x) { Logger.log(k + ' 오류: ' + x.message); } }); });
 }
 function installG2bTrigger() {
   ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === 'g2bSync').forEach(t => ScriptApp.deleteTrigger(t));

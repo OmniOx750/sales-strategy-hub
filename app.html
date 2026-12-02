@@ -217,7 +217,7 @@ html.embed .seg button:not([aria-pressed=true]),html.embed .tabs button,html.emb
 
 </style>
 <script>if(window!==window.top)document.documentElement.classList.add('embed')</script>
-<script src="js/claude-shim.js?v=20261202g2"></script>
+<script src="js/claude-shim.js?v=20261202g3"></script>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
 <div class="app">
 <aside class="side" id="side"></aside>
@@ -1184,9 +1184,29 @@ const G2B_GRP=[['','전체'],['vent','인공호흡기'],['o2','고유량 · 산�
 const g2bGrp=o=>{const x=(o.nm||'')+' '+(o.kw||'');return /인공호흡|호흡기/.test(x)&&!/호흡기내과/.test(x)?'vent':/고유량|산소치료|산소/.test(x)?'o2':/감시|생체|모니터|포화도/.test(x)?'mon':'etc'};
 const g2bD=s=>{const d=new Date(String(s||'').replace(' ','T'));return isNaN(d)?null:d};
 async function loadG2b(){if(S.g2b||S.g2bL)return;S.g2bL=1;try{const r=await fetch('data/g2b.json');if(!r.ok)throw 0;S.g2b=await r.json();render()}catch(_){S.g2bErr=1;render()}}
+const G2B_ELL='display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:min(42vw,520px)';
+const g2bFilt=(xs,q)=>{const f=S.gf;q=(f.q||'').trim();return xs.map(o=>({...o,g:g2bGrp(o)})).filter(o=>(!f.g||o.g===f.g)&&(!q||((o.nm||'')+(o.dmd||'')+(o.org||'')+(o.winner||'')).includes(q)))};
+const g2bBar=()=>`<div class="filters" style="margin:0 0 12px">${seg('gf','g',G2B_GRP)}<input id="g2q" data-g2q="1" placeholder="품명 · 기관 · 업체 검색" value="${esc(S.gf.q||'')}" style="max-width:220px;margin-inline-start:auto"></div>`;
+function g2bSpec(){const all=S.g2b.spec||[];if(!all.length)return`<div class="card"><div class="empty">사전규격 자료가 아직 없어요 · 매일 아침 갱신 때 함께 들어와요</div></div>`;
+  const now=new Date(),xs=g2bFilt(all).sort((a,b)=>String(b.at).localeCompare(String(a.at))),openOp=all.filter(o=>{const d=g2bD(o.close);return d&&d>=now});
+  return`<div class="grid" style="gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));margin-bottom:16px">${kcard('최근 120일 사전규격',fmt(all.length)+'건')}${kcard('의견 등록 중',`<span class="tB">${fmt(openOp.length)}</span>건`,'곧 입찰공고로 이어질 건')}${kcard('배정예산 합계',W(all.reduce((a,o)=>a+o.budget,0))+'원')}</div>
+  <div class="card">${g2bBar()}<p class="hint" style="margin-top:-4px">입찰공고 전에 규격을 미리 공개하는 단계예요 · 규격서를 보고 스펙 대응 · 의견 제출을 준비할 수 있어요</p><table class="tb stack"><thead><tr><th>등록일</th><th>품명</th><th>수요기관</th><th class="n">배정예산</th><th>의견 마감</th><th>규격서</th></tr></thead><tbody>
+  ${xs.slice(0,300).map(o=>{const cd=g2bD(o.close),live=cd&&cd>=now;return`<tr><td class="note" style="white-space:nowrap">${esc(String(o.at||'').slice(0,10))}</td><td><b style="${G2B_ELL}" title="${esc(o.nm)}">${esc(o.nm)}</b><div class="note" style="${G2B_ELL}">${esc(o.id)} · ${esc(o.org)}</div></td><td><span style="${G2B_ELL};max-width:200px" title="${esc(o.dmd)}">${esc(o.dmd)}</span></td><td class="n">${o.budget?W(o.budget)+'원':'–'}</td><td style="white-space:nowrap">${live?'<span class="tag">의견 등록 중</span> ':''}<span class="note">${esc(String(o.close||'').slice(0,10))}</span></td><td>${o.url?`<a href="${esc(o.url)}" target="_blank" rel="noopener" class="lk">열기 ›</a>`:'<span class="note">–</span>'}</td></tr>`}).join('')||'<tr><td colspan="6" class="empty">조건에 맞는 사전규격이 없어요</td></tr>'}</tbody></table>
+  <p class="note" style="margin-top:8px">출처: 조달청 나라장터 사전규격정보서비스 · 품명에 키워드가 들어간 물품 · 매일 07시 갱신</p></div>`}
+const OUR_CO=/멕아이씨에스|MEKICS|엠이케이아이씨에스/i;
+function g2bWin(){const all=S.g2b.win||[];if(!all.length)return`<div class="card"><div class="empty">낙찰 결과가 아직 없어요 · 매일 아침 갱신 때 함께 들어와요</div></div>`;
+  const xs=g2bFilt(all).sort((a,b)=>String(b.at).localeCompare(String(a.at))),by={};
+  xs.forEach(o=>{const k=String(o.winner||'(업체 미공개)').trim();const b=by[k]||(by[k]={n:0,amt:0});b.n++;b.amt+=o.amt});
+  const top=Object.entries(by).sort((a,b)=>b[1].amt-a[1].amt).slice(0,8),mx=Math.max(1,...top.map(t=>t[1].amt)),ours=xs.filter(o=>OUR_CO.test(o.winner||''));
+  return`<div class="grid" style="gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));margin-bottom:16px">${kcard('최근 1년 낙찰',fmt(xs.length)+'건')}${kcard('낙찰금액 합계',W(xs.reduce((a,o)=>a+o.amt,0))+'원')}${kcard('우리 회사 낙찰',`<span class="tB">${fmt(ours.length)}</span>건`,ours.length?W(ours.reduce((a,o)=>a+o.amt,0))+'원':'')}${kcard('평균 투찰률',(()=>{const r=xs.filter(o=>o.rate>0);return r.length?(r.reduce((a,o)=>a+o.rate,0)/r.length).toFixed(1)+'%':'–'})())}</div>
+  <div class="card" style="margin-bottom:16px"><h2>낙찰업체별 금액</h2><p class="hint">지금 필터 기준 · 금액 많은 순</p><table class="tb"><tbody>${top.map(([k,v])=>`<tr><td style="width:32%"><b style="${G2B_ELL};max-width:260px;${OUR_CO.test(k)?'color:var(--primary,#3973f6)':''}" title="${esc(k)}">${esc(k)}</b></td><td style="width:44%"><div style="height:8px;border-radius:4px;background:var(--soft,#eef1f7);overflow:hidden"><i style="display:block;height:100%;width:${Math.round(v.amt/mx*100)}%;background:${OUR_CO.test(k)?'#3973f6':'#8a96ad'}"></i></div></td><td class="n" style="white-space:nowrap">${W(v.amt)}원</td><td class="n note" style="white-space:nowrap">${fmt(v.n)}건</td></tr>`).join('')}</tbody></table></div>
+  <div class="card">${g2bBar()}<table class="tb stack"><thead><tr><th>개찰일</th><th>공고명</th><th>수요기관</th><th>낙찰업체</th><th class="n">낙찰금액</th><th class="n">투찰률</th><th class="n">참여</th></tr></thead><tbody>
+  ${xs.slice(0,300).map(o=>`<tr><td class="note" style="white-space:nowrap">${esc(String(o.at||'').slice(0,10))}</td><td><b style="${G2B_ELL}" title="${esc(o.nm)}">${esc(o.nm)}</b><div class="note">${esc(o.id)}</div></td><td><span style="${G2B_ELL};max-width:180px" title="${esc(o.dmd)}">${esc(o.dmd)}</span></td><td><span style="${G2B_ELL};max-width:180px;${OUR_CO.test(o.winner||'')?'font-weight:700;color:var(--primary,#3973f6)':''}" title="${esc(o.winner)}">${esc(o.winner||'–')}</span></td><td class="n">${o.amt?W(o.amt)+'원':'–'}</td><td class="n">${o.rate?(+o.rate).toFixed(2)+'%':'–'}</td><td class="n note">${o.cnt?fmt(o.cnt)+'곳':'–'}</td></tr>`).join('')||'<tr><td colspan="7" class="empty">조건에 맞는 낙찰 결과가 없어요</td></tr>'}</tbody></table>
+  <p class="note" style="margin-top:8px">출처: 조달청 나라장터 낙찰정보서비스 · 공고명에 키워드가 들어간 물품 · 최근 1년 · 매일 07시 갱신 · 우리 회사는 파란색</p></div>`}
 function g2bPage(){loadG2b();const f=S.gf=S.gf||{st:'open',g:'',q:''};
-  const head=topbar('조달청 입찰','나라장터 물품 입찰공고 · 인공호흡기 · 고유량 · 환자감시장치',seg('gf','st',[['open','진행 중'],['all','최근 120일']]));
+  const head=topbar('조달청 입찰','나라장터 물품 입찰공고 · 사전규격 · 낙찰 · 인공호흡기 · 고유량 · 환자감시장치',seg('gf','st',[['open','진행 중'],['all','최근 120일'],['spec','사전규격'],['win','낙찰 결과']]));
   if(!S.g2b)return head+`<div class="card"><div class="empty">${S.g2bErr?'조달청 API 승인을 기다리는 중이에요 · 승인되면 매일 아침 자동으로 공고가 들어와요':'불러오는 중…'}</div></div>`;
+  if(f.st==='spec')return head+g2bSpec();if(f.st==='win')return head+g2bWin();
   const now=new Date(),wk=new Date(now.getTime()+7*864e5),all=S.g2b.rows.map(o=>({...o,g:g2bGrp(o),cd:g2bD(o.close),ad:g2bD(o.at)}));
   const open=all.filter(o=>o.cd&&o.cd>=now),q=(f.q||'').trim();
   let xs=(f.st==='open'?open:all).filter(o=>(!f.g||o.g===f.g)&&(!q||(o.nm+o.dmd+o.org).includes(q)));
