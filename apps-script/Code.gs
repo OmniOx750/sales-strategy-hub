@@ -413,9 +413,10 @@ const HIRA_ = {
   eqp: 'https://apis.data.go.kr/B551182/MadmDtlInfoService2.8/getEqpInfo2.8',
   types: { '01': 'S', '11': 'G' }
 };
-function hiraUrl_(base, params) {
-  const key = PropertiesService.getScriptProperties().getProperty('HIRA_SERVICE_KEY');
-  if (!key) throw new Error('심평원 키가 없습니다 (스크립트 속성 HIRA_SERVICE_KEY)');
+function hiraUrl_(base, params, keyName) {
+  const P = PropertiesService.getScriptProperties();
+  const key = (keyName && P.getProperty(keyName)) || P.getProperty('HIRA_SERVICE_KEY');
+  if (!key) throw new Error('공공데이터포털 키가 없습니다 (스크립트 속성 ' + (keyName || 'HIRA_SERVICE_KEY') + ')');
   const q = Object.assign({ _type: 'json' }, params);
   const k = key.trim(); /* Encoding 키(%포함)를 넣었으면 그대로, Decoding 키면 인코딩 */
   return base + '?serviceKey=' + (/%[0-9A-Fa-f]{2}/.test(k) ? k : encodeURIComponent(k)) + '&' + Object.keys(q).map(k => k + '=' + encodeURIComponent(q[k])).join('&');
@@ -525,6 +526,7 @@ function installHiraTrigger() {
   Logger.log('매월 2일 05시 hiraSync 예약');
 }
 /* ===================== 조달청 나라장터 (공공데이터포털 · 같은 키 HIRA_SERVICE_KEY) =====================
+ * 키: 스크립트 속성 G2B_SERVICE_KEY (없으면 HIRA_SERVICE_KEY 사용) — 조달청 API 활용신청 필요
  * g2bSync(): 키워드(Settings g2bKeywords, 쉼표)로 물품 입찰공고를 최근 120일치 받아 Hub DB `_G2B` 탭에 저장 → ds_g2b 자동 연결
  * installG2bTrigger(): 매일 07시 자동 갱신 · g2bProbe(): 주소·항목 확인용 */
 const G2B_ = {
@@ -534,7 +536,7 @@ const G2B_ = {
 function g2bGet_(urls, params) {
   let last = '';
   for (const u of urls) {
-    const res = UrlFetchApp.fetch(hiraUrl_(u, Object.assign({ type: 'json' }, params)), { muteHttpExceptions: true });
+    const res = UrlFetchApp.fetch(hiraUrl_(u, Object.assign({ type: 'json' }, params), 'G2B_SERVICE_KEY'), { muteHttpExceptions: true });
     try { return hiraParse_(res); } catch (e) { last = e.message; if (!/404|NO_OPENAPI|존재하지 않/.test(last + res.getResponseCode())) throw e; }
   }
   throw new Error(last);
@@ -568,7 +570,7 @@ function g2bSync() {
 }
 function g2bProbe() {
   const e = new Date(), b = new Date(e.getTime() - 29 * 864e5);
-  G2B_.bid.forEach(u => { try { const res = UrlFetchApp.fetch(hiraUrl_(u, { type: 'json', inqryDiv: 1, inqryBgnDt: ymd_(b) + '0000', inqryEndDt: ymd_(e) + '2359', bidNtceNm: '인공호흡기', numOfRows: 2, pageNo: 1 }), { muteHttpExceptions: true });
+  G2B_.bid.forEach(u => { try { const res = UrlFetchApp.fetch(hiraUrl_(u, { type: 'json', inqryDiv: 1, inqryBgnDt: ymd_(b) + '0000', inqryEndDt: ymd_(e) + '2359', bidNtceNm: '인공호흡기', numOfRows: 2, pageNo: 1 }, 'G2B_SERVICE_KEY'), { muteHttpExceptions: true });
     Logger.log(u + ' → ' + res.getResponseCode() + ': ' + res.getContentText().slice(0, 1800)); } catch (x) { Logger.log(u + ' 오류: ' + x.message); } });
 }
 function installG2bTrigger() {
