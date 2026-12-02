@@ -7,7 +7,7 @@
  * 드라이브에 자료를 올리면 refreshDriveIndex()가 (매일 자동, 또는 수동 실행) 목록을 갱신합니다.
  */
 const HUB = Object.freeze({
-  VERSION: '2.6.0',
+  VERSION: '2.7.0',
   TITLE: 'MEKICS Sales Strategy Hub DB',
   TZ: 'Asia/Seoul',
   TABS: {
@@ -523,6 +523,58 @@ function installHiraTrigger() {
   ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === 'hiraSync').forEach(t => ScriptApp.deleteTrigger(t));
   ScriptApp.newTrigger('hiraSync').timeBased().onMonthDay(2).atHour(5).create();
   Logger.log('매월 2일 05시 hiraSync 예약');
+}
+/* ===================== 조달청 나라장터 (공공데이터포털 · 같은 키 HIRA_SERVICE_KEY) =====================
+ * g2bSync(): 키워드(Settings g2bKeywords, 쉼표)로 물품 입찰공고를 최근 120일치 받아 Hub DB `_G2B` 탭에 저장 → ds_g2b 자동 연결
+ * installG2bTrigger(): 매일 07시 자동 갱신 · g2bProbe(): 주소·항목 확인용 */
+const G2B_ = {
+  bid: ['https://apis.data.go.kr/1230000/ad/BidPublicInfoService/getBidPblancListInfoThngPPSSrch', 'https://apis.data.go.kr/1230000/BidPublicInfoService05/getBidPblancListInfoThngPPSSrch01'],
+  keywords: '인공호흡기,호흡치료,고유량,산소치료기,환자감시장치,환자감시,생체신호,산소포화도'
+};
+function g2bGet_(urls, params) {
+  let last = '';
+  for (const u of urls) {
+    const res = UrlFetchApp.fetch(hiraUrl_(u, Object.assign({ type: 'json' }, params)), { muteHttpExceptions: true });
+    try { return hiraParse_(res); } catch (e) { last = e.message; if (!/404|NO_OPENAPI|존재하지 않/.test(last + res.getResponseCode())) throw e; }
+  }
+  throw new Error(last);
+}
+const ymd_ = d => Utilities.formatDate(d, HUB.TZ, 'yyyyMMdd');
+function g2bSync() {
+  const kws = String(getSetting_('g2bKeywords') || G2B_.keywords).split(',').map(x => x.trim()).filter(String);
+  const now = new Date(), seen = {}, rows = [];
+  for (let back = 0; back < 120; back += 30) { /* 30일씩 끊어서 (한 번 조회 기간 제한) */
+    const e = new Date(now.getTime() - back * 864e5), b = new Date(e.getTime() - 29 * 864e5);
+    kws.forEach(kw => {
+      for (let pg = 1; pg <= 5; pg++) {
+        const r = g2bGet_(G2B_.bid, { inqryDiv: 1, inqryBgnDt: ymd_(b) + '0000', inqryEndDt: ymd_(e) + '2359', bidNtceNm: kw, numOfRows: 100, pageNo: pg });
+        r.items.forEach(x => { const id = x.bidNtceNo + '-' + (x.bidNtceOrd || '00'); if (seen[id]) { if (seen[id].kw.indexOf(kw) < 0) seen[id].kw.push(kw); return; } seen[id] = { kw: [kw], x: x }; });
+        if (pg * 100 >= r.total || !r.items.length) break;
+      }
+    });
+  }
+  const head = ['id', '키워드', '공고명', '공고기관', '수요기관', '공고일시', '마감일시', '개찰일시', '추정가격', '배정예산', '계약방법', '공고종류', '상세URL', '갱신'];
+  const at = Utilities.formatDate(now, HUB.TZ, 'yyyy-MM-dd HH:mm');
+  Object.keys(seen).forEach(id => { const o = seen[id], x = o.x;
+    rows.push([id, o.kw.join(','), x.bidNtceNm || '', x.ntceInsttNm || '', x.dminsttNm || '', x.bidNtceDt || '', x.bidClseDt || '', x.opengDt || '', +x.presmptPrce || 0, +x.asignBdgtAmt || 0, x.cntrctCnclsMthdNm || '', x.ntceKindNm || '', x.bidNtceDtlUrl || x.bidNtceUrl || '', at]); });
+  rows.sort((a, b) => String(b[5]).localeCompare(String(a[5])));
+  const ss = getSpreadsheet_(); let sh = ss.getSheetByName('_G2B'); if (!sh) sh = ss.insertSheet('_G2B');
+  sh.clearContents(); sh.getRange(1, 1, 1, head.length).setValues([head]).setFontWeight('bold');
+  if (rows.length) sh.getRange(2, 1, rows.length, head.length).setValues(rows);
+  sh.setFrozenRows(1); sh.setTabColor('#9aa2b5');
+  setSetting_('ds_g2b', ss.getId() + '|_G2B', '조달청 입찰공고 (g2bSync 매일 자동 갱신)');
+  Logger.log('입찰공고 ' + rows.length + '건 (키워드 ' + kws.join(', ') + ')');
+  return rows.length;
+}
+function g2bProbe() {
+  const e = new Date(), b = new Date(e.getTime() - 29 * 864e5);
+  G2B_.bid.forEach(u => { try { const res = UrlFetchApp.fetch(hiraUrl_(u, { type: 'json', inqryDiv: 1, inqryBgnDt: ymd_(b) + '0000', inqryEndDt: ymd_(e) + '2359', bidNtceNm: '인공호흡기', numOfRows: 2, pageNo: 1 }), { muteHttpExceptions: true });
+    Logger.log(u + ' → ' + res.getResponseCode() + ': ' + res.getContentText().slice(0, 1800)); } catch (x) { Logger.log(u + ' 오류: ' + x.message); } });
+}
+function installG2bTrigger() {
+  ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === 'g2bSync').forEach(t => ScriptApp.deleteTrigger(t));
+  ScriptApp.newTrigger('g2bSync').timeBased().everyDays(1).atHour(7).create();
+  Logger.log('매일 07시 g2bSync 예약');
 }
 function setSetting_(key, val, note) {
   const sh = getSpreadsheet_().getSheetByName('Settings'); if (!sh) throw new Error('Settings 탭 없음');
