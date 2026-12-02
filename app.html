@@ -212,12 +212,13 @@ html.embed .steps button[aria-pressed=true]{background:#3973f6!important;border-
 html.embed .empty{background:rgba(255,255,255,.45);border:1px dashed rgba(25,34,56,.14);border-radius:14px}
 html.embed .bt td:first-child,html.embed .bt th:first-child,html.embed .bt thead th{background:rgba(255,255,255,.85)}
 html.embed .mdl{background:rgba(255,255,255,.94);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.9);border-radius:20px}
-html.embed select,html.embed input,html.embed textarea,html.embed button:not(.pri):not(.ghost):not(.lk):not(.pcard):not(.swp):not(.edsw){background-color:rgba(255,255,255,.75)}
+html.embed select,html.embed input,html.embed textarea,html.embed button:not(.pri):not(.ghost):not(.lk):not(.pcard):not(.swp):not(.edsw):not(.wfst){background-color:rgba(255,255,255,.75)}
+html.embed .wfs.big .wfst:hover{background:rgba(255,255,255,.45)}
 html.embed .seg button:not([aria-pressed=true]),html.embed .tabs button,html.embed .cellb,html.embed .wfs.big .wfst{background:transparent}
 
 </style>
 <script>if(window!==window.top)document.documentElement.classList.add('embed')</script>
-<script src="js/claude-shim.js?v=20261202i1"></script>
+<script src="js/claude-shim.js?v=20261202i3"></script>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
 <div class="app">
 <aside class="side" id="side"></aside>
@@ -1471,6 +1472,7 @@ document.addEventListener('change',async e=>{const t=e.target;
   if(t.dataset.env){const [cid,i,f]=t.dataset.env.split(':'),c=S.mcells[cid]||{};const e=arr(c.env).map(x=>({...x}));if(!e[+i])return;e[+i][f]=t.value.trim();S.mcells[cid]={...c,env:e};if(t.id)delete S.draft[t.id];render();write('mcells/'+cid,{env:e,...stamp()});return}
   if(t.dataset.tk){const [pid,i,f]=t.dataset.tk.split(':'),p=S.projects[pid];if(!p)return;const ts=arr(p.tasks).map(x=>({...x}));if(!ts[+i])return;ts[+i][f]=f==='prog'?Math.max(0,Math.min(100,n(t.value)||0)):t.value.trim();if(f==='start'&&ts[+i].end&&ts[+i].end<ts[+i].start)ts[+i].end=ts[+i].start;S.projects[pid]={...p,tasks:ts};if(t.id)delete S.draft[t.id];render();write('projects/'+pid,{tasks:ts,...stamp()});return}
   const w=t.dataset.w;if(!w)return;const [c,id,f]=w.split(':');let v=t.dataset.money?moneyN(t.value):t.type==='number'?n(t.value):t.value.trim();
+  if(c==='cprods'&&f==='name'&&v){const k=x=>String(x||'').replace(/[\s\-_·.]/g,'').toLowerCase(),dup=L('cprods',x=>x.id!==id&&named('cprods',x)&&k(x.name)===k(v))[0];if(dup){toast(`'${dup.name}'이(가) 이미 있어요 · 같은 제품은 하나만 두고 '사용 과'를 여러 개 고르세요`);t.value=S.cprods[id]?.name||'';return}}
   if(c==='cfg'){if(id==='regions')v=v.split(',').map(x=>x.trim()).filter(Boolean);write('config/main',{[id]:v}).then(ok=>{if(ok){delete S.draft[t.id];render()}});return}
   if(c==='rev'){write('reviews/'+id,{[f]:v,...stamp()}).then(ok=>{if(ok){S.reviews[id]={...(S.reviews[id]||{}),[f]:v};delete S.draft[t.id];render()}});return}
   if(c==='mcell'){const [y,g,d]=id.split('_');write('mcells/'+id,{year:+y,group:g,dept:d,[f]:v,...stamp()}).then(ok=>{if(ok){delete S.draft[t.id];render()}});return}
