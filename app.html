@@ -218,7 +218,7 @@ html.embed .seg button:not([aria-pressed=true]),html.embed .tabs button,html.emb
 
 </style>
 <script>if(window!==window.top)document.documentElement.classList.add('embed')</script>
-<script src="js/claude-shim.js?v=20261202i4"></script>
+<script src="js/claude-shim.js?v=20261202i5"></script>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
 <div class="app">
 <aside class="side" id="side"></aside>
@@ -775,7 +775,7 @@ function positioning(){const PG=posGroups(),g=PG.some(x=>x[0]===S.pg)?S.pg:PG[0]
    ${sts.length?`<details style="margin-top:12px"><summary class="note" style="cursor:pointer">연결된 실행 전략 ${sts.length}개 (Idea)</summary><div style="padding-top:6px">${sts.map(x=>`<button class="lk" data-act="goStrat" data-id="${esc(x.id)}" style="display:block;text-align:left;padding:4px 0">${esc(clean(x.name))}${x.kpi?` <span class="note">· ${esc(x.kpi)}</span>`:''}</button>`).join('')}</div></details>`:''}</div>`;
   const editBtn=S.canWrite?`<button class="${E?'pri':''}" data-act="pmEdit">${E?'편집 닫기':useMain?'SWOT · 전략 편집':'맵 · SWOT 편집'}</button>`:'';
   const segBar=sid?`<div class="filters" style="margin:0 0 10px;gap:8px"><span class="note">포지셔닝 맵</span><div class="seg"><button data-act="segMap" data-v="main" aria-pressed="${useMain}" ${S.canWrite&&main0?'':'disabled'}>메인 맵 사용</button><button data-act="segMap" data-v="own" aria-pressed="${!useMain}" ${S.canWrite?'':'disabled'}>이 세그먼트 전용 맵</button></div><span class="note">${useMain?'메인 맵을 그대로 보여 줘요 · 경쟁 구도가 다르면 전용 맵으로':'이 세그먼트의 경쟁 제품만 찍어요'}</span><span style="margin-inline-start:auto"></span>${E&&useMain?delBtn('pmaps',m.id,'세그먼트 분석 삭제'):''}</div>`:'';
-  const mapCard=`<div class="card">${E?svg:svg.replace('class="pmap"','class="pmap big"')}`;
+  const mapCard=`<div class="card">${E&&!useMain?svg:svg.replace('class="pmap"','class="pmap big"')}`;
   if(!E||useMain)return topbar('Market Positioning',sid?esc(PGL[g]||'')+' › '+esc(seg?.name||'')+' 세그먼트':'자사 제품과 경쟁 제품의 시장 내 위치',editBtn)+tabs+segBar+`${mapCard}<div class="legend2">${legendHtml()}</div></div>`+swot+strat;
   function legendHtml(){return `<span><i style="background:var(--blue)"></i>자사 제품</span>${[...new Set(items.map(it=>{const [k,i]=String(it.ref||'').split(':');return k==='cprod'?S.cprods[i]?.comp:null}).filter(Boolean))].map(c=>`<span><i style="background:${compColor(c)}"></i>${esc(nm('comps',c))}</span>`).join('')}`}
   return topbar('Market Positioning','점을 끌어서 옮기거나 숫자로 위치를 정하세요',editBtn)+tabs+segBar+`
