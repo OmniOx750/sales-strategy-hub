@@ -218,7 +218,7 @@ html.embed .seg button:not([aria-pressed=true]),html.embed .tabs button,html.emb
 
 </style>
 <script>if(window!==window.top)document.documentElement.classList.add('embed')</script>
-<script src="js/claude-shim.js?v=20261203a7"></script>
+<script src="js/claude-shim.js?v=20261203a8"></script>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
 <div class="app">
 <aside class="side" id="side"></aside>
@@ -1124,7 +1124,7 @@ function projects(){if(S.proj&&S.projects[S.proj])return projDetail({id:S.proj,.
     <div class="pjm" style="margin-top:8px"><span>실적 <b style="color:var(--ink)">${W(a||null)}</b>${tg?` / 목표 ${W(tg)}`:''}</span>${tg?`<b style="color:${achC(a/tg)}">${pct(a/tg)}</b>`:''}</div>
     <div class="note" style="margin-top:6px">${p.start||p.end||ts.length?`${esc(s0)} ~ ${esc(e0)}`:'기간 미정'}</div></button>`}).join('')}</div>`:`<div class="empty">프로젝트를 만들어 시작하세요.</div>`}`}
 function projDetail(p){const tab=S.ptab||'ov',ts=pjTasks(p),pr=pjProg(p),late=ts.filter(t=>tkState(t)==='late'),ms=pjSales(p),a=sum(ms),tg=n(p.target),w=f=>`projects:${p.id}:${f}`,id=f=>`pj-${p.id}-${f}`;
-  const head=topbar(esc(p.name||'(이름 없음)'),`<button class="lk" data-act="pjBack">← 프로젝트 목록</button> · ${p.wf?`<b style="color:${WFC[p.wf]}">${WFN[p.wf]}</b> · `:''}${SASN[p.status||'plan']} · ${arr(p.products).map(g=>GN[g]).join('·')||'품목 미지정'}`,'')+`<div class="card" style="margin-bottom:14px;padding:14px 16px">${wfStepper(p,1)}</div>`+`<div class="filters" style="margin-top:0">${seg('ptab','',[['ov','Overview'],['plan','Action Plan'],['gantt','간트 차트'],['res','Result']])}</div>`;
+  const head=topbar(esc(p.name||'(이름 없음)'),`<button class="lk" data-act="pjBack">← 프로젝트 목록</button> · ${p.wf?`<b style="color:${WFC[p.wf]}">${WFN[p.wf]}</b> · `:''}${SASN[p.status||'plan']} · ${arr(p.products).map(g=>GN[g]).join('·')||'품목 미지정'}`,'')+`<div class="card" style="margin-bottom:14px;padding:14px 16px">${wfStepper(p,1)}${(()=>{const st=pjSteps(p),man=!(p.stepAt===''||p.stepAt==null);return S.canWrite?`<div style="display:flex;gap:8px;align-items:center;justify-content:flex-end;margin-top:8px;flex-wrap:wrap"><span class="note">지금 단계</span><select data-stepat="${esc(p.id)}" style="width:auto;font-size:13px;padding:4px 8px"><option value="" ${man?'':'selected'}>자동 (입력한 내용으로 판단)</option>${st.map((x,i)=>`<option value="${i}" ${man&&+p.stepAt===i?'selected':''}>${i+1}. ${esc(x.l)}</option>`).join('')}<option value="${st.length}" ${man&&+p.stepAt===st.length?'selected':''}>모든 단계 완료</option></select></div>`:man?'<div class="note" style="text-align:right;margin-top:6px">단계 직접 지정됨</div>':''})()}</div>`+`<div class="filters" style="margin-top:0">${seg('ptab','',[['ov','Overview'],['plan','Action Plan'],['gantt','간트 차트'],['res','Result']])}</div>`;
   const kpis=`<div class="grid" style="gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));margin-bottom:16px">${kcard('진행률',pr==null?'–':pct(pr),`작업 ${ts.filter(t=>tkState(t)==='done').length}/${ts.length} 완료`)}${kcard('지연',`<span class="${late.length?'tR':''}">${late.length}</span>`,late.map(t=>esc(t.name)).slice(0,2).join(', ')||'없음')}${kcard('실적 매출',W(a||null),pjKw(p).length?`${new Set(ms.map(s=>s.custName)).size}곳 · ${ms.length}건`:'Result에서 매칭 조건을 정하세요')}${kcard('목표 달성',tg?`<span style="color:${achC(a/tg)}">${pct(a/tg)}</span>`:'–',tg?`목표 ${W(tg)}`:'목표 매출 미입력')}${kcard('기간',`<span style="font-size:14px;line-height:1.4;display:block">${esc(p.start||'')}<br>~ ${esc(p.end||'')}</span>`,p.end?(p.end<TODAY?'종료일 지남':`D-${dDiff(TODAY,p.end)}`):'')}</div>`;
   let body='';
   if(tab==='ov')body=`<div class="card"><div class="form">${fld('프로젝트명',inp(id('name'),w('name'),p.name,''))}${fld('업무 유형',pick('projects',p.id,'wf',WFT.map(x=>[x[0],x[1]]),p.wf||''),'wide')}${fld('상태',pick('projects',p.id,'status',SAST.map(x=>[x[0],x[1]]),p.status||'plan'))}${fld('담당자',inp(id('owner'),w('owner'),p.owner,'예: 국내영업 김OO · 마케팅 장세정'))}
@@ -1171,7 +1171,9 @@ function pjSteps(p){const gs=arr(p.products).filter(g=>g!=='ETC'),y=S.year,ts=pj
   const ck=c=>{if(c==='mk')return[!!mk,gs.length?'':'품목을 먼저 정하세요'];if(c==='pm')return[pm,''];if(c==='goal')return[!!(n(p.target)&&p.kpi),''];if(c==='goal+plan'){const g=!!(n(p.target)&&p.kpi),pl=ts.length>0;return[g&&pl,!g?'목표 금액 · KPI를 넣으세요':own?'할 일마다 담당자를 정하세요':ts.length?'':'할 일을 넣으세요']}if(c==='res')return[!!(p.outcome&&p.outcome!=='진행'),''];
    if(c==='plan')return[ts.length>0&&ts.every(t=>t.start&&t.end&&String(t.owner||'').trim()),own?'할 일마다 담당자를 정하세요':''];
    const phs=c.slice(3).split(','),xs=ts.filter(t=>phs.includes(t.phase));return[xs.length>0&&xs.every(t=>n(t.prog)>=100),xs.length?`${xs.filter(t=>n(t.prog)>=100).length}/${xs.length} 완료`:'할 일에 '+phs.join('·')+' 단계를 넣으세요']};
-  return (WFSTEPS[p.wf]||WFSTEPS['']).map(([k,l,s,c])=>{const [done,h]=ck(c);return{k,l,s,done,h}})}
+  const auto=(WFSTEPS[p.wf]||WFSTEPS['']).map(([k,l,s,c])=>{const [done,h]=ck(c);return{k,l,s,done,h}});
+  /* 직접 지정(p.stepAt = 지금 단계 번호 0~n, n = 모두 완료) — 비어 있으면 자동 */
+  const m=p.stepAt;if(m===''||m==null||isNaN(+m))return auto;return auto.map((x,i)=>({...x,done:i<+m,h:i<+m?'완료로 지정':x.h}))}
 function wfStepper(p,big){const st=pjSteps(p),cur=st.findIndex(x=>!x.done);
   return `<div class="wfs${big?' big':''}">${st.map((x,i)=>`<${big?`button data-act="wfGo" data-id="${esc(p.id)}" data-k="${x.k}"`:'div'} class="wfst ${x.done?'ok':i===cur?'now':''}"><span class="wfd">${x.done?'✓':i+1}</span>${big?`<b>${x.l}</b><span class="note">${x.h||x.s}</span>`:`<span class="wfl">${x.l}</span>`}</${big?'button':'div'}>`).join('<i class="wfline"></i>')}</div>`}
 function home(){const ps=L('projects').sort((a,b)=>(a.createdAt||0)-(b.createdAt||0)),y=String(S.year);
@@ -1457,6 +1459,7 @@ const __onInp=e=>{const t=e.target;const k=Object.keys(__Q).find(x=>t.dataset&&t
 document.addEventListener('input',__onInp);document.addEventListener('compositionstart',()=>{__comp=true});document.addEventListener('compositionend',e=>{__comp=false;__onInp({target:e.target})});
 document.addEventListener('change',async e=>{const t=e.target;
   if(t.dataset.pmadd){if(t.value==='custom'){S.pmCustom=true;render();setTimeout(()=>$('#pmAddName')?.focus(),30)}else if(t.value){S.pmCustom=false;document.querySelector('[data-act=pmAddGo]')?.click()}return}
+  if(t.dataset.stepat){const id=t.dataset.stepat,q=S.projects[id];if(!q)return;const v=t.value===''?'':+t.value;S.projects[id]={...q,stepAt:v};render();write('projects/'+id,{stepAt:v,...stamp()});return}
   if(t.dataset.pjhub){const id=t.dataset.pjhub,q=S.projects[id];if(!q)return;S.projects[id]={...q,hub:t.value};render();write('projects/'+id,{hub:t.value,...stamp()});return}
   if(t.dataset.pjseg){const id=t.dataset.pjseg,q=S.projects[id];if(!q)return;S.projects[id]={...q,seg:t.value};render();write('projects/'+id,{seg:t.value,...stamp()});return}
   if(t.dataset.segb){const g=t.dataset.segb,c=segCfgOf(g);segSave(g,{...c,basis:t.value.trim()});return}
