@@ -101,8 +101,23 @@ addEventListener('hashchange',()=>{try{parent.postMessage({hub:'route',route:loc
   const ymd=v=>{if(v==null||v==='')return '';const x=String(v).trim();if(/^\d{8}$/.test(x))return `${x.slice(0,4)}-${x.slice(4,6)}-${x.slice(6,8)}`;const m=x.match(/^(\d{4})[-./년\s]+(\d{1,2})[-./월\s]+(\d{1,2})/);return m?`${m[1]}-${m[2].padStart(2,'0')}-${m[3].padStart(2,'0')}`:''};
   const famOf=v=>{const x=String(v||'').trim().toUpperCase();return x==='OMNIOX'?'OX':/^(VENT|VENTILATOR)$/.test(x)?'VT':/^(PMS|PATIENT MONITOR|CMS|OXIMETER)$/.test(x)?'MN':''};
   const KND={'Product':'equip','Consumable':'acc','Option':'acc'};
+  const cl=x=>String(x??'').replace(/\s/g,'');
   /* 매출 DB (Data-STD) → 국내만, 품목(OmniOx·Vent·Monitor) · 장비/액세서리/서비스 · 거래처 구분 */
-  function sales(d){let rows=null,hi=-1;for(const sh of d.sheets){const i=sh.rows.slice(0,10).findIndex(r=>r&&r.includes('매출일')&&r.includes('부서구분'));if(i>=0){rows=sh.rows;hi=i;break}}
+  /* 영업관리팀 '매출DB' 양식(매출-계획DB.xlsx, 2026-12-03~: 년·월·매출일·지역·거래처명·수량·매출액(원화)·거래구분·품목구분·품목구분2·품목구분3)을 Data-STD 양식으로 바꿈.
+     매출일이 빈 가마감 행은 그 달 말일로 넣되, 아직 끝나지 않은 달은 뺌 */
+  function fromMDB(R,hi){const H={};R[hi].forEach((h,i)=>{const k=cl(h);if(k&&H[k]==null)H[k]=i});const g=(r,k)=>H[k]!=null?r[H[k]]:'';const today=new Date().toISOString().slice(0,10).replace(/-/g,'');
+    const out=[['부서구분','매출일','거래처명-국가제외','거래처구분','품목','품목명','매출량','매출액(자사)','영업담당','품목구분','품목세부구분','품목주제구분']];
+    for(const r of R.slice(hi+1)){if(!r||String(g(r,'지역')).trim()!=='국내')continue;let dt=ymd(g(r,'매출일'));
+      if(!dt){const y=String(g(r,'년')).match(/\d{4}/),m=String(g(r,'월')).match(/\d{1,2}/);if(!y||!m)continue;const e=new Date(+y[0],+m[0],0),s8=`${y[0]}${m[0].padStart(2,'0')}${String(e.getDate()).padStart(2,'0')}`;if(s8>today)continue;dt=s8}
+      out.push(['국내',String(dt).replace(/-/g,''),g(r,'거래처명'),g(r,'거래구분'),g(r,'품목'),g(r,'품목명'),g(r,'수량'),g(r,'매출액(원화)'),g(r,'영업담당'),g(r,'품목구분'),g(r,'품목구분2'),g(r,'품목구분3')])}
+    return out}
+  /* 여러 탭: Data-STD 양식 · 매출DB 양식 모두 읽고, 같은 연도가 겹치면 뒤에 적은 탭(새 자료)이 그 연도를 대신함 */
+  function salesRows(d){const parts=[];for(const sh of d.sheets){const R=sh.rows||[];let i=R.slice(0,10).findIndex(r=>r&&r.includes('매출일')&&r.includes('부서구분'));
+      if(i>=0){parts.push(R.slice(i));continue}i=R.slice(0,10).findIndex(r=>r&&r.some(x=>cl(x)==='매출일')&&r.some(x=>cl(x)==='지역')&&r.some(x=>cl(x)==='매출액(원화)'));if(i>=0)parts.push(fromMDB(R,i))}
+    if(!parts.length)return null;if(parts.length===1)return parts[0];
+    const yOf=(P,r)=>{const j=P[0].indexOf('매출일');return String(r[j]??'').replace(/\D/g,'').slice(0,4)};const own=parts.map(P=>new Set(P.slice(1).map(r=>yOf(P,r)).filter(Boolean)));
+    const H0=parts[0][0],out=[H0];parts.forEach((P,pi)=>{const ix=H0.map(h=>P[0].indexOf(h));P.slice(1).forEach(r=>{const y=yOf(P,r);if(own.slice(pi+1).some(s=>s.has(y)))return;out.push(ix.map(j=>j>=0?r[j]:''))})});return out}
+  function sales(d){const rows=salesRows(d),hi=0;
     if(!rows)throw new Error('매출일 · 부서구분 열이 없음');const H={};rows[hi].forEach((h,i)=>{if(h!==''&&h!=null&&H[String(h).trim()]==null)H[String(h).trim()]=i});
     const st=(window.__hubStore&&window.__hubStore.cache)||{},byKey={},distBy={};
     Object.entries(st.prods||{}).forEach(([id,p])=>{if(p&&p.model){const k=`${p.group}|${p.kind==='acc'||p.kind==='svc'?p.kind:'equip'}|${p.model}`;if(!byKey[k]||!/^F/.test(id))byKey[k]=byKey[k]||id}});
@@ -123,7 +138,18 @@ addEventListener('hashchange',()=>{try{parent.postMessage({hub:'route',route:loc
   /* OmniOx 설치현황 (병원명 · DB 병원명 · 설치과 · 모델 · 수량 · 담당 대리점) */
   const UN=['중환자실','일반병동','응급센터','수술실/회복실','신속대응팀'];
   const norm=m=>{if(m==null)return '';let x=String(m).toUpperCase().replace(/FHT/g,'HFT').replace(/\s/g,'');if(/^\d+(\.0)?$/.test(x))x='HFT'+x.split('.')[0];if(x==='750S')x='HFT750S';return x};
-  function install(d){const sh=d.sheets[0],R=sh.rows,hi=R.findIndex(r=>r&&r.includes('설치과')&&r.includes('수량'));if(hi<0)throw new Error('설치과 · 수량 열이 없음');const H={};R[hi].forEach((h,i)=>H[String(h).trim()]=i);
+  /* 새 양식 (2026-12-03~): 병원 1곳 = 1줄, 설치대수가 과별 열(중환자실·일반병동·응급실·수술실/회복실·신속대응), 심평원 병원명 · 담당 대리점 · 기준일(오른쪽 칸) */
+  function installWide(d,R,hi){const H0=R[hi]||[],H1=R[hi+1]||[],col=k=>{let i=H0.findIndex(x=>cl(x)===k);if(i<0)i=H1.findIndex(x=>cl(x)===k);return i};
+    const UM={'중환자실설치':'중환자실','일반병동설치':'일반병동','응급실설치':'응급센터','응급센터설치':'응급센터','수술실/회복실설치':'수술실/회복실','신속대응설치':'신속대응팀','신속대응팀설치':'신속대응팀'},uc=[];
+    [H0,H1].forEach(H=>H.forEach((h,i)=>{const u=UM[cl(h)];if(u&&!uc.some(x=>x[0]===i))uc.push([i,u])}));if(!uc.length)throw new Error('과별 설치 열이 없음');
+    const iS=col('설치조사병원명'),iH=col('심평원병원명'),iD=col('담당대리점'),iM=col('모델');let ao='';
+    R.slice(0,hi+2).forEach(r=>(r||[]).forEach((x,i)=>{if(!ao&&cl(x)==='기준일'){const v=ymd(r[i+1]);if(v)ao=v}}));
+    const rows=[];for(const r of R.slice(hi+2)){if(!r)continue;const sv=String(r[iS]??'').trim(),hv=iH>=0?String(r[iH]??'').trim():'';if(!sv||cl(sv)==='합계')continue;
+      const dl=String(r[iD]||'직판').trim(),md=iM>=0?norm(r[iM]):'';uc.forEach(([i,u])=>{const q=Number(r[i]);if(q>0)rows.push([sv,dl,/임대/.test(sv)?'임대 · 기타':u,md,q,hv])})}
+    if(!rows.length)throw new Error('설치 행 없음');if(!ao)ao=new Date().toISOString().slice(0,10);
+    return{v:1,asOf:ao,label:`${+ao.slice(0,4)}년 ${+ao.slice(5,7)}월 ${+ao.slice(8,10)}일 기준`,src:d.src,rows}}
+  function install(d){const sh=d.sheets[0],R=sh.rows,wi=R.slice(0,10).findIndex(r=>r&&r.some(x=>cl(x)==='설치조사병원명'));if(wi>=0)return installWide(d,R,wi);
+    const hi=R.findIndex(r=>r&&r.includes('설치과')&&r.includes('수량'));if(hi<0)throw new Error('설치과 · 수량 열이 없음');const H={};R[hi].forEach((h,i)=>H[String(h).trim()]=i);
     const rows=[];let label='';for(const r of R.slice(hi+1)){const q=Number(r[H['수량']]);const nmx=String(r[H['DB 병원명']]||r[H['병원명']]||'').trim();
       if(!nmx||nmx==='합계'||!q){const m=String(r[0]||'').match(/(\d{4})년\s*(\d{1,2})월\s*기준/);if(m)label=m[1]+'-'+m[2].padStart(2,'0');continue}
       const u=String(r[H['설치과']]||'').trim();rows.push([nmx,String(r[H['담당 대리점']]||'직판').trim(),UN.includes(u)?u:'임대 · 기타',norm(r[H['모델']]),q])}
@@ -138,7 +164,7 @@ addEventListener('hashchange',()=>{try{parent.postMessage({hub:'route',route:loc
   const hn=x=>String(x||'').replace(/\s|\(.*?\)|㈜|주식회사/g,'').replace(/^(의료법인|학교법인|재단법인|사회복지법인|의료재단|의\))/,'').replace(/^.{0,12}?(의료재단|학원|재단|법인)/,'');
   async function hosp(d){const R=d.sheets[0].rows,H={};(R[0]||[]).forEach((h,i)=>H[String(h).trim()]=i);if(H['요양기관명']==null)throw new Error('요양기관명 열이 없음');
     let inst=[];try{inst=install(await ds('install')).rows}catch(_){}
-    const im={};inst.forEach(([nm,dl,,,q])=>{const k=hn(nm);if(!k)return;const o=im[k]||(im[k]={u:0,dl:'',sv:nm});o.u+=q;if(!o.dl&&dl&&dl!=='직판')o.dl=dl});
+    const im={};inst.forEach(([sv,dl,,,q,hv])=>{const nm=hv||sv,k=hn(nm);if(!k)return;const o=im[k]||(im[k]={u:0,dl:'',sv});o.u+=q;if(!o.dl&&dl&&dl!=='직판')o.dl=dl});
     /* 설치 조사 병원 1곳 → 심평원 병원 1곳 (같은 이름 우선, 없으면 이름이 서로 포함되는 병원 중 길이가 가장 가까운 곳 · 중복 배정 없음) */
     const HR=R.slice(1).filter(r=>r&&r[H['요양기관명']]),hk=HR.map(r=>hn(r[H['요양기관명']])),asg={};
     Object.keys(im).forEach(k=>{let j=hk.findIndex((h,i)=>h===k&&asg[i]==null);if(j<0&&k.length>=4){let best=-1,bd=1e9;hk.forEach((h,i)=>{if(asg[i]!=null||h.length<4||!(h.includes(k)||k.includes(h)))return;const d=Math.abs(h.length-k.length);if(d<bd){bd=d;best=i}});j=best}if(j>=0)asg[j]=k});

@@ -29,7 +29,9 @@
 - 활동 기록에는 `Activities` 탭(비즈메카 동기화)이 읽기 전용으로 함께 표시
 - **원본 데이터 = Google 시트** (Hub DB `Settings`의 `ds_*` = 시트ID|탭이름, 서버 `action=dataset` → `js/claude-shim.js`가 화면 형식으로 변환)
   - `ds_sales` → "MEKICS 매출 DB (Data-STD · Hub 원본)" `10W5Mnk9OQ2ovU_4yFipXw-AmTQalyJHONKFamIau-Fk` · `Data-STD` 탭 (서버가 국내 행 + 필요한 열만 보냄). 2026-12-01 "계획 대비 매출.xlsx"의 `2026 매출`(국내 2024.01~2026.09)로 교체. **2026-12-02 2026년분(1~11월)을 "26년 매출(11,12월 가마감).xlsx" `DB` 탭(영업관리팀 정리본) 국내 행으로 교체** — 2024~2025는 그대로, 12월 가마감은 제외, 11월은 매출일이 없어 20261130으로 넣음, 같은 날·거래처·품목·담당 행은 합침, 거래처구분 = 원본 `거래구분`(대리점·직판·협력사·홈케어·동물시장). 교체 전 탭 = `Data-STD (이전 · ~2026-12-02)`. 이때 `참고)제품구분`에 새 품목코드 14개 추가 + B열(품목명) 채움 → Data-STD K열(품목명)은 이 표에서 VLOOKUP. 품목구분·품목세부구분·품목주제구분(S~U열)은 같은 시트 `참고)제품구분` 탭(품목코드 → 구분)을 VLOOKUP — **새 품목코드가 생기면 이 탭에 한 줄 추가**(없으면 '기타'로 집계), 이전 탭은 `Data-STD (이전 · ~2026-12-01)`. 매달 이 탭에 새 데이터를 붙여 넣으면 반영
-  - `ds_install` · `ds_hira` → "MEKICS OmniOx 설치현황 · 서킷 청구 (Hub 원본)" `1jPy0riizaSu478SQ5BNvuR1yIybn_DVWXA-vpKEDhr0` · `2026 OmniOx 설치현황` / `서킷 치료재료 청구수량` 탭
+  - **2026-12-03 매출 DB 탭 추가**: `ds_sales` = `Data-STD|매출DB`. `매출DB` 탭에 영업관리팀 "매출-계획DB.xlsx"의 [매출DB] 탭을 그대로 붙여 넣으면(2행 제목: 년·월·매출일·지역·거래처명·수량·매출액(원화)·거래구분·품목구분·품목구분2·품목구분3) `js/claude-shim.js` `fromMDB()`가 국내 행만 Data-STD 양식으로 바꿈 · **이 탭에 있는 연도는 Data-STD의 같은 연도를 대신함** · 매출일 빈 가마감 행 = 그 달 말일, 아직 안 끝난 달은 제외. 품목 구분은 파일의 품목구분/2/3을 그대로 씀(참고)제품구분 VLOOKUP 불필요)
+  - 사업계획(2026)은 Store `targets/2026.plan.rows` — "매출-계획DB.xlsx" [사업계획DB] 국내 행과 동일(2026-12-03 확인). 2027 확정 계획도 같은 양식으로 받으면 `targets/2027.plan.rows`로 넣음
+  - `ds_install` · `ds_hira` → "MEKICS OmniOx 설치현황 · 서킷 청구 (Hub 원본)" `1jPy0riizaSu478SQ5BNvuR1yIybn_DVWXA-vpKEDhr0` · **`설치현황 (병원별)`**(2026-12-03~, "OmniOx 설치현황_2026.12.03.xlsx" [고객 병원 (설치 조사)] 양식: 병원 1곳 = 1줄, 과별 설치 열, 심평원 병원명, R1 `기준일` 옆 칸 S1 = 조사 기준일 → shim `installWide()`) / `서킷 치료재료 청구수량` 탭. 예전 줄 단위 탭 `2026 OmniOx 설치현황`(~2026-12-02)도 계속 읽을 수 있음. `미설치 타깃 (상급·종합)` 탭 = 우선순위 A/B/C (화면 미연결)
   - `ds_hosp` → Hub DB `_HiraHosp` 탭 = 심평원 Open API(공공데이터포털: 병원정보서비스 상급종합 01·종합 11 + 의료기관별상세정보 시설정보 병상). 서버 `hiraSync()`가 채우고 매월 2일 05시 자동 갱신(`installHiraTrigger`). 키 = 스크립트 속성 `HIRA_SERVICE_KEY`(2028-12-01 만료 · 포털에서 연장). 화면에서 설치현황과 병원명으로 매칭해 고객/미설치·병상당 설치 비율 계산
   - `_HiraHosp`에 인공호흡기·고압산소치료기 대수(의료장비정보), 신생아 중환자 병상(별도)도 저장. 중환자 병상 = 성인·소아(신생아 제외)
   - **심평원 자료** 화면(app.html `hiradata`, 우리 설치 대수는 표시 안 함 — 이름 매칭이 부정확): 시장 개요(지역별 중환자·인공호흡기·병상당 호흡기, HFNC 시장 = 서킷 청구 × M0046 수가) / 병원 찾기(누르면 의료장비·전문의 실시간 조회) / 호흡치료 수가(인공호흡·NIV·고유량·산소요법 자동 분류 + 수가 검색). 실시간 조회는 서버 `action=hiraq`(op: equip·spec·dept·fee·fees, 6시간 캐시) — 키는 서버에만
@@ -45,7 +47,7 @@
   - **비즈메카 동기화**: KT 비즈메카 EZ 일정의 국내영업그룹(G227196)·1팀(G235482)·2팀(G235483) 일정만 `id=BZ-<scheduleId>` 행으로 넣음. 다시 동기화하면 BZ- 행만 통째로 교체. 휴가·품질회의·마감·회식 등은 제외. 방법 = **북마크 버튼 "Hub로 보내기"**(활동 기록 화면 '동기화 방법'에서 즐겨찾기 막대로 끌어다 놓기): 비즈메카 일정 화면에서 누르면 `js/bizmeka-sync.js`가 (팝업이 막히거나 `window.__bzNav=true`면 같은 탭을 `#bzdata=`(gzip·base64)로 Hub에 넘김 — 예약 동기화용) 로그인 세션으로 `/groupware/planner/calendar/calFeedTargetGroupSchedule.do?targetId=G…&targetType=group`(+ `getUserInfo.do`의 이름만)을 읽고 → Hub 창(`?bz=1`)을 열어 postMessage로 넘김 → 서버 `doPost action=bzSync`가 교체, 마지막 동기화 정보는 스크립트 속성 `BZ_SYNC`(store 응답 `bz`)
   - 활동 기록은 **뷰어 전용**(Hub에서 입력·삭제 칸 없음). 입력은 비즈메카에서
   - ⚠️ Apps Script 편집기에서 `setup()`을 실행하지 말 것 (초기 설정용)
-- `Projects` 2027 국내 6대(D1~D6) 프로젝트 — 목표·KPI·목표값/실적·상태·다음 할 일·결과(진행/성공/실패)·성공·실패 요인
+- `Projects` 2027 국내영업 프로젝트 — **OmniOx 6대 O1~O6**(2026-12-03 "매출-계획DB.xlsx" [조직목표] 기준, 내용은 시트에만) + D5 모니터 · D6 MV50. 이전 D1~D4는 탭 `Projects 백업 2026-12-03 (이전 D1~D6)`. Idea ③에서 주요 프로젝트 아래 └ 줄로 세부 프로젝트(Store `projects`)가 붙음 — `hub`(상위 프로젝트 ID, 'none'=미지정) 우선, 없으면 진료과 이름으로 자동 연결(호흡기내과=병동) — 목표·KPI·목표값/실적·상태·다음 할 일·결과(진행/성공/실패)·성공·실패 요인
 - `Opportunities` 영업 기회(딜) — 프로젝트·거래처 연결, 단계(발굴/제안/Demo/견적/입찰·협상/수주/실패) → 칸반·Funnel
 - `Accounts` 거래처(병원·대리점·파트너·조달기관, 대리점은 계약 상태·담당 과·데모 장비·계약 시작) / `Contacts` 거래처 담당자
 - `MarketDept` / `MarketComp` / `MarketEnv` Basic Information 시장환경 (품목 키: omniox · vent · monitor)
