@@ -218,7 +218,7 @@ html.embed .seg button:not([aria-pressed=true]),html.embed .tabs button,html.emb
 
 </style>
 <script>if(window!==window.top)document.documentElement.classList.add('embed')</script>
-<script src="js/claude-shim.js?v=20261203b1"></script>
+<script src="js/claude-shim.js?v=20261203b2"></script>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
 <div class="app">
 <aside class="side" id="side"></aside>
@@ -945,7 +945,7 @@ function target(inl){const y=String(S.year),tg=S.targets[y]||{},by=tg.by||{},tot
   <p class="note">초록 = 일치 · 주황 = 덜 나눔 · 빨강 = 연간 목표 초과. 아래 대시보드에서 이 목표와 실적을 비교해요.</p>${inl?'</div>':''}`}
 
 /* ---------- render ---------- */
-function render(){const a=document.activeElement,aid=a&&a.id&&!['yearSel','curSel'].includes(a.id)?a.id:null;let ss=null;try{ss=a.selectionStart}catch(_){}
+function render(){try{if(__comp){__rq=true;return}}catch(_){}const a=document.activeElement,aid=a&&a.id&&!['yearSel','curSel'].includes(a.id)?a.id:null;let ss=null;try{ss=a.selectionStart}catch(_){}
   const mst=document.querySelector('.mdl-b')?.scrollTop||0;document.body.classList.toggle('view',!S.canWrite);side();const r=route();
   $('#main').innerHTML=r==='market'?market():r==='targets'?targets():r==='hiradata'?hiradata():r==='g2b'?g2bPage():r==='dist'?distPage():r==='product'?productPage():r==='ledger'?ledger():r==='settings'?settings():r==='positioning'?positioning():r==='approach'?approach():r==='target'?(S.tgEdit=S.canWrite,dashboard()):r==='dashboard'?dashboard():r==='distperf'?dashboard():r==='feedback'?feedback():r==='projects'?projects():r==='home'?home():r==='opps'?opps():r==='accounts'?accounts():r==='activity'?activity():r==='library'?library():r==='install'?install():soon(r);
   const sv=$('#saved');if(sv&&S.savedTxt)sv.textContent=S.savedTxt;
@@ -1455,10 +1455,10 @@ function library(){const q=(S.libq||'').toLowerCase(),ul=L('links').sort((a,b)=>
    ${secT('','추가 링크','팀이 직접 추가한 자료')}<div class="libg">${ul.filter(l=>!q||String(l.title).toLowerCase().includes(q)).map(l=>`<div class="lib">${S.canWrite?`<input data-lk="${l.id}:title" value="${esc(l.title||'')}" placeholder="자료 이름"><input data-lk="${l.id}:url" value="${esc(l.url||'')}" placeholder="https:// 링크"><div style="display:flex;gap:6px;margin-top:4px">${l.url?`<a href="${esc(l.url)}" target="_blank" rel="noopener" class="note">열기 ↗</a>`:''}<span style="margin-inline-start:auto">${delBtn('links',l.id,'삭제')}</span></div>`:`<a href="${esc(l.url||'#')}" target="_blank" rel="noopener" style="color:inherit;text-decoration:none"><b>${esc(l.title||l.url||'')}</b><span>열기 ↗</span></a>`}</div>`).join('')}${S.canWrite?`<button class="lib add" data-act="lkAdd">+ 링크 추가</button>`:ul.length?'':'<div class="note">없음</div>'}</div>`}
 
 /* ---------- events ---------- */
-let __comp=false,__qT=null,__qK=null;const __Q={acq:v=>S.af2.q=v,libq:v=>S.libq=v,instq:v=>S.instq=v,g2q:v=>S.gf={...S.gf,q:v},hdq:v=>S.hd={...S.hd,q:v},tgq:v=>S.tgf={...S.tgf,q:v}};
+let __rq=false,__comp=false,__qT=null,__qK=null;const __Q={acq:v=>S.af2.q=v,libq:v=>S.libq=v,instq:v=>S.instq=v,g2q:v=>S.gf={...S.gf,q:v},hdq:v=>S.hd={...S.hd,q:v},tgq:v=>S.tgf={...S.tgf,q:v}};
 const __qRender=()=>{clearTimeout(__qT);__qT=setTimeout(()=>{if(__comp){__qRender();return}const a=document.activeElement,k=__qK,pos=a&&a.selectionStart;render();const el=k&&document.querySelector('[data-'+k+']');if(el){el.focus();const n=pos==null?el.value.length:Math.min(pos,el.value.length);try{el.setSelectionRange(n,n)}catch(_){}}},350)};
 const __onInp=e=>{const t=e.target;const k=Object.keys(__Q).find(x=>t.dataset&&t.dataset[x]);if(k){__Q[k](t.value);__qK=k;__qRender();return}if(t.id&&!['yearSel','curSel','impAuto'].includes(t.id))S.draft[t.id]=t.value};
-document.addEventListener('input',__onInp);document.addEventListener('compositionstart',()=>{__comp=true});document.addEventListener('compositionend',e=>{__comp=false;__onInp({target:e.target})});
+document.addEventListener('input',__onInp);document.addEventListener('compositionstart',()=>{__comp=true});document.addEventListener('compositionend',e=>{__comp=false;__onInp({target:e.target});if(__rq){__rq=false;setTimeout(render,0)}});
 document.addEventListener('change',async e=>{const t=e.target;
   if(t.dataset.pmadd){if(t.value==='custom'){S.pmCustom=true;render();setTimeout(()=>$('#pmAddName')?.focus(),30)}else if(t.value){S.pmCustom=false;document.querySelector('[data-act=pmAddGo]')?.click()}return}
   if(t.dataset.stepat){const id=t.dataset.stepat,q=S.projects[id];if(!q)return;const v=t.value===''?'':+t.value;S.projects[id]={...q,stepAt:v};render();write('projects/'+id,{stepAt:v,...stamp()});return}
@@ -1641,7 +1641,10 @@ render();
   S.db=db;try{S.me=user?await user.id():null}catch(_){}
   try{const w=user?await user.can('data.write'):null;if(w===false)S.perm=false}catch(_){}
   let pending=COLS.length+1;const done=meta=>{if(!meta.fromCache&&pending>0){pending--;if(!pending){clearTimeout(timer);S.loaded=true;setTimeout(syncMasters,500)}}};
-  let raf=0;const later=()=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;render()})};
+  /* 데이터가 새로 들어와 다시 그릴 때, 글을 쓰는 중(입력 칸에 커서 · 한글 조합 중)이면 칸을 벗어날 때까지 미룸 → 쓰던 글이 섞이거나 지워지지 않게 */
+  let raf=0,held=false;const editing=()=>{const a=document.activeElement;return !!a&&(a.tagName==='TEXTAREA'||a.isContentEditable||(a.tagName==='INPUT'&&!/^(checkbox|radio|button|submit|range|color|file|date)$/.test(a.type)))};
+  const later=()=>{if(editing()){held=true;return}if(raf)return;raf=requestAnimationFrame(()=>{raf=0;if(editing()){held=true;return}render()})};
+  document.addEventListener('focusout',()=>setTimeout(()=>{if(held&&!editing()){held=false;later()}},0));
   COLS.forEach(col=>db.collection(col).onSnapshot(snap=>{const o={};snap.docs.forEach(d=>{o[d.id]={...d.data(),id:d.id};S.exists[col+'/'+d.id]=true});S[col]=o;done(snap.metadata);later()},err=>{clearTimeout(timer);S.loaded=true;if(err?.code==='revoked')S.perm=false;later()}));
   db.doc('config/main').onSnapshot(d=>{S.cfg=d.exists?d.data():{};if(d.exists)S.exists['config/main']=true;done(d.metadata);later();loadFDB();loadInst();loadHira()},()=>{loadFDB();loadInst();loadHira()});
 })();

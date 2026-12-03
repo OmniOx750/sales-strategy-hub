@@ -43,8 +43,8 @@
   /* 입력 칸에 글을 쓰는 중(포커스)이면 1분 새로고침이 화면을 다시 그려 쓰던 글을 지우지 않도록 건너뜀 */
   const typing=()=>{const a=document.activeElement;return !!a&&(a.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))};
   async function refresh(){if(pending||document.hidden||window.__hubBusy||typing())return;const s0=wseq;try{const d=await jsonp({action:'store'});if(pending||wseq!==s0||window.__hubBusy||typing())return;apply(d);Object.keys({...cache,...colSubs}).forEach(c=>emit(c))}catch(_){}}
-  /* 다른 창·다른 사람이 고친 내용을 빨리 받아 오도록 20초마다 + 창으로 돌아올 때마다 새로 읽음 (예전 값으로 덮어쓰는 일 줄임) */
-  setInterval(refresh,20000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});addEventListener('focus',()=>refresh());try{parent.addEventListener('focus',()=>refresh())}catch(_){}
+  /* 다른 창·다른 사람이 고친 내용을 빨리 받아 오도록 1분마다 + 창으로 돌아올 때마다 새로 읽음 (예전 값으로 덮어쓰는 일 줄임) */
+  setInterval(refresh,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});addEventListener('focus',()=>refresh());try{parent.addEventListener('focus',()=>refresh())}catch(_){}
   /* 쓰기는 한 번에 하나씩 순서대로 보냄(동시에 보내면 서버에서 순서가 뒤바뀌어 예전 값이 남음).
      아직 안 보낸 같은 문서의 쓰기는 하나로 합침. 실패하면 한 번 더 시도 */
   let wseq=0;const wq=[];let wrun=false;
