@@ -31,7 +31,8 @@
   const cache={},colSubs={},docSubs={};let loaded=null,pending=0,lastSig={};
   const ACTK={미팅:'visit',데모:'demo',전시회:'show',학회:'show',출장:'trip',보고:'report',자료:'etc',메일:'etc'};
   function bzActs(rows){const o={};(rows||[]).forEach(r=>{if(!r.id||!r.date)return;o['TAB-'+r.id]={date:String(r.date).slice(0,10),type:ACTK[r.type]||'etc',hosp:r.title||'',memo:[r.type,r.desc,r.owner].filter(Boolean).join(' · '),result:r.result||'',fromSheet:true}});return o}
-  function apply(d){const docs=d.docs||{};Object.keys(docs).forEach(c=>{cache[c]={...docs[c]}});cache.acts={...bzActs(d.acts),...(cache.acts||{})};window.__hubMe=d.me||'';window.__hubBz=d.bz||null}
+  /* 새로 받은 값이 이 창에서 방금 저장한 값보다 오래됐으면(updatedAt 비교) 이 창 값을 유지 → 저장한 내용이 잠깐 사라졌다 돌아오는 현상 방지 */
+  function apply(d){const docs=d.docs||{};Object.keys(docs).forEach(c=>{const old=cache[c]||{},nw={...docs[c]};Object.keys(old).forEach(id=>{const a=old[id],b=nw[id];if(a&&b&&+a.updatedAt>+(b.updatedAt||0))nw[id]=a});cache[c]=nw});cache.acts={...bzActs(d.acts),...(cache.acts||{})};window.__hubMe=d.me||'';window.__hubBz=d.bz||null}
   /* 첫 연결이 잠깐 실패해도(쿠키·네트워크) 최대 4번 다시 시도, 실패를 붙잡아 두지 않음 */
   async function loadTry(){let e;for(let i=0;i<4;i++){try{const d=await jsonp({action:'store'});apply(d);return true}catch(x){e=x;if(x.code==='permission_denied')break;await new Promise(r=>setTimeout(r,1200*(i+1)))}}throw e}
   function load(){return loaded||(loaded=loadTry().catch(e=>{loaded=null;throw e}))}
@@ -42,7 +43,8 @@
   /* 입력 칸에 글을 쓰는 중(포커스)이면 1분 새로고침이 화면을 다시 그려 쓰던 글을 지우지 않도록 건너뜀 */
   const typing=()=>{const a=document.activeElement;return !!a&&(a.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))};
   async function refresh(){if(pending||document.hidden||window.__hubBusy||typing())return;const s0=wseq;try{const d=await jsonp({action:'store'});if(pending||wseq!==s0||window.__hubBusy||typing())return;apply(d);Object.keys({...cache,...colSubs}).forEach(c=>emit(c))}catch(_){}}
-  setInterval(refresh,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
+  /* 다른 창·다른 사람이 고친 내용을 빨리 받아 오도록 20초마다 + 창으로 돌아올 때마다 새로 읽음 (예전 값으로 덮어쓰는 일 줄임) */
+  setInterval(refresh,20000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});addEventListener('focus',()=>refresh());try{parent.addEventListener('focus',()=>refresh())}catch(_){}
   /* 쓰기는 한 번에 하나씩 순서대로 보냄(동시에 보내면 서버에서 순서가 뒤바뀌어 예전 값이 남음).
      아직 안 보낸 같은 문서의 쓰기는 하나로 합침. 실패하면 한 번 더 시도 */
   let wseq=0;const wq=[];let wrun=false;
