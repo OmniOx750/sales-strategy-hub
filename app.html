@@ -218,7 +218,7 @@ html.embed .seg button:not([aria-pressed=true]),html.embed .tabs button,html.emb
 
 </style>
 <script>if(window!==window.top)document.documentElement.classList.add('embed')</script>
-<script src="js/claude-shim.js?v=20261203a6"></script>
+<script src="js/claude-shim.js?v=20261203a7"></script>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
 <div class="app">
 <aside class="side" id="side"></aside>
@@ -1160,15 +1160,15 @@ const WFTPL={launch:[['준비','시장 규모 · 경쟁 제품 비교표 정리'
  expand:[['조사','기회 시장 규모 · 수요 조사',0,3],['조사','타깃 병원 리스트 정리',2,2],['준비','KOL 섭외 · 임상 · 데모',4,6],['준비','과 맞춤 자료 · 패키지 구성',4,4],['실행','담당 대리점 지정 · 교육',8,2],['실행','거점 병원 도입',9,8],['점검','결과 점검 · 확대 여부 결정',17,1]]};
 const wfTasks=(wf,start)=>{const ids=[];return arr(WFTPL[wf]).map(([ph,nmx,w0,wn],i)=>{const id=newId('T')+i;ids.push(id);const st=dAdd(start,w0*7);return{id,phase:ph,name:nmx,owner:'',start:st,end:dAdd(st,wn*7-1),prog:0,dep:''}})};
 /* 업무 유형별 단계 (2026-12-03): 신제품 런칭 · 기존 제품 관리 · 신규 시장 확대가 각자 다른 흐름. k = 누르면 가는 곳(market·positioning·goal·plan·res) */
-const WFSTEPS={launch:[['market','시장 조사','시장 규모 · 경쟁 제품','mk'],['positioning','포지셔닝 · SWOT','위치 · 강약점 · 가격대','pm'],['plan','출시 준비','인허가 · 수가 · 가격 · 영업 자료','ph:준비'],['plan','출시','대리점 교육 · 세미나 · KOL 도입','ph:출시'],['res','출시 후 점검','3개월 실적 · 결과 정리','res']],
- manage:[['goal','실적 점검','목표 대비 실적 · KPI','goal'],['positioning','경쟁 동향','경쟁사 · SWOT 업데이트','pm'],['plan','개선 실행','고객 방문 · 가격 · 프로모션','ph:실행'],['res','분기 리뷰','결과 · 다음 분기 계획','res']],
- expand:[['market','기회 조사','시장 규모 · 타깃 병원','mk'],['positioning','포지셔닝 · SWOT','이 과에서의 위치 · 강약점','pm'],['goal','목표','목표 매출 · KPI','goal'],['plan','거점 확보','KOL · 데모 · 대리점 · 거점 병원 도입','ph:준비,실행'],['res','확대 결정','결과 정리 · 확대 여부','res']],
- '':[['market','시장 조사','시장 규모 · 경쟁사','mk'],['positioning','포지셔닝 · SWOT','위치 · 강약점 · 전략','pm'],['goal','목표','목표 매출 · KPI','goal'],['plan','실행 계획','할 일 · 일정','plan'],['res','점검','실적 · 결과 정리','res']]};
+const WFSTEPS={launch:[['market','시장 조사','시장 규모 · 경쟁 제품','mk'],['positioning','포지셔닝 · SWOT','위치 · 강약점 · 가격대','pm'],['plan','출시 준비','인허가 · 수가 · 가격 · 영업 자료','ph:준비'],['plan','실행 (출시)','대리점 교육 · 세미나 · KOL 도입','ph:출시,실행'],['res','출시 후 점검','3개월 실적 · 결과 정리','res']],
+ manage:[['goal','실적 점검','목표 대비 실적 · KPI','goal'],['positioning','경쟁 동향','경쟁사 · SWOT 업데이트','pm'],['plan','개선 계획','할 일 · 담당 · 일정','plan'],['plan','실행','고객 방문 · 가격 · 프로모션','ph:실행'],['res','분기 리뷰','결과 · 다음 분기 계획','res']],
+ expand:[['market','기회 조사','시장 규모 · 타깃 병원','mk'],['positioning','포지셔닝 · SWOT','이 과에서의 위치 · 강약점','pm'],['goal','목표 · 계획','목표 매출 · KPI · 할 일','goal+plan'],['plan','실행 (거점 확보)','KOL · 데모 · 대리점 · 거점 병원 도입','ph:준비,실행'],['res','확대 결정','결과 정리 · 확대 여부','res']],
+ '':[['market','시장 조사','시장 규모 · 경쟁사','mk'],['positioning','포지셔닝 · SWOT','위치 · 강약점 · 전략','pm'],['goal','목표 · 계획','목표 매출 · KPI · 할 일','goal+plan'],['plan','실행','할 일 진행','ph:실행,준비,출시'],['res','점검','실적 · 결과 정리','res']]};
 function pjSteps(p){const gs=arr(p.products).filter(g=>g!=='ETC'),y=S.year,ts=pjTasks(p);
   const mk=gs.length&&gs.every(g=>{const c=S.mcells[`${y}_${g}_ALL`]||{};return (n(c.pot)||n(c.size))&&(cstrOf(c).length||cmpOf(c).cols.length)});
   const pm=L('pmaps',m=>(p.seg?m.seg===p.seg:!m.seg)&&gs.includes(m.group)&&(m.swotS||m.swotO)&&m.stratLine).length>0;/* 세그먼트 프로젝트는 그 세그먼트의 SWOT 기준 */
   const own=ts.length&&!ts.every(t=>String(t.owner||'').trim());
-  const ck=c=>{if(c==='mk')return[!!mk,gs.length?'':'품목을 먼저 정하세요'];if(c==='pm')return[pm,''];if(c==='goal')return[!!(n(p.target)&&p.kpi),''];if(c==='res')return[!!(p.outcome&&p.outcome!=='진행'),''];
+  const ck=c=>{if(c==='mk')return[!!mk,gs.length?'':'품목을 먼저 정하세요'];if(c==='pm')return[pm,''];if(c==='goal')return[!!(n(p.target)&&p.kpi),''];if(c==='goal+plan'){const g=!!(n(p.target)&&p.kpi),pl=ts.length>0;return[g&&pl,!g?'목표 금액 · KPI를 넣으세요':own?'할 일마다 담당자를 정하세요':ts.length?'':'할 일을 넣으세요']}if(c==='res')return[!!(p.outcome&&p.outcome!=='진행'),''];
    if(c==='plan')return[ts.length>0&&ts.every(t=>t.start&&t.end&&String(t.owner||'').trim()),own?'할 일마다 담당자를 정하세요':''];
    const phs=c.slice(3).split(','),xs=ts.filter(t=>phs.includes(t.phase));return[xs.length>0&&xs.every(t=>n(t.prog)>=100),xs.length?`${xs.filter(t=>n(t.prog)>=100).length}/${xs.length} 완료`:'할 일에 '+phs.join('·')+' 단계를 넣으세요']};
   return (WFSTEPS[p.wf]||WFSTEPS['']).map(([k,l,s,c])=>{const [done,h]=ck(c);return{k,l,s,done,h}})}
