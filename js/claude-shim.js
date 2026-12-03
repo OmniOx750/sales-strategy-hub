@@ -39,7 +39,9 @@
   const dsnapOf=(c,id)=>{const v=cache[c]?.[id];return{exists:!!v,id,data:()=>v?{...v}:undefined,metadata:{fromCache:false}}};
   function emit(c,id){const sig=JSON.stringify(cache[c]||{});if(lastSig[c]!==sig){lastSig[c]=sig;(colSubs[c]||[]).forEach(f=>f(snapOf(c)))}
     Object.keys(docSubs).filter(k=>k.startsWith(c+'/')&&(!id||k===c+'/'+id)).forEach(k=>docSubs[k].forEach(f=>f(dsnapOf(c,k.slice(c.length+1)))))}
-  async function refresh(){if(pending||document.hidden||window.__hubBusy)return;const s0=wseq;try{const d=await jsonp({action:'store'});if(pending||wseq!==s0||window.__hubBusy)return;apply(d);Object.keys({...cache,...colSubs}).forEach(c=>emit(c))}catch(_){}}
+  /* 입력 칸에 글을 쓰는 중(포커스)이면 1분 새로고침이 화면을 다시 그려 쓰던 글을 지우지 않도록 건너뜀 */
+  const typing=()=>{const a=document.activeElement;return !!a&&(a.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))};
+  async function refresh(){if(pending||document.hidden||window.__hubBusy||typing())return;const s0=wseq;try{const d=await jsonp({action:'store'});if(pending||wseq!==s0||window.__hubBusy||typing())return;apply(d);Object.keys({...cache,...colSubs}).forEach(c=>emit(c))}catch(_){}}
   setInterval(refresh,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
   /* 쓰기는 한 번에 하나씩 순서대로 보냄(동시에 보내면 서버에서 순서가 뒤바뀌어 예전 값이 남음).
      아직 안 보낸 같은 문서의 쓰기는 하나로 합침. 실패하면 한 번 더 시도 */
