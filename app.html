@@ -218,7 +218,7 @@ html.embed .seg button:not([aria-pressed=true]),html.embed .tabs button,html.emb
 
 </style>
 <script>if(window!==window.top)document.documentElement.classList.add('embed')</script>
-<script src="js/claude-shim.js?v=20261203a1"></script>
+<script src="js/claude-shim.js?v=20261203a2"></script>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
 <div class="app">
 <aside class="side" id="side"></aside>
@@ -733,7 +733,9 @@ function segCfgHtml(g){const c=segCfgOf(g),ds=L('depts').filter(d=>d.name&&!c.it
  <table class="tb" style="margin-top:10px"><tbody>${c.items.map((x,i)=>`<tr><td style="width:76px;white-space:nowrap"><button data-act="segMv" data-g="${g}" data-i="${i}" data-d="-1" ${i?'':'disabled'} aria-label="위로">↑</button> <button data-act="segMv" data-g="${g}" data-i="${i}" data-d="1" ${i<c.items.length-1?'':'disabled'} aria-label="아래로">↓</button></td><td><input data-segn="${g}:${i}" value="${esc(x.name||'')}" style="width:100%;${x.hidden?'opacity:.5':''}"></td><td style="width:100px"><button data-act="segHide" data-g="${g}" data-i="${i}">${x.hidden?'다시 보이기':'숨기기'}</button></td></tr>`).join('')||'<tr><td class="empty">아직 세그먼트가 없어요 · 아래에서 추가하세요</td></tr>'}</tbody></table>
  <div class="bar" style="flex-wrap:wrap;gap:6px"><button class="pri" data-act="segAdd" data-g="${g}">+ 세그먼트 추가</button>${ds.length?`<span class="note">과 목록에서 가져오기:</span>${ds.slice(0,14).map(d=>`<button data-act="segAdd" data-g="${g}" data-n="${esc(d.name)}">${esc(d.name)}</button>`).join('')}`:''}</div>
  <p class="hint" style="margin-top:6px">기준 이름은 자유롭게(진료과 · 사용처 · 병원 규모 등) · 숨긴 세그먼트는 탭에서만 빠지고 분석 내용은 남아요</p></div>`}
-function projsFor(H,g){const GK={OX:'omniox',VT:'vent',MN:'monitor'}[g],pg=id=>(H.products.find(x=>x.id===id)||{}).group;return H.projects.filter(p=>!p.product||pg(p.product)===GK).sort((a,b)=>String(a.code||'').localeCompare(String(b.code||''),'ko',{numeric:true}))}
+/* Hub 제품 → 품목 그룹 (Products 탭 그룹이 한글: 호흡치료 · 인공호흡기 · 환자감시) */
+const hubPG=(H,id)=>{const x=H.products.find(q=>q.id===id)||{},t=String(x.grp||x.group||(x.raw&&x.raw.group)||'')+' '+id;return /호흡치료|고유량|omniox/i.test(t)?'OX':/인공호흡|vent|mv\d|mtv/i.test(t)?'VT':/환자감시|모니터|pms|cms|mp\d/i.test(t)?'MN':''};
+function projsFor(H,g){return H.projects.filter(p=>!p.product||hubPG(H,p.product)===g).sort((a,b)=>String(a.code||'').localeCompare(String(b.code||''),'ko',{numeric:true}))}
 function segIdea(g){const segs=segList(g);if(!g)return '';
  if(!segs.length)return S.canWrite?`<div style="margin-top:28px"></div>${secH(2,esc(segBasis(g))+'별 전략','Market Positioning에서 세그먼트를 만들면 여기에 모여요','')}<div class="empty" style="padding:16px">아직 세그먼트가 없어요 · Market Positioning › 세그먼트 설정에서 추가하세요</div>`:'';
  let H=null;try{H=parent&&parent!==window&&parent.hubProjects?parent.hubProjects():null}catch(_){}
