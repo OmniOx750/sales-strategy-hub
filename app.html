@@ -111,7 +111,7 @@ table.tb{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
 .rvm{border-top:1px solid var(--line);padding:12px 0}.rvm:first-of-type{border-top:0}.rvh{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:6px}.rvh b{font-size:15px;min-width:34px}
 @media(max-width:700px){.actf{grid-template-columns:1fr 1fr}}
 .pjgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px;margin-top:16px}.pjc{all:unset;cursor:pointer;display:block;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px}.pjc:hover{border-color:var(--blue);box-shadow:0 4px 14px rgba(0,0,0,.06)}.pjc:focus-visible{outline:2px solid var(--blue)}
-.pjh{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px}.pjh b{font-size:16px}.pjp{height:8px;background:var(--soft);border-radius:4px;overflow:hidden;margin-top:12px}.pjp div{height:100%;background:var(--blue)}.pjm{display:flex;gap:12px;font-size:13px;color:var(--mute);margin-top:6px;align-items:baseline}.pjm b:last-child{margin-inline-start:auto}
+.pjh{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:4px}.pjh>span{flex:none;display:inline-flex;gap:4px;white-space:nowrap}.pjh b{font-size:16px;min-width:0;flex:1;overflow-wrap:anywhere}.pjp{height:8px;background:var(--soft);border-radius:4px;overflow:hidden;margin-top:12px}.pjp div{height:100%;background:var(--blue)}.pjm{display:flex;gap:12px;font-size:13px;color:var(--mute);margin-top:6px;align-items:baseline}.pjm b:last-child{margin-inline-start:auto}
 .tkt input,.tkt select{min-width:0;width:100%;padding:6px 8px}
 .gt{font-size:13px}.gth,.gtrow{display:grid;grid-template-columns:220px 1fr;align-items:center}.gtrow{border-top:1px solid var(--line);min-height:46px}.gtl{padding:6px 10px 6px 0}.gtr{position:relative;height:100%;min-height:32px}.gth .gtr{height:24px}.gth .gtr span{position:absolute;top:2px;font-size:12px;color:var(--mute);white-space:nowrap;padding-left:4px}
 .gml{position:absolute;top:0;bottom:0;border-left:1px dashed var(--line)}.gtd{position:absolute;top:0;bottom:0;border-left:2px solid var(--red);z-index:2}
@@ -218,7 +218,7 @@ html.embed .seg button:not([aria-pressed=true]),html.embed .tabs button,html.emb
 
 </style>
 <script>if(window!==window.top)document.documentElement.classList.add('embed')</script>
-<script src="js/claude-shim.js?v=20261203b3"></script>
+<script src="js/claude-shim.js?v=20261203b4"></script>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
 <div class="app">
 <aside class="side" id="side"></aside>
