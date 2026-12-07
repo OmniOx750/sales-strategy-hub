@@ -7,7 +7,7 @@
  * 드라이브에 자료를 올리면 refreshDriveIndex()가 (매일 자동, 또는 수동 실행) 목록을 갱신합니다.
  */
 const HUB = Object.freeze({
-  VERSION: '2.8.2',
+  VERSION: '2.8.3',
   TITLE: 'MEKICS Sales Strategy Hub DB',
   TZ: 'Asia/Seoul',
   TABS: {
@@ -87,6 +87,15 @@ function doGet(e) {
   const p = (e && e.parameter) || {};
   const cb = String(p.callback || '').replace(/[^\w.$]/g, '');
   let out;
+  /* 회사 계정 로그인 후 돌아오는 화면 (Google 로그인은 Google 주소로만 되돌아올 수 있어서 여기를 거침) */
+  if (p.action === 'back') {
+    const hub = 'https://omniox750.github.io/sales-strategy-hub/';
+    return HtmlService.createHtmlOutput('<base target="_top"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+      '<div style="font-family:sans-serif;max-width:420px;margin:60px auto;padding:24px;text-align:center">' +
+      '<h2 style="margin:0 0 8px">회사 계정 연결 완료</h2><p style="color:#667">' + (me_() || 'mekics.com') + ' 계정으로 연결됐어요.</p>' +
+      '<a href="' + hub + '" style="display:inline-block;margin-top:16px;padding:14px 22px;border-radius:12px;background:#3973f6;color:#fff;font-weight:700;text-decoration:none">Sales Strategy Hub로 돌아가기</a></div>')
+      .setTitle('MEKICS Hub · 회사 계정 연결').addMetaTag('viewport', 'width=device-width, initial-scale=1');
+  }
   try {
     if (String(p.key || '') !== String(getSetting_('accessCode'))) throw new Error('접속 코드가 올바르지 않습니다.');
     const action = p.action || 'data';
