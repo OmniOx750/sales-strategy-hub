@@ -2,8 +2,16 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>MEKICS Marketing Strategy CRM</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#3973f6">
+<link rel="icon" href="assets/icon-192.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="MEK Hub">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&family=Noto+Color+Emoji&family=Inter:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -504,7 +512,7 @@ body.appmode .main{padding-top:18px;padding-bottom:0}
 </style>
 </head>
 <body>
-<div class="mtop"><button class="mt-btn" type="button" aria-label="메뉴 열기" onclick="document.body.classList.toggle('nav-open')">☰</button><div class="mt-logo"><img src="assets/mek-logo-w.png" alt=""></div><div class="mt-t"><b id="mtTitle">Sales Strategy Hub</b><small>MEKICS 마케팅 · 영업</small></div></div>
+<div class="mtop"><button class="mt-btn" type="button" aria-label="메뉴 열기" onclick="document.body.classList.toggle('nav-open')">☰</button><div class="mt-logo"><img src="assets/mek-logo-w.png" alt=""></div><div class="mt-t"><b id="mtTitle">Sales Strategy Hub</b><small>MEKICS 마케팅 · 영업</small></div><button id="mtInstall" type="button" hidden style="margin-left:auto;flex:none;border:0;border-radius:10px;padding:8px 12px;background:#3973f6;color:#fff;font-weight:700;font-size:13px">앱 설치</button></div>
 <div class="nav-dim" onclick="document.body.classList.remove('nav-open')"></div>
 <div class="app">
   <aside class="sidebar">
@@ -1240,8 +1248,17 @@ async function loadLive(silent){
     applyLive(d);renderNav();setNavCounts();
     const sp=$('.sample');sp.textContent=META.hasSample?'Google 연결 · 샘플 포함':'Google 연결됨';sp.style.background=META.hasSample?'':'var(--green-soft)';sp.style.color=META.hasSample?'':'var(--green)';
     sp.title='드라이브 목록 갱신: '+(META.indexUpdated||'-');if(cur.view==='product')go(P(cur.p)?'product':'app',P(cur.p)?cur.p:'home');if(cur.view==='app'&&window.__needAppReload){window.__needAppReload=0;$('#appFrame').src='app.html?v=20261207a1#'+appR}
-  }catch(e){toast(e.message+' · 회사 계정 로그인 확인');$('.sample').textContent='오프라인'}
+  }catch(e){$('.sample').textContent='오프라인';showLogin(e.message)}
 }
+/* 회사 계정(mekics.com) 연결 안내 — 폰 브라우저가 개인 Google 계정만 로그인돼 있으면 데이터를 못 불러옴.
+   개인 계정은 그대로 두고 회사 계정을 '추가'로 로그인하면, 이 사이트의 서버 주소(/a/macros/mekics.com/)가 회사 계정을 씀 */
+function showLogin(msg){const back=location.href.split('#')[0].replace(/[?&]t=\d+/,'')+location.hash;
+  const url='https://accounts.google.com/AccountChooser?hd=mekics.com&continue='+encodeURIComponent(back);
+  openDrawer(`<h2>회사 계정 연결</h2><div class="muted" style="line-height:1.7">이 사이트는 <b>mekics.com 회사 계정</b>으로만 데이터를 볼 수 있어요.<br>폰에 개인 Google 계정만 로그인돼 있으면 내용을 불러오지 못해요.<br><br>아래 버튼으로 <b>회사 계정을 추가로 로그인</b>해 주세요. 개인 계정은 그대로 두셔도 돼요.</div>
+  <div style="display:grid;gap:8px;margin-top:16px"><a class="btn primary" href="${url}" style="text-align:center">회사 계정(mekics.com)으로 로그인</a><button class="btn" type="button" onclick="closeDrawer();loadLive()">다시 시도</button></div>
+  <div class="muted" style="font-size:12px;margin-top:12px">${esc(msg||'')} · 그래도 안 되면 브라우저에서 회사 계정으로 Google에 로그인한 뒤 다시 열어 주세요</div>`)}
+let __bip=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();__bip=e;const b=document.getElementById('mtInstall');if(b){b.hidden=false;b.onclick=async()=>{b.hidden=true;__bip.prompt();__bip=null}}});
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 document.addEventListener('click',e=>{const a=e.target.closest('[data-sheet]');if(a&&META.sheetUrl){e.preventDefault();window.open(META.sheetUrl,'_blank')}});
 
 /* ===== 접기/펼치기 (모든 파트) ===== */
