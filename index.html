@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>MEKICS Marketing Strategy CRM</title>
 <link rel="manifest" href="manifest.webmanifest">
+<script src="js/gs-bridge.js?v=20261207b1"></script>
 <meta name="theme-color" content="#3973f6">
 <link rel="icon" href="assets/icon-192.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
@@ -693,7 +694,7 @@ let appR='home';
 function goApp(r,fromChild){appR=APP_ROUTES.includes(r)?r:'home';cur.view='app';document.body.classList.add('appmode');
   $$('.view').forEach(v=>v.classList.toggle('active',v.id==='view-app'));
   $$('.nav-item').forEach(b=>b.classList.toggle('active',b.dataset.view==='app'&&b.dataset.r===appR));if(typeof markNav==='function')markNav();
-  const f=$('#appFrame');if(!fromChild){if(!f.src||f.src==='about:blank'||!/app\.html/.test(f.src))f.src='app.html?v=20261207a4#'+appR;else{try{f.contentWindow.location.hash=appR}catch(e){f.src='app.html?v=20261207a4#'+appR}}}
+  const f=$('#appFrame');if(!fromChild){if(!f.src||f.src==='about:blank'||!/app\.html/.test(f.src))f.src='app.html?v=20261207b1#'+appR;else{try{f.contentWindow.location.hash=appR}catch(e){f.src='app.html?v=20261207b1#'+appR}}}
   try{history.replaceState(null,'','#'+appR)}catch(e){}}
 function toggleEditMode(){const f=$('#appFrame');if(cur.view!=='app'){goApp(appR||'home')}try{f.contentWindow.postMessage({hub:'toggleEdit'},'*')}catch(e){}}
 function setEditSw(perm,on){const b=$('#editSw');if(!b)return;b.hidden=!perm;const sn=$('#setNav');if(sn){sn.hidden=!(perm&&on);if(!on&&cur.view==='app'&&appR==='settings')goApp('home')}b.classList.toggle('on',!!on);$('#editSwT').textContent=on?'편집 모드':'보기 모드';$('#editSwS').textContent=on?'입력·수정 가능 · 칸을 벗어나면 저장':'눌러서 편집 모드로'}
@@ -1231,7 +1232,7 @@ function domOnly(){if(DATA.strategy)DATA.strategy.forEach(x=>x.flag='');const D=
   if(DATA.events)DATA.events=DATA.events.filter(e=>!/해외/.test(String(e.region||e['국내외']||'')));
   const FOREIGN=/해외|폴란드|베트남|인도|이집트|페루|브라질|멕시코|미국|중국|일본|독일|두바이|아랍|태국|인도네시아|필리핀|사우디|터키|스페인|프랑스|영국|이탈리아/;
   if(DATA.activities)DATA.activities=DATA.activities.filter(a=>!FOREIGN.test(String(a.c||'')+' '+String(a.title||'')));}
-function jsonp(url){return new Promise((res,rej)=>{const cb='__hub'+Date.now();const sc=document.createElement('script');const t=setTimeout(()=>{cleanup();rej(new Error('응답 시간 초과'))},30000);
+function jsonp(url){if(window.__GS){const u=new URL(url);return window.__gsCall('get',Object.fromEntries(u.searchParams),60000)}return new Promise((res,rej)=>{const cb='__hub'+Date.now();const sc=document.createElement('script');const t=setTimeout(()=>{cleanup();rej(new Error('응답 시간 초과'))},30000);
   function cleanup(){clearTimeout(t);delete window[cb];sc.remove()}window[cb]=d=>{cleanup();res(d)};sc.onerror=()=>{cleanup();rej(new Error('서버 연결 실패'))};sc.src=url+(url.includes('?')?'&':'?')+'callback='+cb;document.body.appendChild(sc)})}
 function getKey(){try{return localStorage.getItem(CONFIG.KEY_STORAGE)||''}catch(e){return''}}
 function setKey(k){try{localStorage.setItem(CONFIG.KEY_STORAGE,k)}catch(e){}}
@@ -1247,15 +1248,15 @@ async function loadLive(silent){
     if(!d.ok){if(/접속 코드/.test(d.error)){setKey('');showGate('접속 코드가 맞지 않아요')}else toast(d.error);$('.sample').textContent='연결 오류';return}
     applyLive(d);renderNav();setNavCounts();
     const sp=$('.sample');sp.textContent=META.hasSample?'Google 연결 · 샘플 포함':'Google 연결됨';sp.style.background=META.hasSample?'':'var(--green-soft)';sp.style.color=META.hasSample?'':'var(--green)';
-    sp.title='드라이브 목록 갱신: '+(META.indexUpdated||'-');if(cur.view==='product')go(P(cur.p)?'product':'app',P(cur.p)?cur.p:'home');if(cur.view==='app'&&window.__needAppReload){window.__needAppReload=0;$('#appFrame').src='app.html?v=20261207a4#'+appR}
+    sp.title='드라이브 목록 갱신: '+(META.indexUpdated||'-');if(cur.view==='product')go(P(cur.p)?'product':'app',P(cur.p)?cur.p:'home');if(cur.view==='app'&&window.__needAppReload){window.__needAppReload=0;$('#appFrame').src='app.html?v=20261207b1#'+appR}
   }catch(e){$('.sample').textContent='오프라인';if(/응답 시간 초과|서버 연결 실패/.test(e.message))showLogin(e.message);else{console.error(e);toast(e.message)}}
 }
 /* 회사 계정(mekics.com) 연결 안내 — 폰 브라우저가 개인 Google 계정만 로그인돼 있으면 데이터를 못 불러옴.
    개인 계정은 그대로 두고 회사 계정을 '추가'로 로그인하면, 이 사이트의 서버 주소(/a/macros/mekics.com/)가 회사 계정을 씀 */
 function showLogin(msg){const back=location.href.split('#')[0].replace(/[?&]t=\d+/,'')+location.hash;
   const url='https://accounts.google.com/AccountChooser?hd=mekics.com&continue='+encodeURIComponent(CONFIG.API_URL+'?action=back');/* continue는 Google 주소만 허용(외부 주소면 400) → 서버의 '돌아가기' 화면을 거침 */
-  openDrawer(`<h2>회사 계정 연결</h2><div class="muted" style="line-height:1.7">이 사이트는 <b>mekics.com 회사 계정</b>으로만 데이터를 볼 수 있어요.<br>폰에 개인 Google 계정만 로그인돼 있으면 내용을 불러오지 못해요.<br><br>아래 버튼으로 <b>회사 계정을 추가로 로그인</b>해 주세요. 개인 계정은 그대로 두셔도 돼요.</div>
-  <div style="display:grid;gap:8px;margin-top:16px"><a class="btn primary" href="${url}" style="text-align:center">회사 계정(mekics.com)으로 로그인</a><button class="btn" type="button" onclick="closeDrawer();loadLive()">다시 시도</button></div>
+  openDrawer(`<h2>회사 계정 연결</h2><div class="muted" style="line-height:1.7">이 사이트는 <b>mekics.com 회사 계정</b>으로만 데이터를 볼 수 있어요.<br>폰에 개인 Google 계정만 로그인돼 있으면 내용을 불러오지 못해요.<br><br>폰에서는 <b>'Google 주소로 Hub 열기'</b>를 누르세요. 회사 계정으로 바로 열리고, 그 화면을 홈 화면에 추가해 두면 다음부터 편해요. 개인 계정은 그대로 두셔도 돼요.</div>
+  <div style="display:grid;gap:8px;margin-top:16px"><a class="btn primary" href="${CONFIG.API_URL}?page=hub" style="text-align:center">Google 주소로 Hub 열기 (폰 추천)</a><a class="btn" href="${url}" style="text-align:center">회사 계정(mekics.com)으로 로그인</a><button class="btn" type="button" onclick="closeDrawer();loadLive()">다시 시도</button></div>
   <div class="muted" style="font-size:12.5px;line-height:1.7;margin-top:14px;padding:12px;border-radius:12px;background:rgba(57,115,246,.07)"><b>회사 계정이 이미 있는데도 안 되면</b> (폰 Chrome)<br>Chrome ⋮ → 설정 → 사이트 설정 → <b>서드파티 쿠키</b> → '예외 사이트'에 <b>omniox750.github.io</b> 추가(또는 '서드파티 쿠키 허용') → 이 페이지 새로고침<br><span style="font-size:11.5px">이 사이트가 Google 서버의 회사 계정 로그인 정보를 쓰려면 필요해요</span></div>
   <div class="muted" style="font-size:11.5px;margin-top:10px">${esc(msg||'')}</div>`)}
 let __bip=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();__bip=e;const b=document.getElementById('mtInstall');if(b){b.hidden=false;b.onclick=async()=>{b.hidden=true;__bip.prompt();__bip=null}}});

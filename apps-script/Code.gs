@@ -7,7 +7,7 @@
  * 드라이브에 자료를 올리면 refreshDriveIndex()가 (매일 자동, 또는 수동 실행) 목록을 갱신합니다.
  */
 const HUB = Object.freeze({
-  VERSION: '2.8.3',
+  VERSION: '2.9.0',
   TITLE: 'MEKICS Sales Strategy Hub DB',
   TZ: 'Asia/Seoul',
   TABS: {
@@ -83,19 +83,28 @@ function ensureSheet_(ss, name) {
 }
 
 /* ===================== API ===================== */
+const HUB_URL_ = 'https://omniox750.github.io/sales-strategy-hub/';
 function doGet(e) {
   const p = (e && e.parameter) || {};
   const cb = String(p.callback || '').replace(/[^\w.$]/g, '');
-  let out;
   /* 회사 계정 로그인 후 돌아오는 화면 (Google 로그인은 Google 주소로만 되돌아올 수 있어서 여기를 거침) */
   if (p.action === 'back') {
-    const hub = 'https://omniox750.github.io/sales-strategy-hub/';
+    const hub = ScriptApp.getService().getUrl() + '?page=hub';
     return HtmlService.createHtmlOutput('<base target="_top"><meta name="viewport" content="width=device-width,initial-scale=1">' +
       '<div style="font-family:sans-serif;max-width:420px;margin:60px auto;padding:24px;text-align:center">' +
       '<h2 style="margin:0 0 8px">회사 계정 연결 완료</h2><p style="color:#667">' + (me_() || 'mekics.com') + ' 계정으로 연결됐어요.</p>' +
       '<a href="' + hub + '" style="display:inline-block;margin-top:16px;padding:14px 22px;border-radius:12px;background:#3973f6;color:#fff;font-weight:700;text-decoration:none">Sales Strategy Hub로 돌아가기</a></div>')
       .setTitle('MEKICS Hub · 회사 계정 연결').addMetaTag('viewport', 'width=device-width, initial-scale=1');
   }
+  /* Google 서버 주소로 Hub 열기 (?page=hub 또는 주소만) — 화면은 GitHub Pages를 iframe(?gs=1)으로 띄우고,
+     서버 호출은 google.script.run(hubApi)로 → 폰에서 서드파티 쿠키가 막혀도 회사 계정으로 동작 */
+  if (p.page === 'hub' || (!p.action && !cb && !Object.keys(p).length)) return hubPage_();
+  const out = handleGet_(p);
+  const body = cb ? cb + '(' + JSON.stringify(out) + ')' : JSON.stringify(out);
+  return ContentService.createTextOutput(body).setMimeType(cb ? ContentService.MimeType.JAVASCRIPT : ContentService.MimeType.JSON);
+}
+function handleGet_(p) {
+  let out;
   try {
     if (String(p.key || '') !== String(getSetting_('accessCode'))) throw new Error('접속 코드가 올바르지 않습니다.');
     const action = p.action || 'data';
@@ -115,13 +124,17 @@ function doGet(e) {
     else if (action === 'delete') out = { ok: true, deleted: deleteRow_(String(p.tab || ''), String(p.id || '')) };
     else throw new Error('알 수 없는 요청');
   } catch (err) { out = { ok: false, error: err.message }; }
-  const body = cb ? cb + '(' + JSON.stringify(out) + ')' : JSON.stringify(out);
-  return ContentService.createTextOutput(body).setMimeType(cb ? ContentService.MimeType.JAVASCRIPT : ContentService.MimeType.JSON);
+  return out;
 }
 
 /* 큰 데이터 쓰기: 사이트가 숨은 form으로 POST → 결과는 nonce로 CacheService에 남기고 사이트가 ack로 확인 */
 function doPost(e) {
   const p = (e && e.parameter) || {};
+  const out = handlePost_(p);
+  if (p.nonce) CacheService.getScriptCache().put('ack_' + String(p.nonce), JSON.stringify(out.ok ? { ok: true, id: out.id || '', text: out.text || '' } : out), 600);
+  return HtmlService.createHtmlOutput('ok');
+}
+function handlePost_(p) {
   let out;
   try {
     if (String(p.key || '') !== String(getSetting_('accessCode'))) throw new Error('접속 코드가 올바르지 않습니다.');
@@ -133,8 +146,20 @@ function doPost(e) {
     else if (p.action === 'fileSave') out = { ok: true, id: fileSave_(String(p.name || 'data.json'), String(p.data || '')) };
     else throw new Error('알 수 없는 요청');
   } catch (err) { out = { ok: false, error: err.message }; }
-  if (p.nonce) CacheService.getScriptCache().put('ack_' + String(p.nonce), JSON.stringify(out.ok ? { ok: true, id: out.id || '', text: out.text || '' } : out), 600);
-  return HtmlService.createHtmlOutput('ok');
+  return out;
+}
+/* google.script.run 입구 (hubPage_ 안에서만 쓰임) */
+function hubApi(m, p) { p = p || {}; return m === 'post' ? handlePost_(p) : handleGet_(p); }
+function hubPage_() {
+  const html = '<!doctype html><html><head><base target="_top"><style>html,body{margin:0;height:100%;background:#f4f6fb}iframe{border:0;width:100%;height:100%;display:block}</style></head><body>' +
+    '<iframe id="f" src="' + HUB_URL_ + '?gs=1" allow="clipboard-write"></iframe><script>' +
+    'window.addEventListener("message",function(e){var d=e.data;if(!d||!d.__gs)return;var src=e.source;' +
+    'google.script.run.withSuccessHandler(function(r){src.postMessage({__gsr:d.__gs,r:r},"*")})' +
+    '.withFailureHandler(function(x){src.postMessage({__gsr:d.__gs,r:{ok:false,error:String(x&&x.message||x)}},"*")}).hubApi(d.m,d.p)});' +
+    '</' + 'script></body></html>';
+  return HtmlService.createHtmlOutput(html).setTitle('MEKICS Sales Strategy Hub')
+    .addMetaTag('viewport', 'width=device-width, initial-scale=1, viewport-fit=cover')
+    .setFaviconUrl(HUB_URL_ + 'assets/icon-192.png');
 }
 
 function readAll_() {

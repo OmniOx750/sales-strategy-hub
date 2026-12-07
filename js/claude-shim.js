@@ -12,14 +12,16 @@
   const rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
   const err=(code,message)=>Object.assign(new Error(message),{code});
 
-  function jsonp(params,timeout=60000){return new Promise((res,rej)=>{const cb='__shim'+rid();const sc=document.createElement('script');
+  function jsonp(params,timeout=60000){if(window.__GS)return window.__gsCall('get',{...params,key:key()},timeout).then(d=>{if(d&&d.ok)return d;throw err(/접속 코드/.test(d&&d.error||'')?'permission_denied':'internal',d&&d.error||'오류')});
+    return new Promise((res,rej)=>{const cb='__shim'+rid();const sc=document.createElement('script');
     const q=Object.entries({...params,key:key(),callback:cb}).map(([k,v])=>k+'='+encodeURIComponent(v)).join('&');
     const t=setTimeout(()=>{done();rej(err('unavailable','응답 시간 초과'))},timeout);
     function done(){clearTimeout(t);delete window[cb];sc.remove()}
     window[cb]=d=>{done();d&&d.ok?res(d):rej(err(/접속 코드/.test(d&&d.error||'')?'permission_denied':'internal',d&&d.error||'오류'))};
     sc.onerror=()=>{done();rej(err('unavailable','서버 연결 실패'))};sc.src=API+'?'+q;document.body.appendChild(sc)})}
   let postFrame=null;
-  function post(params){return new Promise(async(res,rej)=>{if(!postFrame){postFrame=document.createElement('iframe');postFrame.name='__hubpost';postFrame.style.display='none';document.body.appendChild(postFrame)}
+  function post(params){if(window.__GS)return window.__gsCall('post',{...params,key:key()},300000).then(d=>{if(d&&d.ok)return d;throw err(/접속 코드/.test(d&&d.error||'')?'permission_denied':'internal',d&&d.error||'저장 실패')});
+    return new Promise(async(res,rej)=>{if(!postFrame){postFrame=document.createElement('iframe');postFrame.name='__hubpost';postFrame.style.display='none';document.body.appendChild(postFrame)}
     const nonce=rid(),f=document.createElement('form');f.method='POST';f.action=API;f.target='__hubpost';f.style.display='none';
     Object.entries({...params,key:key(),nonce}).forEach(([k,v])=>{const i=document.createElement('textarea');i.name=k;i.value=v;f.appendChild(i)});document.body.appendChild(f);f.submit();f.remove();
     for(let i=0;i<40;i++){await new Promise(r=>setTimeout(r,i<3?900:1500));try{const d=await jsonp({action:'ack',nonce},20000);if(d.result){d.result.ok?res(d.result):rej(err('internal',d.result.error||'저장 실패'));return}}catch(_){}}
@@ -88,7 +90,8 @@ addEventListener('hashchange',()=>{try{parent.postMessage({hub:'route',route:loc
   const API='https://script.google.com/a/macros/mekics.com/s/AKfycbxRDN_CAD0KHfEWiQeBpgGCV0HKFtTtD9xtgjAbP1CbqkLJcGLwmu4IMvhwo7p9w1Lo/exec';
   const key=()=>{try{return localStorage.getItem('mekics_hub_key')||''}catch(_){return ''}};
   window.__dsInfo=window.__dsInfo||{};
-  function jsonp(params){return new Promise((res,rej)=>{const cb='__ds'+Date.now()+Math.random().toString(36).slice(2,6);const sc=document.createElement('script');
+  function jsonp(params){if(window.__GS)return window.__gsCall('get',{...params,key:key()},180000).then(d=>{if(d&&d.ok)return d;throw new Error(d&&d.error||'오류')});
+    return new Promise((res,rej)=>{const cb='__ds'+Date.now()+Math.random().toString(36).slice(2,6);const sc=document.createElement('script');
     const t=setTimeout(()=>{done();rej(new Error('timeout'))},180000);function done(){clearTimeout(t);delete window[cb];sc.remove()}
     window[cb]=d=>{done();d&&d.ok?res(d):rej(new Error(d&&d.error||'오류'))};sc.onerror=()=>{done();rej(new Error('연결 실패'))};
     sc.src=API+'?'+Object.entries({...params,key:key(),callback:cb}).map(([k,v])=>k+'='+encodeURIComponent(v)).join('&');document.body.appendChild(sc)})}
