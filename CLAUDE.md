@@ -75,7 +75,7 @@
 ## 모바일 (2026-12-07)
 - 860px 이하: 사이드바 = ☰ 버튼으로 여는 왼쪽 메뉴(`.mtop` 상단 바 · `body.nav-open`), 메뉴를 누르면 닫힘
 - 앱 설치(PWA): `manifest.webmanifest` · `sw.js`(같은 사이트 화면 파일만 네트워크 먼저/저장본 대체, Google 주소는 건드리지 않음) · `assets/icon-*.png`. Android Chrome = 상단 '앱 설치' 버튼, iPhone Safari = 공유 → 홈 화면에 추가
-- 데이터를 못 불러오면 `showLogin()` 안내 창 → `accounts.google.com/AccountChooser?hd=mekics.com`로 회사 계정을 추가 로그인(개인 계정은 그대로). 서버 주소가 `/a/macros/mekics.com/`이라 회사 계정 세션을 씀
+- 데이터를 못 불러오면(서버 연결 실패일 때만) `showLogin()` 안내 창 → `accounts.google.com/AccountChooser?hd=mekics.com&continue=<웹 앱>?action=back`로 회사 계정을 추가 로그인(개인 계정은 그대로) → 서버 `doGet action=back`이 '연결 완료 · Hub로 돌아가기' 화면을 보여 줌. **continue는 Google 주소만 허용**(github.io로 바로 보내면 400). 서버 주소가 `/a/macros/mekics.com/`이라 회사 계정 세션을 씀 (2026-12-07 배포 버전 20)
 
 ## 보안
 - 웹 앱 액세스: mekics.com 계정만. 추가로 접속 코드 확인.
