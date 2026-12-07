@@ -1248,7 +1248,7 @@ async function loadLive(silent){
     applyLive(d);renderNav();setNavCounts();
     const sp=$('.sample');sp.textContent=META.hasSample?'Google 연결 · 샘플 포함':'Google 연결됨';sp.style.background=META.hasSample?'':'var(--green-soft)';sp.style.color=META.hasSample?'':'var(--green)';
     sp.title='드라이브 목록 갱신: '+(META.indexUpdated||'-');if(cur.view==='product')go(P(cur.p)?'product':'app',P(cur.p)?cur.p:'home');if(cur.view==='app'&&window.__needAppReload){window.__needAppReload=0;$('#appFrame').src='app.html?v=20261207a2#'+appR}
-  }catch(e){$('.sample').textContent='오프라인';showLogin(e.message)}
+  }catch(e){$('.sample').textContent='오프라인';if(/응답 시간 초과|서버 연결 실패/.test(e.message))showLogin(e.message);else{console.error(e);toast(e.message)}}
 }
 /* 회사 계정(mekics.com) 연결 안내 — 폰 브라우저가 개인 Google 계정만 로그인돼 있으면 데이터를 못 불러옴.
    개인 계정은 그대로 두고 회사 계정을 '추가'로 로그인하면, 이 사이트의 서버 주소(/a/macros/mekics.com/)가 회사 계정을 씀 */
