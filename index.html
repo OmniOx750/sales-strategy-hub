@@ -481,9 +481,31 @@ svg text{font-family:Inter,"Noto Sans KR","Noto Color Emoji",sans-serif}
 body.appmode .topbar{display:none}
 #view-app iframe{display:block;width:100%;height:calc(100vh - 36px);border:0;background:transparent;border-radius:18px}
 body.appmode .main{padding-top:18px;padding-bottom:0}
+/* ===== 모바일: 사이드바 = 왼쪽에서 열리는 메뉴(☰) ===== */
+.mtop,.nav-dim{display:none}
+@media (max-width:860px){
+  .mtop{display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:50;padding:10px 14px;background:rgba(255,255,255,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid rgba(25,34,56,.08)}
+  .mtop .mt-btn{width:40px;height:40px;border-radius:12px;border:1px solid rgba(25,34,56,.12);background:#fff;font-size:20px;line-height:1;display:flex;align-items:center;justify-content:center;color:#1b2236;flex:none}
+  .mtop .mt-logo{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,#3973f6,#8b5cf6);display:flex;align-items:center;justify-content:center;flex:none}
+  .mtop .mt-logo img{width:20px}
+  .mtop .mt-t{min-width:0}.mtop .mt-t b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mtop .mt-t small{display:block;font-size:11px;color:#8a93a8}
+  .app .sidebar{position:fixed;top:0;left:0;bottom:0;height:100%;width:min(84vw,300px);z-index:70;flex-direction:column;flex-wrap:nowrap;padding:18px 14px 24px;overflow-y:auto;background:rgba(250,251,255,.97);box-shadow:8px 0 32px rgba(20,30,60,.18);transform:translateX(-105%);transition:transform .25s ease;border-radius:0 20px 20px 0}
+  body.nav-open .app .sidebar{transform:none}
+  .nav-dim{position:fixed;inset:0;z-index:65;background:rgba(15,20,35,.32)}
+  body.nav-open .nav-dim{display:block}
+  .app .sidebar .brand{display:flex}.app .sidebar .side-foot{display:block}
+  .app .sidebar .nav-head,.app .sidebar .sub-head{display:flex}
+  .app .sidebar .side-nav,.app .sidebar .nav-body,.app .sidebar .sub-body{flex-direction:column;flex-wrap:nowrap}
+  .app .sidebar .nav-sec.folded .nav-body{display:none}
+  .app .sidebar .nav-item{width:100%;min-height:44px}
+  #view-app iframe{height:calc(100dvh - 72px);border-radius:14px}
+  body.appmode .main{padding:8px 8px 0}
+}
 </style>
 </head>
 <body>
+<div class="mtop"><button class="mt-btn" type="button" aria-label="메뉴 열기" onclick="document.body.classList.toggle('nav-open')">☰</button><div class="mt-logo"><img src="assets/mek-logo-w.png" alt=""></div><div class="mt-t"><b id="mtTitle">Sales Strategy Hub</b><small>MEKICS 마케팅 · 영업</small></div></div>
+<div class="nav-dim" onclick="document.body.classList.remove('nav-open')"></div>
 <div class="app">
   <aside class="sidebar">
     <div class="brand"><div class="brand-mark"><img src="assets/mek-logo-w.png" alt="MEKICS"></div><div><b>Sales Strategy Hub</b><small>MEKICS 마케팅 · 영업</small></div></div>
@@ -663,7 +685,7 @@ let appR='home';
 function goApp(r,fromChild){appR=APP_ROUTES.includes(r)?r:'home';cur.view='app';document.body.classList.add('appmode');
   $$('.view').forEach(v=>v.classList.toggle('active',v.id==='view-app'));
   $$('.nav-item').forEach(b=>b.classList.toggle('active',b.dataset.view==='app'&&b.dataset.r===appR));if(typeof markNav==='function')markNav();
-  const f=$('#appFrame');if(!fromChild){if(!f.src||f.src==='about:blank'||!/app\.html/.test(f.src))f.src='app.html?v=20261204a2#'+appR;else{try{f.contentWindow.location.hash=appR}catch(e){f.src='app.html?v=20261204a2#'+appR}}}
+  const f=$('#appFrame');if(!fromChild){if(!f.src||f.src==='about:blank'||!/app\.html/.test(f.src))f.src='app.html?v=20261207a1#'+appR;else{try{f.contentWindow.location.hash=appR}catch(e){f.src='app.html?v=20261207a1#'+appR}}}
   try{history.replaceState(null,'','#'+appR)}catch(e){}}
 function toggleEditMode(){const f=$('#appFrame');if(cur.view!=='app'){goApp(appR||'home')}try{f.contentWindow.postMessage({hub:'toggleEdit'},'*')}catch(e){}}
 function setEditSw(perm,on){const b=$('#editSw');if(!b)return;b.hidden=!perm;const sn=$('#setNav');if(sn){sn.hidden=!(perm&&on);if(!on&&cur.view==='app'&&appR==='settings')goApp('home')}b.classList.toggle('on',!!on);$('#editSwT').textContent=on?'편집 모드':'보기 모드';$('#editSwS').textContent=on?'입력·수정 가능 · 칸을 벗어나면 저장':'눌러서 편집 모드로'}
@@ -997,7 +1019,8 @@ function renderNav(){$('#prodNav').innerHTML=GRPS.map(g=>{const ps=DATA.products
 const NAV_KEY='mekics_nav_fold';let navFold=new Set();try{navFold=new Set(JSON.parse(localStorage.getItem(NAV_KEY)||'[]'))}catch(e){}
 function applyNavFold(){$$('.nav-sec').forEach(el=>el.classList.toggle('folded',navFold.has(el.dataset.sec)));$$('.nav-sub').forEach(el=>el.classList.toggle('folded',navFold.has(el.dataset.sub)))}
 function toggleNav(k){navFold.has(k)?navFold.delete(k):navFold.add(k);try{localStorage.setItem(NAV_KEY,JSON.stringify([...navFold]))}catch(e){}applyNavFold()}
-function markNav(){const act=document.querySelector('.side-nav .nav-item.active');$$('.nav-sec').forEach(el=>el.classList.toggle('has-active',!!(act&&el.contains(act))));$$('.nav-sub').forEach(el=>el.classList.toggle('has-active',!!(act&&el.contains(act))))}
+document.addEventListener('click',e=>{if(e.target.closest('.sidebar .nav-item, .sidebar a[href]'))document.body.classList.remove('nav-open')});
+function markNav(){try{const a=document.querySelector('.side-nav .nav-item.active .nm');const t=document.getElementById('mtTitle');if(t)t.textContent=a?a.textContent:'Sales Strategy Hub'}catch(_){}const act=document.querySelector('.side-nav .nav-item.active');$$('.nav-sec').forEach(el=>el.classList.toggle('has-active',!!(act&&el.contains(act))));$$('.nav-sub').forEach(el=>el.classList.toggle('has-active',!!(act&&el.contains(act))))}
 renderNav();
 $('.sidebar').style.overflowY='auto';
 $('#gSearch').addEventListener('input',()=>{if(cur.view!=='library')go('library');else renderLibrary()});
@@ -1216,7 +1239,7 @@ async function loadLive(silent){
     if(!d.ok){if(/접속 코드/.test(d.error)){setKey('');showGate('접속 코드가 맞지 않아요')}else toast(d.error);$('.sample').textContent='연결 오류';return}
     applyLive(d);renderNav();setNavCounts();
     const sp=$('.sample');sp.textContent=META.hasSample?'Google 연결 · 샘플 포함':'Google 연결됨';sp.style.background=META.hasSample?'':'var(--green-soft)';sp.style.color=META.hasSample?'':'var(--green)';
-    sp.title='드라이브 목록 갱신: '+(META.indexUpdated||'-');if(cur.view==='product')go(P(cur.p)?'product':'app',P(cur.p)?cur.p:'home');if(cur.view==='app'&&window.__needAppReload){window.__needAppReload=0;$('#appFrame').src='app.html?v=20261204a2#'+appR}
+    sp.title='드라이브 목록 갱신: '+(META.indexUpdated||'-');if(cur.view==='product')go(P(cur.p)?'product':'app',P(cur.p)?cur.p:'home');if(cur.view==='app'&&window.__needAppReload){window.__needAppReload=0;$('#appFrame').src='app.html?v=20261207a1#'+appR}
   }catch(e){toast(e.message+' · 회사 계정 로그인 확인');$('.sample').textContent='오프라인'}
 }
 document.addEventListener('click',e=>{const a=e.target.closest('[data-sheet]');if(a&&META.sheetUrl){e.preventDefault();window.open(META.sheetUrl,'_blank')}});
