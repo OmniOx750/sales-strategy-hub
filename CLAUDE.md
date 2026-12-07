@@ -72,6 +72,11 @@
 6. 커밋 메시지는 한국어로 무엇을 바꿨는지 한 줄 요약.
 7. 수정 요청은 GitHub Issue로 남기면 다음 작업 때 반영합니다. 처리한 이슈는 커밋에 `#번호`를 적고 닫아 주세요.
 
+## 모바일 (2026-12-07)
+- 860px 이하: 사이드바 = ☰ 버튼으로 여는 왼쪽 메뉴(`.mtop` 상단 바 · `body.nav-open`), 메뉴를 누르면 닫힘
+- 앱 설치(PWA): `manifest.webmanifest` · `sw.js`(같은 사이트 화면 파일만 네트워크 먼저/저장본 대체, Google 주소는 건드리지 않음) · `assets/icon-*.png`. Android Chrome = 상단 '앱 설치' 버튼, iPhone Safari = 공유 → 홈 화면에 추가
+- 데이터를 못 불러오면 `showLogin()` 안내 창 → `accounts.google.com/AccountChooser?hd=mekics.com`로 회사 계정을 추가 로그인(개인 계정은 그대로). 서버 주소가 `/a/macros/mekics.com/`이라 회사 계정 세션을 씀
+
 ## 보안
 - 웹 앱 액세스: mekics.com 계정만. 추가로 접속 코드 확인.
 - 저장소는 Public입니다. 시트 ID 외의 실제 매출·전략 데이터를 코드에 넣지 마세요.
