@@ -76,6 +76,7 @@
 - 860px 이하: 사이드바 = ☰ 버튼으로 여는 왼쪽 메뉴(`.mtop` 상단 바 · `body.nav-open`), 메뉴를 누르면 닫힘
 - 앱 설치(PWA): `manifest.webmanifest` · `sw.js`(같은 사이트 화면 파일만 네트워크 먼저/저장본 대체, Google 주소는 건드리지 않음) · `assets/icon-*.png`. Android Chrome = 상단 '앱 설치' 버튼, iPhone Safari = 공유 → 홈 화면에 추가
 - 데이터를 못 불러오면(서버 연결 실패일 때만) `showLogin()` 안내 창 → `accounts.google.com/AccountChooser?hd=mekics.com&continue=<웹 앱>?action=back`로 회사 계정을 추가 로그인(개인 계정은 그대로) → 서버 `doGet action=back`이 '연결 완료 · Hub로 돌아가기' 화면을 보여 줌. **continue는 Google 주소만 허용**(github.io로 바로 보내면 400). 서버 주소가 `/a/macros/mekics.com/`이라 회사 계정 세션을 씀 (2026-12-07 배포 버전 20)
+- **폰 추천 주소 = Google 주소의 Hub** `<웹 앱 주소>?page=hub` (2026-12-07 배포 버전 21): 서버 `hubPage_()`가 감싸는 화면을 주고 그 안에 GitHub 화면(`?gs=1`)을 띄움 → `js/gs-bridge.js`(`window.__GS`·`__gsCall`)가 postMessage로 감싸는 화면에 요청 → `google.script.run.hubApi(m,p)`(= `handleGet_`/`handlePost_`). 서버 호출이 Google 사이트 안에서 일어나 폰 Chrome의 제3자 쿠키 차단·개인 계정 문제를 피함. `showLogin()` 첫 버튼 'Google 주소로 Hub 열기 (폰 추천)'. 홈 화면 추가도 이 주소로
 
 ## 보안
 - 웹 앱 액세스: mekics.com 계정만. 추가로 접속 코드 확인.
