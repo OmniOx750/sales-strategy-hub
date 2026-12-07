@@ -195,6 +195,25 @@ label.btn{display:inline-flex;align-items:center;min-height:36px;padding:0 14px;
 @media(prefers-reduced-motion:reduce){#toast{transition:none}}
 @media(max-width:860px){.app{grid-template-columns:1fr;background:none}.side{position:sticky;top:0;z-index:5;height:auto;flex-direction:row;overflow-x:auto;padding:8px;gap:4px;border-inline-end:0;border-bottom:1px solid var(--line)}.sgrp,.subn{display:contents}.side h6{display:none}.side h6,.side .foot,.logo small,.logo div{display:none}.logo{padding:0 4px}.side a{white-space:nowrap;flex:none}.side a .cnt{display:none}}
 @media(max-width:600px){input,select,textarea{font-size:16px}.hbar{grid-template-columns:minmax(0,6.5em) minmax(0,1fr) auto}.tb.stack thead{display:none}.tb.stack tr{display:grid;padding-block:8px}.tb.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em;text-align:start}.tb.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--mute);font-size:12px}.tb.stack td:empty{display:none}.tb.stack tr.edit td{padding-inline-start:0}.tb.stack tr.edit td::before{display:none}.cols{gap:3px}}
+
+/* ===== 모바일 정리 (2026-12-07) ===== */
+@media(max-width:600px){
+  .grid:has(>.card.kpi){grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+  .card.kpi{padding:12px!important;min-width:0}.card.kpi .v{font-size:19px!important;overflow-wrap:anywhere}.card.kpi .l,.card.kpi .s{font-size:11.5px}
+  .card:has(>.tb:not(.stack)),.card:has(>div>.tb:not(.stack)){overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .tb:not(.stack) th,.tb:not(.stack) td,.tb:not(.stack) td .lk{white-space:nowrap}
+  .tb.stack td{padding-inline-start:92px!important}
+  .tb.stack td::before{width:84px!important;margin-inline-start:-92px!important}
+  .tb.stack tr.edit td{padding-inline-start:0!important}
+  .tb.stack td.note,.tb.stack td .note{font-size:12.5px}
+  .card{padding-left:14px;padding-right:14px}
+  .topbar h1{font-size:21px}
+  .seg{flex-wrap:wrap}
+  .libg{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}.libg .lib{padding:12px!important;min-width:0}
+  [data-libq],[data-g2q],[data-hdq],[data-tgq],[data-acq],[data-instq]{max-width:none!important;width:100%;flex:1 1 100%}
+  .filters{flex-wrap:wrap;gap:8px}
+  .filters input[type=search],.filters input:not([type]){min-width:0;flex:1 1 100%}
+}
 </style>
 <style>/* Hub(index.html) 안에서 열릴 때: 아티팩트 사이드바는 숨기고 편집 모드 스위치만 오른쪽 아래에 */
 html.embed .app{grid-template-columns:minmax(0,1fr);background:none}
@@ -222,7 +241,7 @@ html.embed .seg button:not([aria-pressed=true]),html.embed .tabs button,html.emb
 
 </style>
 <script>if(window!==window.top)document.documentElement.classList.add('embed')</script>
-<script src="js/claude-shim.js?v=20261207a2"></script>
+<script src="js/claude-shim.js?v=20261207a3"></script>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
 <div class="app">
 <aside class="side" id="side"></aside>
@@ -1343,7 +1362,7 @@ function hdList(all){const f=S.hd,R=S.hosp.rows;all.forEach(h=>{h.vent=+R[h.i][1
   const sk={icu:'icu',vent:'vent',bed:'bed',er:'er'}[f.sort]||'icu';xs.sort((a,b)=>b[sk]-a[sk]||b.bed-a.bed);
   const sidos=[...new Set(all.map(h=>h.sido))].sort();
   return`<div class="card"><div class="filters" style="margin:0 0 12px"><select data-fsel="hd:sido" aria-label="지역"><option value="">전체 지역</option>${sidos.map(s=>`<option ${f.sido===s?'selected':''}>${esc(s)}</option>`).join('')}</select>${seg('hd','type',[['','전체'],['S','상급종합'],['G','종합병원']])}${seg('hd','sort',[['icu','중환자 순'],['vent','인공호흡기 순'],['bed','병상 순'],['er','응급 순']])}<input id="hdq" data-hdq="1" placeholder="병원 · 시군구 검색" value="${esc(f.q||'')}" style="max-width:200px;margin-inline-start:auto"></div>
-   <table class="tb stack"><thead><tr><th>병원</th><th>종별 · 지역</th><th class="n">중환자</th><th class="n">일반</th><th class="n">응급</th><th class="n">인공호흡기</th><th class="n">의사</th></tr></thead><tbody>
+   <table class="tb"><thead><tr><th>병원</th><th>종별 · 지역</th><th class="n">중환자</th><th class="n">일반</th><th class="n">응급</th><th class="n">인공호흡기</th><th class="n">의사</th></tr></thead><tbody>
    ${xs.slice(0,200).map(h=>`<tr class="click" data-act="hdOpen" data-v="${esc(h.yk)}" style="cursor:pointer${S.hsel===h.yk?';background:var(--soft)':''}"><td><b>${esc(h.name)}</b></td><td>${h.type==='S'?'상급종합':'종합병원'}<div class="meta">${esc(h.sido)} ${esc(h.sgg)}</div></td><td class="n"><b>${fmt(h.icu)}</b></td><td class="n">${fmt(h.bed)}</td><td class="n">${fmt(h.er)}</td><td class="n">${fmt(h.vent)}</td><td class="n">${fmt(h.dr)}</td></tr>${S.hsel===h.yk?`<tr><td colspan="7">${hdDet(h)}</td></tr>`:''}`).join('')||'<tr><td colspan="7" class="empty">조건에 맞는 병원이 없어요</td></tr>'}</tbody></table>
    ${xs.length>200?'<p class="note">상위 200곳만 보여요 · 지역이나 검색으로 좁혀 주세요</p>':''}<p class="note" style="margin-top:8px">병원을 누르면 의료장비 · 전문의 현황을 심평원에서 바로 불러와요 · 중환자 = 성인 · 소아 (신생아 제외)</p></div>`}
 function hdDet(h){const d=(S.hdet||{})[h.yk];if(!d||d.load)return'<div class="note" style="padding:8px">심평원에서 불러오는 중…</div>';if(d.err)return`<div class="note" style="padding:8px">불러오지 못했어요 · ${esc(d.err)}</div>`;
